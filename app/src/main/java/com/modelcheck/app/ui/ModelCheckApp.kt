@@ -1,0 +1,174 @@
+package com.modelcheck.app.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CompareArrows
+import androidx.compose.material.icons.rounded.Leaderboard
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.modelcheck.app.ui.components.BenchmarkFilterSheet
+import com.modelcheck.app.ui.screens.CompareScreen
+import com.modelcheck.app.ui.screens.LeaderboardScreen
+import com.modelcheck.app.ui.screens.ModelDetailSheet
+import com.modelcheck.app.ui.screens.SettingsScreen
+import com.modelcheck.app.ui.theme.ModelCheckTheme
+import com.modelcheck.app.viewmodel.ModelCheckViewModel
+
+private enum class MainTab(val label: String, val icon: ImageVector) {
+    LEADERBOARD("Classifica", Icons.Rounded.Leaderboard),
+    COMPARE("1v1", Icons.Rounded.CompareArrows),
+    SETTINGS("Sorgenti & AI", Icons.Rounded.Tune)
+}
+
+@Composable
+fun ModelCheckApp(
+    viewModel: ModelCheckViewModel = viewModel()
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var activeTab by rememberSaveable { mutableStateOf(MainTab.LEADERBOARD) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.snackbarMessage) {
+        val msg = state.snackbarMessage
+        if (msg != null) {
+            snackbarHostState.showSnackbar(msg)
+            viewModel.consumeSnackbar()
+        }
+    }
+
+    ModelCheckTheme(
+        themeMode = state.settings.themeMode,
+        dynamicColor = state.settings.dynamicColor
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = MaterialTheme.colorScheme.background,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            bottomBar = {
+                NavigationBar {
+                    MainTab.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = activeTab == tab,
+                            onClick = { activeTab = tab },
+                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            label = { Text(tab.label) }
+                        )
+                    }
+                }
+            }
+        ) { innerPadding ->
+            AnimatedContent(
+                targetState = activeTab,
+                transitionSpec = {
+                    fadeIn(tween(220)) togetherWith fadeOut(tween(160))
+                },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                label = "main_tab_transition"
+            ) { tab ->
+                when (tab) {
+                    MainTab.LEADERBOARD -> LeaderboardScreen(
+                        state = state,
+                        onApplyPreset = viewModel::applyPreset,
+                        onOpenBenchmarkSheet = { viewModel.openBenchmarkSheet(true) },
+                        onSearchChange = viewModel::updateSearchQuery,
+                        onSortChange = viewModel::updateSortOption,
+                        onTogglePareto = viewModel::toggleParetoChart,
+                        onSyncLive = viewModel::syncLiveData,
+                        onRefreshAiNarrative = viewModel::refreshLeaderboardAiCommentary,
+                        onModelClick = { viewModel.openModelDetail(it) },
+                        onCompareModel = { modelId ->
+                            viewModel.launchDuelWithModel(modelId)
+                            activeTab = MainTab.COMPARE
+                        },
+                        onCompareTopTwo = { firstId, secondId ->
+                            viewModel.setMatchup(firstId, secondId)
+                            activeTab = MainTab.COMPARE
+                        },
+                        onClearFilters = viewModel::clearSecondaryFilters
+                    )
+
+                    MainTab.COMPARE -> CompareScreen(
+                        state = state,
+                        onSelectModelA = viewModel::selectModelA,
+                        onSelectModelB = viewModel::selectModelB,
+                        onSwap = viewModel::swapComparisonModels,
+                        onSetMatchup = viewModel::setMatchup,
+                        onOpenBenchmarkSheet = { viewModel.openBenchmarkSheet(true) },
+                        onRefreshDuelNarrative = viewModel::refreshDuelAiCommentary,
+                        onInspectModel = { viewModel.openModelDetail(it) }
+                    )
+
+                    MainTab.SETTINGS -> SettingsScreen(
+                        state = state,
+                        onSyncLive = viewModel::syncLiveData,
+                        onUpdateDataKeys = viewModel::updateDataKeys,
+                        onSelectAiProvider = viewModel::updateAiProvider,
+                        onSaveAiCredentials = viewModel::updateAiCredentials,
+                        onTestAiConnection = viewModel::testAiConnection,
+                        onUpdateTheme = viewModel::updateThemeMode,
+                        onUpdateDynamicColor = viewModel::updateDynamicColor
+                    )
+                }
+            }
+        }
+
+        if (state.showBenchmarkSheet) {
+            BenchmarkFilterSheet(
+                benchmarks = state.benchmarks,
+                creators = state.availableCreators,
+                config = state.scoringConfig,
+                onDismiss = { viewModel.openBenchmarkSheet(false) },
+                onApplyPreset = viewModel::applyPreset,
+                onToggleBenchmark = viewModel::toggleBenchmark,
+                onSelectAllBenchmarks = viewModel::selectAllBenchmarks,
+                onUpdateWeights = viewModel::updateAxisWeights,
+                onToggleOpenWeights = viewModel::toggleOpenWeightsOnly,
+                onToggleCreator = viewModel::toggleCreatorFilter,
+                onUpdateMaxPrice = viewModel::updateMaxPriceFilter,
+                onUpdateMinSpeed = viewModel::updateMinSpeedFilter,
+                onResetFilters = viewModel::clearSecondaryFilters
+            )
+        }
+
+        val detail = state.detailRankedModel
+        if (detail != null) {
+            ModelDetailSheet(
+                ranked = detail,
+                benchmarks = state.benchmarks,
+                activeBenchmarkIds = state.scoringConfig.selectedBenchmarkIds,
+                onDismiss = { viewModel.openModelDetail(null) },
+                onLaunchDuel = { modelId ->
+                    viewModel.openModelDetail(null)
+                    viewModel.launchDuelWithModel(modelId)
+                    activeTab = MainTab.COMPARE
+                }
+            )
+        }
+    }
+}
