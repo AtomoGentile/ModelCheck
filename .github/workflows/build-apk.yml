@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build & Release Android APK
 
 on:
   push:
@@ -30,8 +30,52 @@ jobs:
       - name: Build Release APK
         run: ./gradlew assembleRelease
 
+      - name: Prepare versioned APK
+        run: |
+          TAG_OR_SHA="${GITHUB_REF_NAME}"
+          cp app/build/outputs/apk/release/app-release.apk "ModelCheck-${TAG_OR_SHA}.apk"
+          ls -lh "ModelCheck-${TAG_OR_SHA}.apk"
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ModelCheck-APK
-          path: app/build/outputs/apk/release/app-release.apk
+          path: ModelCheck-*.apk
+
+      - name: Publish GitHub Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          APK_FILE="ModelCheck-${TAG}.apk"
+          PRERELEASE_FLAG=""
+          TITLE="ModelCheck ${TAG}"
+          if [[ "$TAG" == *"-beta"* || "$TAG" == *"-alpha"* || "$TAG" == *"-rc"* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+            TITLE="ModelCheck ${TAG} (Beta)"
+          fi
+
+          cat <<'EOF' > release_notes.md
+          ## ModelCheck — Beta Release
+
+          App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) progettata per dispositivi Android di fascia alta (display 120Hz, Dynamic Color, edge-to-edge).
+
+          ### Funzionalità incluse in questa Beta
+          - **8 valutatori aggregati**: Artificial Analysis Intelligence Index v5.0.2, AA Coding Agent Index, Vals Index v2.2, Vals Finanza & Legal, LMArena Text Elo, SWE-bench Pro, LiveBench 2.0, Frontier Science (HLE).
+          - **18 modelli AI** con costi Input/Output/Blended (3:1), velocità (`tok/s` e `TTFT`), finestra contesto e matrice multi-fornitore API.
+          - **Classifica dinamica + Mappa Pareto interattiva** con selezione granulare dei benchmark, 7 profili rapidi e riordinamento animato.
+          - **Arena 1v1** con grafico Radar/Spider a 6 assi, barre Tug-of-War animate e comparazione dei migliori fornitori.
+          - **Simulatore costo mensile API** nella scheda dettaglio di ogni modello.
+          - **Analista Testuale AI Ibrido**: sintesi locale istantanea in italiano + supporto opzionale a Google Gemini, OpenAI, OpenRouter o AI Locale (Ollama / LM Studio in LAN).
+          - **Sync Live**: aggiornamento prezzi e contesto da OpenRouter API (senza chiave) + supporto chiave opzionale Artificial Analysis API e feed JSON.
+          - **Notifiche Personalizzate per Provider**: seleziona Laboratori AI e Fornitori API da monitorare con WorkManager in background (6h/12h/24h/72h) per nuovi modelli, tagli prezzo (`%` configurabile), cambi podio e boost velocità.
+
+          ### Installazione su Android
+          Scarica il file `.apk` allegato negli **Assets** qui sotto e aprilo sul tuo smartphone Android (Android 8.0+ / consigliato Android 12+ per Material You).
+          EOF
+
+          gh release create "$TAG" "$APK_FILE" \
+            --title "$TITLE" \
+            --notes-file release_notes.md \
+            $PRERELEASE_FLAG
