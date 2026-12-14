@@ -108,6 +108,36 @@ enum class ThemeMode(val labelIt: String) {
     DARK("Scuro")
 }
 
+@kotlinx.serialization.Serializable
+enum class NotificationAlertType(val labelIt: String) {
+    NEW_MODEL("Nuovo modello"),
+    PRICE_DROP("Taglio prezzo"),
+    RANK_CHANGE("Cambio podio"),
+    SPEED_BOOST("Boost velocità")
+}
+
+@kotlinx.serialization.Serializable
+data class NotificationAlert(
+    val id: String,
+    val providerName: String,
+    val modelName: String,
+    val title: String,
+    val message: String,
+    val type: NotificationAlertType,
+    val timestampMillis: Long
+)
+
+data class NotificationSettings(
+    val enabled: Boolean = false,
+    val watchedProviders: Set<String> = setOf("Anthropic", "OpenAI", "Google", "DeepSeek", "OpenRouter"),
+    val notifyNewModels: Boolean = true,
+    val notifyPriceDrops: Boolean = true,
+    val priceDropThresholdPercent: Int = 10,
+    val notifyRankChanges: Boolean = true,
+    val notifySpeedBoosts: Boolean = false,
+    val checkIntervalHours: Int = 12
+)
+
 data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
@@ -116,7 +146,8 @@ data class UserSettings(
     val aiBaseUrl: String = AiProviderType.LOCAL_OLLAMA.defaultBaseUrl,
     val aiModelName: String = AiProviderType.GEMINI.defaultModel,
     val artificialAnalysisApiKey: String = "",
-    val customFeedUrl: String = ""
+    val customFeedUrl: String = "",
+    val notifications: NotificationSettings = NotificationSettings()
 )
 
 data class DataSyncState(

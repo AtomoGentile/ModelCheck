@@ -18,12 +18,21 @@ import okhttp3.Request
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
+data class DiscoveredRemoteModel(
+    val remoteId: String,
+    val displayName: String,
+    val providerSlug: String,
+    val sourceName: String,
+    val blendedPricePer1M: Double?
+)
+
 data class LiveSyncOutcome(
     val updatedModels: List<AiModel>,
     val openRouterMatches: Int,
     val aaMatches: Int,
     val customFeedLoaded: Boolean,
-    val statusNote: String
+    val statusNote: String,
+    val newlyDiscoveredModels: List<DiscoveredRemoteModel> = emptyList()
 )
 
 /**
@@ -50,6 +59,7 @@ class LiveDataFetcher(
         var aaCount = 0
         var customLoaded = false
         val notes = mutableListOf<String>()
+        val newlyDiscovered = mutableListOf<DiscoveredRemoteModel>()
 
         // 1. Optional Custom JSON Feed
         if (customFeedUrl.isNotBlank()) {
@@ -94,14 +104,19 @@ class LiveDataFetcher(
                         if (name != null) orByNormName[name] = obj
                     }
 
+                    val matchedOrIds = mutableSetOf<String>()
                     currentModels = currentModels.map { model ->
-                        val match = model.openRouterId?.lowercase(Locale.US)?.let { orById[it] }
-                            ?: orByNormName[normalizeKey(model.name)]
+                        val matchEntry = model.openRouterId?.lowercase(Locale.US)?.let { id -> orById[id]?.let { id to it } }
+                            ?: orByNormName[normalizeKey(model.name)]?.let { obj ->
+                                (obj["id"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US) ?: "") to obj
+                            }
                             ?: orById.entries.firstOrNull { (k, _) ->
                                 k.contains(normalizeKey(model.name).replace(" ", "-"))
-                            }?.value
+                            }?.let { it.key to it.value }
 
-                        if (match != null) {
+                        if (matchEntry != null) {
+                            matchedOrIds += matchEntry.first
+                            val match = matchEntry.second
                             val pricing = match["pricing"]?.jsonObject
                             val promptPerToken = pricing?.get("prompt")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()
                             val completionPerToken = pricing?.get("completion")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()
@@ -136,6 +151,34 @@ class LiveDataFetcher(
                             model
                         }
                     }
+
+                    // Discover newly published models (created within the last 14 days and not in local dataset)
+                    val fourteenDaysAgoSec = (System.currentTimeMillis() / 1000L) - (14L * 86400L)
+                    for (el in data) {
+                        val obj = el.jsonObject
+                        val id = obj["id"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US) ?: continue
+                        if (id in matchedOrIds) continue
+                        val createdSec = obj["created"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: continue
+                        if (createdSec < fourteenDaysAgoSec) continue
+                        val providerSlug = id.substringBefore("/", "")
+                        if (providerSlug.isBlank()) continue
+                        val displayName = obj["name"]?.jsonPrimitive?.contentOrNull ?: id
+                        val pricing = obj["pricing"]?.jsonObject
+                        val pIn = pricing?.get("prompt")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()?.times(1_000_000.0)
+                        val pOut = pricing?.get("completion")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()?.times(1_000_000.0)
+                        val blended = if (pIn != null && pOut != null && (pIn > 0.0 || pOut > 0.0)) {
+                            (3.0 * pIn + pOut) / 4.0
+                        } else null
+
+                        newlyDiscovered += DiscoveredRemoteModel(
+                            remoteId = id,
+                            displayName = displayName,
+                            providerSlug = providerSlug,
+                            sourceName = "OpenRouter",
+                            blendedPricePer1M = blended
+                        )
+                    }
+
                     notes += "OpenRouter Live ($orCount aggiornati)"
                 } else {
                     notes += "OpenRouter HTTP ${resp.code}"
@@ -214,7 +257,8 @@ class LiveDataFetcher(
             openRouterMatches = orCount,
             aaMatches = aaCount,
             customFeedLoaded = customLoaded,
-            statusNote = if (notes.isEmpty()) "Snapshot locale" else notes.joinToString(" · ")
+            statusNote = if (notes.isEmpty()) "Snapshot locale" else notes.joinToString(" · "),
+            newlyDiscoveredModels = newlyDiscovered.take(25)
         )
     }
 

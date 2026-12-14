@@ -25,6 +25,9 @@
   - Supporto opzionale a **Google Gemini API**, **OpenAI API**, **OpenRouter** o **AI Locale (Ollama / LM Studio in LAN)**.
 - **Dati Ibridi (Offline + Sync Live)**:
   - Dataset curato integrato (snapshot Dicembre 2026) + sincronizzazione live gratuita da **OpenRouter API**, supporto chiave opzionale **Artificial Analysis Data API** e URL feed JSON personalizzato.
+- **Notifiche Personalizzate per Provider**:
+  - Seleziona quali **Laboratori AI** (Anthropic, OpenAI, Google, DeepSeek, xAI, Meta, ecc.) e **Fornitori API** (OpenRouter, Bedrock, Vertex, Groq, Cerebras, Fireworks, Together, DeepInfra) monitorare.
+  - Scegli gli eventi da notificare (**nuovi modelli rilasciati**, **tagli di prezzo** con soglia `%`, **cambio #1/podio**, **boost velocità ≥ 15%**) con controllo periodico in background tramite **AndroidX WorkManager** (6h/12h/24h/72h), notifica di prova e cronologia avvisi in-app.
 
 ## Build da sorgente
 

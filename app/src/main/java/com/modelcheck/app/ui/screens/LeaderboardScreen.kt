@@ -31,6 +31,8 @@ import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material.icons.rounded.Sync
@@ -79,6 +81,7 @@ fun LeaderboardScreen(
     state: ModelCheckUiState,
     onApplyPreset: (PresetProfile) -> Unit,
     onOpenBenchmarkSheet: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onSearchChange: (String) -> Unit,
     onSortChange: (SortOption) -> Unit,
     onTogglePareto: () -> Unit,
@@ -97,7 +100,7 @@ fun LeaderboardScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Header row: App title + Benchmark Selector pill + Live Sync
+        // Header row: App title + Benchmark Selector pill + Notifications + Live Sync
         item(key = "header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -120,11 +123,11 @@ fun LeaderboardScreen(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     FilledTonalButton(
                         onClick = onOpenBenchmarkSheet,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
                         Icon(
@@ -132,10 +135,19 @@ fun LeaderboardScreen(
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(5.dp))
                         Text(
                             text = "${state.scoringConfig.selectedBenchmarkIds.size}/${state.benchmarks.size}",
                             style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+
+                    val notifOn = state.settings.notifications.enabled
+                    IconButton(onClick = onOpenNotifications) {
+                        Icon(
+                            imageVector = if (notifOn) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsNone,
+                            contentDescription = "Notifiche personalizzate",
+                            tint = if (notifOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 

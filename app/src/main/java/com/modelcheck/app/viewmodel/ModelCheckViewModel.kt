@@ -14,12 +14,18 @@ import com.modelcheck.app.model.AiProviderType
 import com.modelcheck.app.model.BenchmarkSource
 import com.modelcheck.app.model.ComparisonResult
 import com.modelcheck.app.model.DataSyncState
+import com.modelcheck.app.model.NotificationAlert
+import com.modelcheck.app.model.NotificationAlertType
+import com.modelcheck.app.model.NotificationSettings
 import com.modelcheck.app.model.PresetProfile
 import com.modelcheck.app.model.RankedModel
 import com.modelcheck.app.model.ScoringConfig
 import com.modelcheck.app.model.SortOption
 import com.modelcheck.app.model.ThemeMode
 import com.modelcheck.app.model.UserSettings
+import com.modelcheck.app.notifications.AlertDetector
+import com.modelcheck.app.notifications.ModelCheckNotifier
+import com.modelcheck.app.notifications.SyncScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -48,6 +54,7 @@ data class ModelCheckUiState(
     val duelCommentary: AiCommentaryState = AiCommentaryState(),
     val syncState: DataSyncState = DataSyncState(),
     val settings: UserSettings = UserSettings(),
+    val alertHistory: List<NotificationAlert> = emptyList(),
     val connectionTestMessage: String? = null,
     val isTestingConnection: Boolean = false,
     val snackbarMessage: String? = null
@@ -100,13 +107,23 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
         UserSettings()
     )
 
+    private val _alertHistory = settingsStore.alertHistory.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5000),
+        emptyList()
+    )
+
     private val _uiState = MutableStateFlow(ModelCheckUiState())
     val uiState: StateFlow<ModelCheckUiState> = _uiState.asStateFlow()
 
     init {
+        ModelCheckNotifier.ensureChannels(application)
+
         viewModelScope.launch {
             val savedBenchmarks = settingsStore.selectedBenchmarks.first()
             _scoringConfig.update { it.copy(selectedBenchmarkIds = savedBenchmarks) }
+            val initialSettings = settingsStore.userSettings.first()
+            SyncScheduler.applySchedule(application, initialSettings.notifications)
         }
 
         viewModelScope.launch {
@@ -117,8 +134,8 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                 combine(_detailModelId, _showBenchmarkSheet, _showParetoChart, _syncState) { det, sheet, pareto, sync ->
                     Quad(det, sheet, pareto, sync)
                 },
-                combine(_leaderboardAiOverride, _duelAiOverride, _settings) { lbAi, duelAi, set ->
-                    Triple(lbAi, duelAi, set)
+                combine(_leaderboardAiOverride, _duelAiOverride, _settings, _alertHistory) { lbAi, duelAi, set, hist ->
+                    Quad(lbAi, duelAi, set, hist)
                 },
                 combine(_connectionTestMessage, _isTestingConnection, _snackbarMessage) { testMsg, testing, snack ->
                     Triple(testMsg, testing, snack)
@@ -164,6 +181,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                     leaderboardCommentary = aiAndSettings.first ?: localLb,
                     duelCommentary = aiAndSettings.second ?: localDuel,
                     settings = aiAndSettings.third,
+                    alertHistory = aiAndSettings.fourth,
                     connectionTestMessage = feedback.first,
                     isTestingConnection = feedback.second,
                     snackbarMessage = feedback.third
@@ -324,6 +342,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
     fun syncLiveData() {
         if (_syncState.value.isSyncing) return
         val currentSettings = _settings.value
+        val previousModels = _models.value
         viewModelScope.launch {
             _syncState.update { it.copy(isSyncing = true, errorMessage = null) }
             val outcome = liveDataFetcher.syncAll(
@@ -342,7 +361,33 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
             )
             _leaderboardAiOverride.value = null
             _duelAiOverride.value = null
-            _snackbarMessage.value = "Sync completata: ${outcome.statusNote}"
+
+            // Check for personalized provider notifications
+            val notifSettings = currentSettings.notifications
+            var firedCount = 0
+            if (notifSettings.enabled && notifSettings.watchedProviders.isNotEmpty()) {
+                val seenIds = settingsStore.notifiedAlertIds.first()
+                val alerts = AlertDetector.detectAlerts(
+                    previousModels = previousModels,
+                    updatedModels = outcome.updatedModels,
+                    discoveredRemoteModels = outcome.newlyDiscoveredModels,
+                    alreadyNotifiedIds = seenIds,
+                    settings = notifSettings,
+                    benchmarks = ModelDataset.benchmarks,
+                    scoringConfig = _scoringConfig.value
+                )
+                if (alerts.isNotEmpty()) {
+                    alerts.take(3).forEach { alert ->
+                        if (ModelCheckNotifier.showAlert(getApplication(), alert)) {
+                            firedCount++
+                        }
+                    }
+                    settingsStore.appendAlertHistory(alerts)
+                }
+            }
+
+            val alertSuffix = if (firedCount > 0) " · $firedCount avvisi inviati" else ""
+            _snackbarMessage.value = "Sync completata: ${outcome.statusNote}$alertSuffix"
         }
     }
 
@@ -466,6 +511,73 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                     customFeedUrl = customFeedUrl
                 )
             }
+        }
+    }
+
+    // --- Personalized Provider Notifications ---
+
+    fun updateNotificationSettings(transform: (NotificationSettings) -> NotificationSettings) {
+        viewModelScope.launch {
+            var updatedNotif: NotificationSettings? = null
+            settingsStore.updateSettings { current ->
+                val nextNotif = transform(current.notifications)
+                updatedNotif = nextNotif
+                current.copy(notifications = nextNotif)
+            }
+            updatedNotif?.let { SyncScheduler.applySchedule(getApplication(), it) }
+        }
+    }
+
+    fun toggleWatchedProvider(providerName: String) {
+        updateNotificationSettings { current ->
+            val next = current.watchedProviders.toMutableSet()
+            if (providerName in next) next.remove(providerName) else next.add(providerName)
+            current.copy(watchedProviders = next)
+        }
+    }
+
+    fun selectAllWatchedProviders() {
+        val all = (AlertDetector.labProviders + AlertDetector.hostingProviders).toSet()
+        updateNotificationSettings { it.copy(watchedProviders = all) }
+    }
+
+    fun clearWatchedProviders() {
+        updateNotificationSettings { it.copy(watchedProviders = emptySet()) }
+    }
+
+    fun sendTestNotification() {
+        val notif = _settings.value.notifications
+        val sampleProvider = notif.watchedProviders.firstOrNull() ?: "Anthropic"
+        val matchingModel = _models.value.firstOrNull {
+            it.creator.equals(sampleProvider, ignoreCase = true) ||
+                it.providers.any { ep -> ep.providerName.equals(sampleProvider, ignoreCase = true) }
+        } ?: _models.value.first()
+
+        val testAlert = NotificationAlert(
+            id = "test_${System.currentTimeMillis()}",
+            providerName = sampleProvider,
+            modelName = matchingModel.name,
+            title = "Avviso di prova · $sampleProvider",
+            message = "Monitoraggio attivo su ${notif.watchedProviders.size} provider. Esempio: ${matchingModel.name} (${ScoringEngine.formatPrice(matchingModel.blendedPricePer1M)}/1M · ${matchingModel.outputTokensPerSec.toInt()} tok/s).",
+            type = NotificationAlertType.PRICE_DROP,
+            timestampMillis = System.currentTimeMillis()
+        )
+
+        val shown = ModelCheckNotifier.showAlert(getApplication(), testAlert)
+        viewModelScope.launch {
+            settingsStore.appendAlertHistory(listOf(testAlert))
+        }
+        _snackbarMessage.value = if (shown) {
+            "Notifica di prova inviata per $sampleProvider!"
+        } else {
+            "Consenti il permesso notifiche Android per visualizzare il banner di sistema (salvata in cronologia)."
+        }
+    }
+
+    fun clearAlertHistory() {
+        viewModelScope.launch {
+            settingsStore.clearAlertHistory()
+            _snackbarMessage.value = "Cronologia notifiche svuotata."
         }
     }
 

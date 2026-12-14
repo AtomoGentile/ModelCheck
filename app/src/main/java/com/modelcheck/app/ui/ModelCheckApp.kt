@@ -96,6 +96,7 @@ fun ModelCheckApp(
                         state = state,
                         onApplyPreset = viewModel::applyPreset,
                         onOpenBenchmarkSheet = { viewModel.openBenchmarkSheet(true) },
+                        onOpenNotifications = { activeTab = MainTab.SETTINGS },
                         onSearchChange = viewModel::updateSearchQuery,
                         onSortChange = viewModel::updateSortOption,
                         onTogglePareto = viewModel::toggleParetoChart,
@@ -131,6 +132,12 @@ fun ModelCheckApp(
                         onSelectAiProvider = viewModel::updateAiProvider,
                         onSaveAiCredentials = viewModel::updateAiCredentials,
                         onTestAiConnection = viewModel::testAiConnection,
+                        onUpdateNotificationSettings = viewModel::updateNotificationSettings,
+                        onToggleWatchedProvider = viewModel::toggleWatchedProvider,
+                        onSelectAllProviders = viewModel::selectAllWatchedProviders,
+                        onClearAllProviders = viewModel::clearWatchedProviders,
+                        onSendTestNotification = viewModel::sendTestNotification,
+                        onClearAlertHistory = viewModel::clearAlertHistory,
                         onUpdateTheme = viewModel::updateThemeMode,
                         onUpdateDynamicColor = viewModel::updateDynamicColor
                     )

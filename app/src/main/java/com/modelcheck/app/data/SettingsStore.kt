@@ -5,19 +5,26 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.modelcheck.app.model.AiProviderType
+import com.modelcheck.app.model.NotificationAlert
+import com.modelcheck.app.model.NotificationSettings
 import com.modelcheck.app.model.PresetProfile
 import com.modelcheck.app.model.ThemeMode
 import com.modelcheck.app.model.UserSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "modelcheck_prefs")
 
 class SettingsStore(private val context: Context) {
+
+    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -29,14 +36,37 @@ class SettingsStore(private val context: Context) {
         val AA_API_KEY = stringPreferencesKey("aa_api_key")
         val CUSTOM_FEED_URL = stringPreferencesKey("custom_feed_url")
         val SELECTED_BENCHMARKS = stringSetPreferencesKey("selected_benchmarks")
+
+        // Personalized provider notifications
+        val NOTIF_ENABLED = booleanPreferencesKey("notif_enabled")
+        val NOTIF_PROVIDERS = stringSetPreferencesKey("notif_watched_providers")
+        val NOTIF_NEW_MODELS = booleanPreferencesKey("notif_new_models")
+        val NOTIF_PRICE_DROPS = booleanPreferencesKey("notif_price_drops")
+        val NOTIF_PRICE_THRESHOLD = intPreferencesKey("notif_price_threshold")
+        val NOTIF_RANK_CHANGES = booleanPreferencesKey("notif_rank_changes")
+        val NOTIF_SPEED_BOOSTS = booleanPreferencesKey("notif_speed_boosts")
+        val NOTIF_INTERVAL_HOURS = intPreferencesKey("notif_interval_hours")
+        val NOTIF_HISTORY_JSON = stringPreferencesKey("notif_history_json")
+        val NOTIF_SEEN_IDS = stringSetPreferencesKey("notif_seen_ids")
     }
 
-    val userSettings: Flow<UserSettings> = context.dataStore.data.map { prefs ->
+    private fun readSettings(prefs: Preferences): UserSettings {
         val theme = prefs[Keys.THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
             ?: ThemeMode.SYSTEM
         val provider = prefs[Keys.AI_PROVIDER]?.let { runCatching { AiProviderType.valueOf(it) }.getOrNull() }
             ?: AiProviderType.LOCAL_ENGINE
-        UserSettings(
+        val defaults = NotificationSettings()
+        val notif = NotificationSettings(
+            enabled = prefs[Keys.NOTIF_ENABLED] ?: defaults.enabled,
+            watchedProviders = prefs[Keys.NOTIF_PROVIDERS] ?: defaults.watchedProviders,
+            notifyNewModels = prefs[Keys.NOTIF_NEW_MODELS] ?: defaults.notifyNewModels,
+            notifyPriceDrops = prefs[Keys.NOTIF_PRICE_DROPS] ?: defaults.notifyPriceDrops,
+            priceDropThresholdPercent = prefs[Keys.NOTIF_PRICE_THRESHOLD] ?: defaults.priceDropThresholdPercent,
+            notifyRankChanges = prefs[Keys.NOTIF_RANK_CHANGES] ?: defaults.notifyRankChanges,
+            notifySpeedBoosts = prefs[Keys.NOTIF_SPEED_BOOSTS] ?: defaults.notifySpeedBoosts,
+            checkIntervalHours = prefs[Keys.NOTIF_INTERVAL_HOURS] ?: defaults.checkIntervalHours
+        )
+        return UserSettings(
             themeMode = theme,
             dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: true,
             aiProviderType = provider,
@@ -44,30 +74,31 @@ class SettingsStore(private val context: Context) {
             aiBaseUrl = prefs[Keys.AI_BASE_URL] ?: AiProviderType.LOCAL_OLLAMA.defaultBaseUrl,
             aiModelName = prefs[Keys.AI_MODEL_NAME] ?: provider.defaultModel,
             artificialAnalysisApiKey = prefs[Keys.AA_API_KEY] ?: "",
-            customFeedUrl = prefs[Keys.CUSTOM_FEED_URL] ?: ""
+            customFeedUrl = prefs[Keys.CUSTOM_FEED_URL] ?: "",
+            notifications = notif
         )
     }
+
+    val userSettings: Flow<UserSettings> = context.dataStore.data.map(::readSettings)
 
     val selectedBenchmarks: Flow<Set<String>> = context.dataStore.data.map { prefs ->
         prefs[Keys.SELECTED_BENCHMARKS]?.takeIf { it.isNotEmpty() }
             ?: PresetProfile.BALANCED.selectedBenchmarkIds
     }
 
+    val alertHistory: Flow<List<NotificationAlert>> = context.dataStore.data.map { prefs ->
+        val raw = prefs[Keys.NOTIF_HISTORY_JSON].orEmpty()
+        if (raw.isBlank()) emptyList()
+        else runCatching { json.decodeFromString<List<NotificationAlert>>(raw) }.getOrDefault(emptyList())
+    }
+
+    val notifiedAlertIds: Flow<Set<String>> = context.dataStore.data.map { prefs ->
+        prefs[Keys.NOTIF_SEEN_IDS] ?: emptySet()
+    }
+
     suspend fun updateSettings(transform: (UserSettings) -> UserSettings) {
         context.dataStore.edit { prefs ->
-            val current = UserSettings(
-                themeMode = prefs[Keys.THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
-                    ?: ThemeMode.SYSTEM,
-                dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: true,
-                aiProviderType = prefs[Keys.AI_PROVIDER]?.let { runCatching { AiProviderType.valueOf(it) }.getOrNull() }
-                    ?: AiProviderType.LOCAL_ENGINE,
-                aiApiKey = prefs[Keys.AI_API_KEY] ?: "",
-                aiBaseUrl = prefs[Keys.AI_BASE_URL] ?: AiProviderType.LOCAL_OLLAMA.defaultBaseUrl,
-                aiModelName = prefs[Keys.AI_MODEL_NAME] ?: AiProviderType.GEMINI.defaultModel,
-                artificialAnalysisApiKey = prefs[Keys.AA_API_KEY] ?: "",
-                customFeedUrl = prefs[Keys.CUSTOM_FEED_URL] ?: ""
-            )
-            val next = transform(current)
+            val next = transform(readSettings(prefs))
             prefs[Keys.THEME_MODE] = next.themeMode.name
             prefs[Keys.DYNAMIC_COLOR] = next.dynamicColor
             prefs[Keys.AI_PROVIDER] = next.aiProviderType.name
@@ -76,6 +107,15 @@ class SettingsStore(private val context: Context) {
             prefs[Keys.AI_MODEL_NAME] = next.aiModelName
             prefs[Keys.AA_API_KEY] = next.artificialAnalysisApiKey
             prefs[Keys.CUSTOM_FEED_URL] = next.customFeedUrl
+
+            prefs[Keys.NOTIF_ENABLED] = next.notifications.enabled
+            prefs[Keys.NOTIF_PROVIDERS] = next.notifications.watchedProviders
+            prefs[Keys.NOTIF_NEW_MODELS] = next.notifications.notifyNewModels
+            prefs[Keys.NOTIF_PRICE_DROPS] = next.notifications.notifyPriceDrops
+            prefs[Keys.NOTIF_PRICE_THRESHOLD] = next.notifications.priceDropThresholdPercent
+            prefs[Keys.NOTIF_RANK_CHANGES] = next.notifications.notifyRankChanges
+            prefs[Keys.NOTIF_SPEED_BOOSTS] = next.notifications.notifySpeedBoosts
+            prefs[Keys.NOTIF_INTERVAL_HOURS] = next.notifications.checkIntervalHours
         }
     }
 
@@ -83,6 +123,26 @@ class SettingsStore(private val context: Context) {
         if (ids.isEmpty()) return
         context.dataStore.edit { prefs ->
             prefs[Keys.SELECTED_BENCHMARKS] = ids
+        }
+    }
+
+    suspend fun appendAlertHistory(newAlerts: List<NotificationAlert>) {
+        if (newAlerts.isEmpty()) return
+        context.dataStore.edit { prefs ->
+            val existing = prefs[Keys.NOTIF_HISTORY_JSON]?.takeIf { it.isNotBlank() }?.let {
+                runCatching { json.decodeFromString<List<NotificationAlert>>(it) }.getOrDefault(emptyList())
+            } ?: emptyList()
+            val merged = (newAlerts + existing).distinctBy { it.id }.take(30)
+            prefs[Keys.NOTIF_HISTORY_JSON] = json.encodeToString(merged)
+            val seen = (prefs[Keys.NOTIF_SEEN_IDS] ?: emptySet()) + newAlerts.map { it.id }
+            prefs[Keys.NOTIF_SEEN_IDS] = seen
+        }
+    }
+
+    suspend fun clearAlertHistory() {
+        context.dataStore.edit { prefs ->
+            prefs.remove(Keys.NOTIF_HISTORY_JSON)
+            prefs.remove(Keys.NOTIF_SEEN_IDS)
         }
     }
 }

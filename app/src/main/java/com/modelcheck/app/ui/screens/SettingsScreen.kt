@@ -1,6 +1,10 @@
 package com.modelcheck.app.ui.screens
 
+import android.Manifest
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -20,6 +24,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CloudSync
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
@@ -32,9 +38,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,13 +51,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.modelcheck.app.data.ModelDataset
 import com.modelcheck.app.model.AiProviderType
+import com.modelcheck.app.model.NotificationSettings
 import com.modelcheck.app.model.ThemeMode
+import com.modelcheck.app.notifications.AlertDetector
+import com.modelcheck.app.notifications.ModelCheckNotifier
+import com.modelcheck.app.ui.components.MiniBadge
 import com.modelcheck.app.viewmodel.ModelCheckUiState
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -60,11 +76,20 @@ fun SettingsScreen(
     onSelectAiProvider: (AiProviderType) -> Unit,
     onSaveAiCredentials: (String, String, String) -> Unit,
     onTestAiConnection: () -> Unit,
+    onUpdateNotificationSettings: ((NotificationSettings) -> NotificationSettings) -> Unit,
+    onToggleWatchedProvider: (String) -> Unit,
+    onSelectAllProviders: () -> Unit,
+    onClearAllProviders: () -> Unit,
+    onSendTestNotification: () -> Unit,
+    onClearAlertHistory: () -> Unit,
     onUpdateTheme: (ThemeMode) -> Unit,
     onUpdateDynamicColor: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val settings = state.settings
+    val notif = settings.notifications
+
     var aaKey by remember { mutableStateOf(settings.artificialAnalysisApiKey) }
     var customFeedUrl by remember { mutableStateOf(settings.customFeedUrl) }
     var aiApiKey by remember { mutableStateOf(settings.aiApiKey) }
@@ -79,6 +104,28 @@ fun SettingsScreen(
         aiModelName = settings.aiModelName
     }
 
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            onUpdateNotificationSettings { it.copy(enabled = true) }
+        }
+    }
+
+    fun requestEnableNotifications(enable: Boolean) {
+        if (!enable) {
+            onUpdateNotificationSettings { it.copy(enabled = false) }
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !ModelCheckNotifier.hasNotificationPermission(context)
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            onUpdateNotificationSettings { it.copy(enabled = true) }
+        }
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
@@ -87,14 +134,255 @@ fun SettingsScreen(
         item(key = "settings_header") {
             Column {
                 Text(
-                    text = "Sorgenti & AI",
+                    text = "Sorgenti, Avvisi & AI",
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
                 )
                 Text(
-                    text = "Sincronizza prezzi e benchmark live, configura l'analista AI e personalizza Material You.",
+                    text = "Configura notifiche personalizzate per provider, sync live, analista AI e tema Material You.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+
+        // 0. Personalized Provider Notifications
+        item(key = "provider_notifications") {
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = if (notif.enabled) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsNone,
+                                contentDescription = null,
+                                tint = if (notif.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column {
+                                Text(
+                                    text = "Notifiche Personalizzate",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    text = if (notif.enabled) {
+                                        "Attive su ${notif.watchedProviders.size} provider · ogni ${notif.checkIntervalHours}h"
+                                    } else {
+                                        "Ricevi avvisi mirati solo dai provider che segui"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Switch(
+                            checked = notif.enabled,
+                            onCheckedChange = ::requestEnableNotifications
+                        )
+                    }
+
+                    AnimatedVisibility(visible = notif.enabled) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            HorizontalDivider()
+
+                            // Provider picker header
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Laboratori AI seguiti",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Row {
+                                    TextButton(onClick = onSelectAllProviders) { Text("Tutti") }
+                                    TextButton(onClick = onClearAllProviders) { Text("Nessuno") }
+                                }
+                            }
+
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                AlertDetector.labProviders.forEach { provider ->
+                                    val selected = provider in notif.watchedProviders
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = { onToggleWatchedProvider(provider) },
+                                        label = { Text(provider) },
+                                        leadingIcon = if (selected) {
+                                            { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                        } else null
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = "Fornitori API & Cloud seguiti",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                AlertDetector.hostingProviders.forEach { provider ->
+                                    val selected = provider in notif.watchedProviders
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = { onToggleWatchedProvider(provider) },
+                                        label = { Text(provider) },
+                                        leadingIcon = if (selected) {
+                                            { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                        } else null
+                                    )
+                                }
+                            }
+
+                            HorizontalDivider()
+                            Text(
+                                text = "Cosa vuoi che ti notifichi",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+
+                            AlertToggleRow(
+                                title = "Nuovi modelli rilasciati",
+                                subtitle = "Avvisa quando un provider seguito pubblica un nuovo modello",
+                                checked = notif.notifyNewModels,
+                                onCheckedChange = { c -> onUpdateNotificationSettings { it.copy(notifyNewModels = c) } }
+                            )
+                            AlertToggleRow(
+                                title = "Tagli di prezzo API",
+                                subtitle = "Avvisa se il costo scende di almeno il ${notif.priceDropThresholdPercent}%",
+                                checked = notif.notifyPriceDrops,
+                                onCheckedChange = { c -> onUpdateNotificationSettings { it.copy(notifyPriceDrops = c) } }
+                            )
+                            if (notif.notifyPriceDrops) {
+                                Column {
+                                    Text(
+                                        text = "Soglia minima taglio prezzo: -${notif.priceDropThresholdPercent}%",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Slider(
+                                        value = notif.priceDropThresholdPercent.toFloat(),
+                                        onValueChange = { v ->
+                                            val snapped = ((v / 5f).toInt() * 5).coerceIn(5, 40)
+                                            onUpdateNotificationSettings { it.copy(priceDropThresholdPercent = snapped) }
+                                        },
+                                        valueRange = 5f..40f,
+                                        steps = 6
+                                    )
+                                }
+                            }
+                            AlertToggleRow(
+                                title = "Nuovo #1 o cambio podio",
+                                subtitle = "Avvisa se un modello seguito sale al #1 o sul podio nei tuoi benchmark",
+                                checked = notif.notifyRankChanges,
+                                onCheckedChange = { c -> onUpdateNotificationSettings { it.copy(notifyRankChanges = c) } }
+                            )
+                            AlertToggleRow(
+                                title = "Boost di velocità (≥ +15% tok/s)",
+                                subtitle = "Avvisa quando un provider migliora sensibilmente il throughput",
+                                checked = notif.notifySpeedBoosts,
+                                onCheckedChange = { c -> onUpdateNotificationSettings { it.copy(notifySpeedBoosts = c) } }
+                            )
+
+                            // Background check cadence
+                            Text(
+                                text = "Frequenza controllo in background (WorkManager)",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(6, 12, 24, 72).forEach { hours ->
+                                    FilterChip(
+                                        selected = notif.checkIntervalHours == hours,
+                                        onClick = {
+                                            onUpdateNotificationSettings { it.copy(checkIntervalHours = hours) }
+                                        },
+                                        label = { Text(if (hours < 24) "Ogni ${hours}h" else "Ogni ${hours / 24}g") }
+                                    )
+                                }
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                FilledTonalButton(
+                                    onClick = onSendTestNotification,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Text("Invia notifica di prova")
+                                }
+                            }
+                        }
+                    }
+
+                    // Recent Alert History
+                    if (state.alertHistory.isNotEmpty()) {
+                        HorizontalDivider()
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Cronologia avvisi (${state.alertHistory.size})",
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            TextButton(onClick = onClearAlertHistory) {
+                                Text("Svuota")
+                            }
+                        }
+                        val timeFmt = remember { SimpleDateFormat("dd/MM HH:mm", Locale.ITALY) }
+                        state.alertHistory.take(5).forEach { alert ->
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.padding(10.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        MiniBadge(
+                                            text = "${alert.providerName} · ${alert.type.labelIt}",
+                                            bg = MaterialTheme.colorScheme.primaryContainer,
+                                            fg = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                        Text(
+                                            text = timeFmt.format(Date(alert.timestampMillis)),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(text = alert.title, style = MaterialTheme.typography.titleSmall)
+                                    Text(
+                                        text = alert.message,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -408,5 +696,30 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AlertToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
