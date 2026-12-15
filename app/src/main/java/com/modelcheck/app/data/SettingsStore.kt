@@ -48,6 +48,10 @@ class SettingsStore(private val context: Context) {
         val NOTIF_INTERVAL_HOURS = intPreferencesKey("notif_interval_hours")
         val NOTIF_HISTORY_JSON = stringPreferencesKey("notif_history_json")
         val NOTIF_SEEN_IDS = stringSetPreferencesKey("notif_seen_ids")
+
+        // GitHub Releases auto-update preferences
+        val AUTO_CHECK_UPDATES = booleanPreferencesKey("auto_check_updates")
+        val INCLUDE_BETA_UPDATES = booleanPreferencesKey("include_beta_updates")
     }
 
     private fun readSettings(prefs: Preferences): UserSettings {
@@ -75,6 +79,8 @@ class SettingsStore(private val context: Context) {
             aiModelName = prefs[Keys.AI_MODEL_NAME] ?: provider.defaultModel,
             artificialAnalysisApiKey = prefs[Keys.AA_API_KEY] ?: "",
             customFeedUrl = prefs[Keys.CUSTOM_FEED_URL] ?: "",
+            autoCheckUpdates = prefs[Keys.AUTO_CHECK_UPDATES] ?: true,
+            includeBetaUpdates = prefs[Keys.INCLUDE_BETA_UPDATES] ?: true,
             notifications = notif
         )
     }
@@ -108,6 +114,8 @@ class SettingsStore(private val context: Context) {
             prefs[Keys.AI_MODEL_NAME] = next.aiModelName
             prefs[Keys.AA_API_KEY] = next.artificialAnalysisApiKey
             prefs[Keys.CUSTOM_FEED_URL] = next.customFeedUrl
+            prefs[Keys.AUTO_CHECK_UPDATES] = next.autoCheckUpdates
+            prefs[Keys.INCLUDE_BETA_UPDATES] = next.includeBetaUpdates
 
             prefs[Keys.NOTIF_ENABLED] = next.notifications.enabled
             prefs[Keys.NOTIF_PROVIDERS] = next.notifications.watchedProviders

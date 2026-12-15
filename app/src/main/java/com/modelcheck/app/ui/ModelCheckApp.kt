@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -31,6 +32,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.modelcheck.app.ui.components.BenchmarkFilterSheet
+import com.modelcheck.app.ui.components.UpdateAvailableBanner
+import com.modelcheck.app.ui.components.UpdateReleaseDialog
 import com.modelcheck.app.ui.screens.CompareScreen
 import com.modelcheck.app.ui.screens.LeaderboardScreen
 import com.modelcheck.app.ui.screens.ModelDetailSheet
@@ -50,6 +53,7 @@ fun ModelCheckApp(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var activeTab by rememberSaveable { mutableStateOf(MainTab.LEADERBOARD) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.snackbarMessage) {
@@ -81,70 +85,92 @@ fun ModelCheckApp(
                 }
             }
         ) { innerPadding ->
-            AnimatedContent(
-                targetState = activeTab,
-                transitionSpec = {
-                    fadeIn(tween(220)) togetherWith fadeOut(tween(160))
-                },
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
-                label = "main_tab_transition"
-            ) { tab ->
-                when (tab) {
-                    MainTab.LEADERBOARD -> LeaderboardScreen(
-                        state = state,
-                        onSelectDomain = viewModel::selectDomain,
-                        onSelectViewMode = viewModel::selectRankingViewMode,
-                        onOpenBenchmarkSheet = { viewModel.openBenchmarkSheet(true) },
-                        onOpenNotifications = { activeTab = MainTab.SETTINGS },
-                        onSearchChange = viewModel::updateSearchQuery,
-                        onSortChange = viewModel::updateSortOption,
-                        onToggleCharts = viewModel::toggleCharts,
-                        onSyncLive = viewModel::syncLiveData,
-                        onRefreshAiNarrative = viewModel::refreshLeaderboardAiCommentary,
-                        onModelClick = { viewModel.openModelDetail(it) },
-                        onCompareModel = { modelId ->
-                            viewModel.launchDuelWithModel(modelId)
-                            activeTab = MainTab.COMPARE
-                        },
-                        onCompareTopTwo = { firstId, secondId ->
-                            viewModel.setMatchup(firstId, secondId)
-                            activeTab = MainTab.COMPARE
-                        },
-                        onClearFilters = viewModel::clearSecondaryFilters
-                    )
+                    .padding(innerPadding)
+            ) {
+                UpdateAvailableBanner(
+                    updateState = state.updateState,
+                    onOpenDialog = { showUpdateDialog = true },
+                    onDismiss = viewModel::dismissUpdateBanner
+                )
 
-                    MainTab.COMPARE -> CompareScreen(
-                        state = state,
-                        onSelectDomain = viewModel::selectDomain,
-                        onSelectModelA = viewModel::selectModelA,
-                        onSelectModelB = viewModel::selectModelB,
-                        onSwap = viewModel::swapComparisonModels,
-                        onSetMatchup = viewModel::setMatchup,
-                        onOpenBenchmarkSheet = { viewModel.openBenchmarkSheet(true) },
-                        onRefreshDuelNarrative = viewModel::refreshDuelAiCommentary,
-                        onInspectModel = { viewModel.openModelDetail(it) }
-                    )
+                AnimatedContent(
+                    targetState = activeTab,
+                    transitionSpec = {
+                        fadeIn(tween(220)) togetherWith fadeOut(tween(160))
+                    },
+                    modifier = Modifier.weight(1f),
+                    label = "main_tab_transition"
+                ) { tab ->
+                    when (tab) {
+                        MainTab.LEADERBOARD -> LeaderboardScreen(
+                            state = state,
+                            onSelectDomain = viewModel::selectDomain,
+                            onSelectViewMode = viewModel::selectRankingViewMode,
+                            onOpenBenchmarkSheet = { viewModel.openBenchmarkSheet(true) },
+                            onOpenNotifications = { activeTab = MainTab.SETTINGS },
+                            onSearchChange = viewModel::updateSearchQuery,
+                            onSortChange = viewModel::updateSortOption,
+                            onToggleCharts = viewModel::toggleCharts,
+                            onSyncLive = viewModel::syncLiveData,
+                            onRefreshAiNarrative = viewModel::refreshLeaderboardAiCommentary,
+                            onModelClick = { viewModel.openModelDetail(it) },
+                            onCompareModel = { modelId ->
+                                viewModel.launchDuelWithModel(modelId)
+                                activeTab = MainTab.COMPARE
+                            },
+                            onCompareTopTwo = { firstId, secondId ->
+                                viewModel.setMatchup(firstId, secondId)
+                                activeTab = MainTab.COMPARE
+                            },
+                            onClearFilters = viewModel::clearSecondaryFilters
+                        )
 
-                    MainTab.SETTINGS -> SettingsScreen(
-                        state = state,
-                        onSyncLive = viewModel::syncLiveData,
-                        onUpdateDataKeys = viewModel::updateDataKeys,
-                        onSelectAiProvider = viewModel::updateAiProvider,
-                        onSaveAiCredentials = viewModel::updateAiCredentials,
-                        onTestAiConnection = viewModel::testAiConnection,
-                        onUpdateNotificationSettings = viewModel::updateNotificationSettings,
-                        onToggleWatchedProvider = viewModel::toggleWatchedProvider,
-                        onSelectAllProviders = viewModel::selectAllWatchedProviders,
-                        onClearAllProviders = viewModel::clearWatchedProviders,
-                        onSendTestNotification = viewModel::sendTestNotification,
-                        onClearAlertHistory = viewModel::clearAlertHistory,
-                        onUpdateTheme = viewModel::updateThemeMode,
-                        onUpdateDynamicColor = viewModel::updateDynamicColor
-                    )
+                        MainTab.COMPARE -> CompareScreen(
+                            state = state,
+                            onSelectDomain = viewModel::selectDomain,
+                            onSelectModelA = viewModel::selectModelA,
+                            onSelectModelB = viewModel::selectModelB,
+                            onSwap = viewModel::swapComparisonModels,
+                            onSetMatchup = viewModel::setMatchup,
+                            onOpenBenchmarkSheet = { viewModel.openBenchmarkSheet(true) },
+                            onRefreshDuelNarrative = viewModel::refreshDuelAiCommentary,
+                            onInspectModel = { viewModel.openModelDetail(it) }
+                        )
+
+                        MainTab.SETTINGS -> SettingsScreen(
+                            state = state,
+                            onSyncLive = viewModel::syncLiveData,
+                            onUpdateDataKeys = viewModel::updateDataKeys,
+                            onSelectAiProvider = viewModel::updateAiProvider,
+                            onSaveAiCredentials = viewModel::updateAiCredentials,
+                            onTestAiConnection = viewModel::testAiConnection,
+                            onUpdateNotificationSettings = viewModel::updateNotificationSettings,
+                            onToggleWatchedProvider = viewModel::toggleWatchedProvider,
+                            onSelectAllProviders = viewModel::selectAllWatchedProviders,
+                            onClearAllProviders = viewModel::clearWatchedProviders,
+                            onSendTestNotification = viewModel::sendTestNotification,
+                            onClearAlertHistory = viewModel::clearAlertHistory,
+                            onUpdateAutoUpdatePrefs = viewModel::updateAutoUpdatePrefs,
+                            onCheckAppUpdates = { viewModel.checkForAppUpdates(manual = true) },
+                            onOpenUpdateDialog = { showUpdateDialog = true },
+                            onUpdateTheme = viewModel::updateThemeMode,
+                            onUpdateDynamicColor = viewModel::updateDynamicColor
+                        )
+                    }
                 }
             }
+        }
+
+        if (showUpdateDialog && state.updateState.availableRelease != null) {
+            UpdateReleaseDialog(
+                updateState = state.updateState,
+                onDownloadAndInstall = viewModel::downloadAndInstallUpdate,
+                onInstallReady = viewModel::installReadyApk,
+                onDismiss = { showUpdateDialog = false }
+            )
         }
 
         if (state.showBenchmarkSheet) {

@@ -3,7 +3,11 @@ package com.modelcheck.app.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.modelcheck.app.BuildConfig
 import com.modelcheck.app.data.AiAnalystEngine
+import com.modelcheck.app.data.AppUpdateManager
+import com.modelcheck.app.data.AppUpdateState
+import com.modelcheck.app.data.InstallLaunchResult
 import com.modelcheck.app.data.LiveDataFetcher
 import com.modelcheck.app.data.ModelDataset
 import com.modelcheck.app.data.ScoringEngine
@@ -37,6 +41,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -56,6 +61,7 @@ data class ModelCheckUiState(
     val leaderboardCommentary: AiCommentaryState = AiCommentaryState(),
     val duelCommentary: AiCommentaryState = AiCommentaryState(),
     val syncState: DataSyncState = DataSyncState(),
+    val updateState: AppUpdateState = AppUpdateState(currentVersion = BuildConfig.VERSION_NAME),
     val settings: UserSettings = UserSettings(),
     val alertHistory: List<NotificationAlert> = emptyList(),
     val connectionTestMessage: String? = null,
@@ -89,6 +95,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
     private val settingsStore = SettingsStore(application)
     private val liveDataFetcher = LiveDataFetcher()
     private val analystEngine = AiAnalystEngine()
+    private val appUpdateManager = AppUpdateManager()
 
     private val _models = MutableStateFlow(ModelDataset.models)
     private val _scoringConfig = MutableStateFlow(ScoringConfig())
@@ -98,6 +105,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
     private val _showBenchmarkSheet = MutableStateFlow(false)
     private val _showCharts = MutableStateFlow(true)
     private val _syncState = MutableStateFlow(DataSyncState())
+    private val _updateState = MutableStateFlow(AppUpdateState(currentVersion = BuildConfig.VERSION_NAME))
     private val _leaderboardAiOverride = MutableStateFlow<AiCommentaryState?>(null)
     private val _duelAiOverride = MutableStateFlow<AiCommentaryState?>(null)
     private val _connectionTestMessage = MutableStateFlow<String?>(null)
@@ -134,6 +142,9 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
             }
             val initialSettings = settingsStore.userSettings.first()
             SyncScheduler.applySchedule(application, initialSettings.notifications)
+            if (initialSettings.autoCheckUpdates) {
+                checkForAppUpdates(manual = false, includeBetaOverride = initialSettings.includeBetaUpdates)
+            }
         }
 
         viewModelScope.launch {
@@ -147,8 +158,8 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                 combine(_leaderboardAiOverride, _duelAiOverride, _settings, _alertHistory) { lbAi, duelAi, set, hist ->
                     Quad(lbAi, duelAi, set, hist)
                 },
-                combine(_connectionTestMessage, _isTestingConnection, _snackbarMessage) { testMsg, testing, snack ->
-                    Triple(testMsg, testing, snack)
+                combine(_connectionTestMessage, _isTestingConnection, _snackbarMessage, _updateState) { testMsg, testing, snack, upd ->
+                    Quad(testMsg, testing, snack, upd)
                 }
             ) { core, uiFlags, aiAndSettings, feedback ->
                 val models = core.first
@@ -190,6 +201,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                     showBenchmarkSheet = uiFlags.second,
                     showCharts = uiFlags.third,
                     syncState = uiFlags.fourth,
+                    updateState = feedback.fourth,
                     leaderboardCommentary = aiAndSettings.first ?: localLb,
                     duelCommentary = aiAndSettings.second ?: localDuel,
                     settings = aiAndSettings.third,
@@ -595,6 +607,137 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                 onFailure = { "Errore: ${it.message}" }
             )
         }
+    }
+
+    // --- GitHub Releases In-App Auto-Updater ---
+
+    fun updateAutoUpdatePrefs(autoCheck: Boolean, includeBeta: Boolean) {
+        viewModelScope.launch {
+            settingsStore.updateSettings {
+                it.copy(
+                    autoCheckUpdates = autoCheck,
+                    includeBetaUpdates = includeBeta
+                )
+            }
+        }
+    }
+
+    fun checkForAppUpdates(manual: Boolean = true, includeBetaOverride: Boolean? = null) {
+        if (_updateState.value.isChecking || _updateState.value.isDownloading) return
+        val includeBeta = includeBetaOverride ?: _settings.value.includeBetaUpdates
+        viewModelScope.launch {
+            _updateState.update {
+                it.copy(
+                    isChecking = true,
+                    isUpToDate = false,
+                    errorMessage = null,
+                    dismissBanner = if (manual) false else it.dismissBanner
+                )
+            }
+            val result = appUpdateManager.checkForUpdate(
+                currentVersionName = BuildConfig.VERSION_NAME,
+                includePrereleases = includeBeta
+            )
+            result.onSuccess { release ->
+                _updateState.update {
+                    it.copy(
+                        isChecking = false,
+                        availableRelease = release,
+                        isUpToDate = release == null,
+                        errorMessage = null,
+                        dismissBanner = false
+                    )
+                }
+                if (manual) {
+                    _snackbarMessage.value = if (release != null) {
+                        "Nuova versione trovata: ${release.tagName}"
+                    } else {
+                        "ModelCheck è già aggiornata (${BuildConfig.VERSION_NAME})."
+                    }
+                }
+            }.onFailure { err ->
+                _updateState.update {
+                    it.copy(
+                        isChecking = false,
+                        errorMessage = if (manual) err.message ?: "Errore controllo aggiornamenti" else null
+                    )
+                }
+                if (manual) {
+                    _snackbarMessage.value = "Impossibile controllare GitHub Releases: ${err.message}"
+                }
+            }
+        }
+    }
+
+    fun downloadAndInstallUpdate() {
+        val release = _updateState.value.availableRelease ?: return
+        if (_updateState.value.isDownloading) return
+        viewModelScope.launch {
+            _updateState.update {
+                it.copy(
+                    isDownloading = true,
+                    downloadProgress = 0f,
+                    downloadedBytes = 0L,
+                    totalBytes = release.apkSizeBytes,
+                    readyApkPath = null,
+                    errorMessage = null
+                )
+            }
+            val res = appUpdateManager.downloadApk(
+                context = getApplication(),
+                release = release,
+                onProgress = { progress, downloaded, total ->
+                    _updateState.update {
+                        it.copy(
+                            downloadProgress = progress,
+                            downloadedBytes = downloaded,
+                            totalBytes = total
+                        )
+                    }
+                }
+            )
+            res.onSuccess { apkFile ->
+                _updateState.update {
+                    it.copy(
+                        isDownloading = false,
+                        downloadProgress = 1f,
+                        readyApkPath = apkFile.absolutePath
+                    )
+                }
+                triggerApkInstall(apkFile)
+            }.onFailure { err ->
+                _updateState.update {
+                    it.copy(
+                        isDownloading = false,
+                        errorMessage = err.message ?: "Errore durante il download dell'APK"
+                    )
+                }
+            }
+        }
+    }
+
+    fun installReadyApk() {
+        val path = _updateState.value.readyApkPath ?: return
+        triggerApkInstall(File(path))
+    }
+
+    private fun triggerApkInstall(apkFile: File) {
+        when (appUpdateManager.launchApkInstaller(getApplication(), apkFile)) {
+            InstallLaunchResult.LAUNCHED -> {
+                _snackbarMessage.value = "Avvio installer Android per l'aggiornamento..."
+            }
+            InstallLaunchResult.NEEDS_INSTALL_PERMISSION -> {
+                _snackbarMessage.value = "Consenti 'Installa app sconosciute' per ModelCheck, poi tocca 'Installa APK'."
+            }
+            InstallLaunchResult.FILE_MISSING -> {
+                _updateState.update { it.copy(readyApkPath = null) }
+                _snackbarMessage.value = "APK scaduto dalla cache: riprova a scaricare."
+            }
+        }
+    }
+
+    fun dismissUpdateBanner() {
+        _updateState.update { it.copy(dismissBanner = true) }
     }
 
     fun consumeSnackbar() {

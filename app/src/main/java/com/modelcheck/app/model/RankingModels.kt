@@ -169,6 +169,8 @@ data class UserSettings(
     val aiModelName: String = AiProviderType.GEMINI.defaultModel,
     val artificialAnalysisApiKey: String = "",
     val customFeedUrl: String = "",
+    val autoCheckUpdates: Boolean = true,
+    val includeBetaUpdates: Boolean = true,
     val notifications: NotificationSettings = NotificationSettings()
 )
 

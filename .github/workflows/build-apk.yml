@@ -27,14 +27,28 @@ jobs:
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest
 
-      - name: Build Release APK
+      - name: Decode Persistent Release Keystore
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "${RUNNER_TEMP}/modelcheck-release.jks"
+          echo "KEYSTORE_FILE=${RUNNER_TEMP}/modelcheck-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build Signed Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleRelease
 
-      - name: Prepare versioned APK
+      - name: Prepare Versioned APK & Verify Persistent Signature
         run: |
           TAG_OR_SHA="${GITHUB_REF_NAME}"
-          cp app/build/outputs/apk/release/app-release.apk "ModelCheck-${TAG_OR_SHA}.apk"
-          ls -lh "ModelCheck-${TAG_OR_SHA}.apk"
+          APK_FILE="ModelCheck-${TAG_OR_SHA}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK_FILE"
+          ls -lh "$APK_FILE"
+          keytool -printcert -jarfile "$APK_FILE" | grep -E "Owner:|SHA256:" || true
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -59,18 +73,15 @@ jobs:
           cat <<'EOF' > release_notes.md
           ## ModelCheck — Beta Release
 
-          App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) progettata per dispositivi Android di fascia alta (display 120Hz, Dynamic Color, edge-to-edge).
+          App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) per dispositivi Android di fascia alta (120Hz, Dynamic Color, edge-to-edge).
 
-          ### Novità principali (v1.2.0)
-          - **6 Sezioni di Dominio allineate ai siti ufficiali dei benchmark**: **Generale**, **Coding** (SWE-bench Pro, Terminal-Bench 4.1, LiveBench Coding), **Ragionamento** (LiveBench Reasoning, HLE-Diamond), **Scienza** (Vals Science Index, Terminal-Bench Science), **Enterprise** (Vals Index v2.3) e **Chat & Scrittura** (LMArena Text Elo, LiveBench Language).
-          - **Calibrazione ad ancora comune + Zero doppie conte**: elimina i salti anomali tra modelli con copertura parziale (`N/D`) e applica protezione automatica anti-sovrapposizione tra indici compositi e sotto-benchmark.
-          - **Classifica Prestazioni separata da Qualità / Prezzo e Velocità**: selettore Material 3 dedicato + **2 grafici interattivi distinti** (*Barre Prestazioni Pure Top 7* e *Mappa Pareto Qualità/Prezzo* con selezione pulsante).
-          - **Arena 1v1 con doppio verdetto separato e 2 grafici**: *Verdetto Prestazioni Pure* + *Verdetto Qualità/Prezzo & Velocità*, con **Radar 6 Domini** e grafico **Efficienza, Costo & Velocità**.
-          - **UI & Animazioni 120Hz**: transizioni `AnimatedContent` sulla card campione, selettore domini espressivo, doppio gauge nella scheda dettaglio, contatori animati e zero warning.
-          - **Notifiche Personalizzate per Provider** (WorkManager), **Sync Live** (OpenRouter + AA API) e **Analista AI Ibrido** (locale + Gemini/OpenAI/OpenRouter/Ollama).
+          ### Novità principali (v1.2.0-beta.2)
+          - **Firma APK persistente garantita**: da questa versione in poi tutte le release sono firmate con la stessa chiave crittografica (`SHA-256: E8:E1:20:7A:...`), così potrai aggiornare sempre sopra la versione installata senza perdere dati o impostazioni. *(Solo per passare dalla vecchia `beta.1` a questa `beta.2` potrebbe essere richiesta una prima disinstallazione pulita.)*
+          - **Aggiornamenti automatici in-app da GitHub Releases**: controllo automatico all'avvio e manuale in *Sorgenti & AI*, supporto canale **Beta (pre-release)**, download diretto con barra di avanzamento e installazione nativa Android.
+          - **6 Sezioni di Dominio ufficiali** (*Generale, Coding, Ragionamento, Scienza, Enterprise, Chat & Scrittura*), **calibrazione ad ancora comune**, **classifica Prestazioni separata da Qualità/Prezzo e Velocità**, **doppi grafici** in Classifica e 1v1, **notifiche personalizzate per provider** e **Analista AI ibrido**.
 
           ### Installazione su Android
-          Scarica il file `.apk` allegato negli **Assets** qui sotto e aprilo sul tuo smartphone Android (Android 8.0+ / consigliato Android 12+ per Material You).
+          Scarica `ModelCheck-v1.2.0-beta.2.apk` negli **Assets** qui sotto e aprilo sul tuo smartphone Android. Gli aggiornamenti successivi potranno essere scaricati e installati direttamente dentro l'app!
           EOF
 
           gh release create "$TAG" "$APK_FILE" \

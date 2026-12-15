@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -36,6 +37,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -51,10 +53,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.modelcheck.app.BuildConfig
 import com.modelcheck.app.data.ModelDataset
 import com.modelcheck.app.model.AiProviderType
 import com.modelcheck.app.model.NotificationSettings
@@ -82,6 +87,9 @@ fun SettingsScreen(
     onClearAllProviders: () -> Unit,
     onSendTestNotification: () -> Unit,
     onClearAlertHistory: () -> Unit,
+    onUpdateAutoUpdatePrefs: (Boolean, Boolean) -> Unit,
+    onCheckAppUpdates: () -> Unit,
+    onOpenUpdateDialog: () -> Unit,
     onUpdateTheme: (ThemeMode) -> Unit,
     onUpdateDynamicColor: (Boolean) -> Unit,
     modifier: Modifier = Modifier
@@ -89,6 +97,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val settings = state.settings
     val notif = settings.notifications
+    val upd = state.updateState
 
     var aaKey by remember { mutableStateOf(settings.artificialAnalysisApiKey) }
     var customFeedUrl by remember { mutableStateOf(settings.customFeedUrl) }
@@ -138,10 +147,104 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
                 )
                 Text(
-                    text = "Configura notifiche personalizzate per provider, sync live, analista AI e tema Material You.",
+                    text = "Aggiornamenti da GitHub Releases, notifiche personalizzate per provider, sync live e AI.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+
+        // App Updates from GitHub Releases
+        item(key = "app_updates") {
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.SystemUpdate, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column {
+                                Text("Aggiornamenti App (GitHub)", style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = "Versione v${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE}) · Firma persistente",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
+                    AlertToggleRow(
+                        title = "Controllo automatico all'avvio",
+                        subtitle = "Verifica nuove release su AtomoGentile/ModelCheck",
+                        checked = settings.autoCheckUpdates,
+                        onCheckedChange = { onUpdateAutoUpdatePrefs(it, settings.includeBetaUpdates) }
+                    )
+                    AlertToggleRow(
+                        title = "Includi versioni Beta (pre-release)",
+                        subtitle = "Ricevi in anteprima tutte le release beta firmate",
+                        checked = settings.includeBetaUpdates,
+                        onCheckedChange = { onUpdateAutoUpdatePrefs(settings.autoCheckUpdates, it) }
+                    )
+
+                    if (upd.isDownloading) {
+                        LinearProgressIndicator(
+                            progress = { upd.downloadProgress },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(99.dp)),
+                            strokeCap = StrokeCap.Round
+                        )
+                    }
+
+                    val statusText = when {
+                        upd.availableRelease != null -> "Disponibile ${upd.availableRelease.tagName} (${if (upd.availableRelease.isPrerelease) "Beta" else "Stabile"})"
+                        upd.isUpToDate -> "Sei già sull'ultima versione disponibile."
+                        upd.errorMessage != null -> "Errore: ${upd.errorMessage}"
+                        else -> null
+                    }
+                    if (statusText != null) {
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (upd.availableRelease != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = onCheckAppUpdates,
+                            enabled = !upd.isChecking && !upd.isDownloading,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            if (upd.isChecking) {
+                                CircularProgressIndicator(modifier = Modifier.size(15.dp), strokeWidth = 2.dp)
+                                Spacer(modifier = Modifier.width(6.dp))
+                            }
+                            Text(if (upd.isChecking) "Controllo..." else "Controlla ora")
+                        }
+                        if (upd.availableRelease != null) {
+                            Button(
+                                onClick = onOpenUpdateDialog,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(14.dp)
+                            ) {
+                                Text("Aggiorna ${upd.availableRelease.tagName}")
+                            }
+                        }
+                    }
+                }
             }
         }
 
