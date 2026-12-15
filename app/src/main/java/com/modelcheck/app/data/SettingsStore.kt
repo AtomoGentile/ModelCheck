@@ -82,8 +82,9 @@ class SettingsStore(private val context: Context) {
     val userSettings: Flow<UserSettings> = context.dataStore.data.map(::readSettings)
 
     val selectedBenchmarks: Flow<Set<String>> = context.dataStore.data.map { prefs ->
-        prefs[Keys.SELECTED_BENCHMARKS]?.takeIf { it.isNotEmpty() }
-            ?: PresetProfile.BALANCED.selectedBenchmarkIds
+        val validIds = ModelDataset.benchmarks.map { it.id }.toSet()
+        val saved = prefs[Keys.SELECTED_BENCHMARKS]?.filter { it in validIds }?.toSet()
+        saved?.takeIf { it.isNotEmpty() } ?: PresetProfile.BALANCED.selectedBenchmarkIds
     }
 
     val alertHistory: Flow<List<NotificationAlert>> = context.dataStore.data.map { prefs ->

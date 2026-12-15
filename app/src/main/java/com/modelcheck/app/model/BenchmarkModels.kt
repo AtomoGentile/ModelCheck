@@ -24,7 +24,14 @@ data class BenchmarkSource(
     val maxScale: Double,
     val defaultWeight: Float = 1.0f,
     val sourceUrl: String,
-    val lastUpdated: String
+    val lastUpdated: String,
+    val isComposite: Boolean = false,
+    /**
+     * IDs of other benchmarks that share sub-evaluations with this benchmark.
+     * Used by the anti-double-counting engine to warn the user and avoid inflating scores.
+     */
+    val overlapsWithIds: Set<String> = emptySet(),
+    val overlapNoteIt: String? = null
 )
 
 @Serializable
@@ -58,6 +65,10 @@ data class AiModel(
     val outputPricePer1M: Double,
     val outputTokensPerSec: Double,
     val ttftSeconds: Double,
+    /**
+     * Only published / grounded scores are stored here. Missing keys mean the evaluator
+     * has not published a score for this model (displayed as "N/D", never fabricated).
+     */
     val scores: Map<String, Double>,
     val providers: List<ProviderEndpoint>,
     val bestForTag: String,
@@ -78,6 +89,9 @@ data class AiModel(
         get() = providers.minByOrNull { it.blendedPricePer1M }
 }
 
+/**
+ * Every preset selects strictly non-overlapping benchmarks so no test is counted twice.
+ */
 enum class PresetProfile(
     val id: String,
     val titleIt: String,
@@ -91,10 +105,9 @@ enum class PresetProfile(
     BALANCED(
         id = "balanced",
         titleIt = "Bilanciato",
-        subtitleIt = "Tutti i valutatori principali in equilibrio",
+        subtitleIt = "5 valutatori indipendenti senza sovrapposizioni",
         selectedBenchmarkIds = setOf(
-            "aa_intel", "vals_index", "lmarena", "swe_pro",
-            "aa_coding", "livebench", "vals_enterprise", "frontier_science"
+            "aa_intel", "vals_index", "lmarena", "livebench", "swe_pro"
         ),
         qualityWeight = 0.75f,
         valueWeight = 0.15f,
@@ -103,9 +116,9 @@ enum class PresetProfile(
     PURE_INTELLIGENCE(
         id = "pure_iq",
         titleIt = "Pura Intelligenza",
-        subtitleIt = "Zero compromessi su qualità e ragionamento",
+        subtitleIt = "Solo qualità su 6 valutatori indipendenti (0% prezzo/velocità)",
         selectedBenchmarkIds = setOf(
-            "aa_intel", "vals_index", "lmarena", "swe_pro", "livebench", "frontier_science"
+            "aa_intel", "vals_index", "lmarena", "livebench", "swe_pro", "vals_science"
         ),
         qualityWeight = 1.0f,
         valueWeight = 0.0f,
@@ -114,8 +127,8 @@ enum class PresetProfile(
     CODING_AGENTS(
         id = "coding",
         titleIt = "Coding & Agenti",
-        subtitleIt = "SWE-bench Pro, AA Coding e LiveBench 2.0",
-        selectedBenchmarkIds = setOf("swe_pro", "aa_coding", "livebench", "aa_intel"),
+        subtitleIt = "SWE-bench Pro, Terminal-Bench 4.1 e LiveBench 2.0 (zero duplicati)",
+        selectedBenchmarkIds = setOf("swe_pro", "terminal_bench", "livebench"),
         qualityWeight = 0.80f,
         valueWeight = 0.10f,
         speedWeight = 0.10f
@@ -123,8 +136,8 @@ enum class PresetProfile(
     VALS_ENTERPRISE(
         id = "vals",
         titleIt = "Enterprise (Vals)",
-        subtitleIt = "Finanza, legale, fiscale e conoscenza applicata",
-        selectedBenchmarkIds = setOf("vals_index", "vals_enterprise", "aa_intel", "lmarena"),
+        subtitleIt = "Vals Index v2.3 (Finanza/Legal/Tax) + Vals Science + LMArena",
+        selectedBenchmarkIds = setOf("vals_index", "vals_science", "lmarena"),
         qualityWeight = 0.85f,
         valueWeight = 0.10f,
         speedWeight = 0.05f
@@ -132,8 +145,8 @@ enum class PresetProfile(
     BEST_VALUE(
         id = "value",
         titleIt = "Qualità / Prezzo",
-        subtitleIt = "Massima resa per dollaro speso",
-        selectedBenchmarkIds = setOf("aa_intel", "vals_index", "swe_pro", "livebench"),
+        subtitleIt = "Massima resa per dollaro sui 5 valutatori indipendenti",
+        selectedBenchmarkIds = setOf("aa_intel", "vals_index", "lmarena", "livebench", "swe_pro"),
         qualityWeight = 0.45f,
         valueWeight = 0.45f,
         speedWeight = 0.10f
@@ -141,7 +154,7 @@ enum class PresetProfile(
     TURBO_SPEED(
         id = "speed",
         titleIt = "Velocità Turbo",
-        subtitleIt = "Token/sec e latenza TTFT per UX istantanee",
+        subtitleIt = "Token/sec e latenza TTFT + qualità su valutatori indipendenti",
         selectedBenchmarkIds = setOf("aa_intel", "lmarena", "livebench"),
         qualityWeight = 0.40f,
         valueWeight = 0.15f,
@@ -152,7 +165,7 @@ enum class PresetProfile(
         titleIt = "Open Weights",
         subtitleIt = "Solo modelli a pesi aperti e self-hostabili",
         selectedBenchmarkIds = setOf(
-            "aa_intel", "vals_index", "swe_pro", "aa_coding", "livebench", "frontier_science"
+            "aa_intel", "vals_index", "lmarena", "livebench", "swe_pro"
         ),
         qualityWeight = 0.70f,
         valueWeight = 0.20f,

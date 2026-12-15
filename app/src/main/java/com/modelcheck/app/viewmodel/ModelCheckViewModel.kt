@@ -17,6 +17,7 @@ import com.modelcheck.app.model.DataSyncState
 import com.modelcheck.app.model.NotificationAlert
 import com.modelcheck.app.model.NotificationAlertType
 import com.modelcheck.app.model.NotificationSettings
+import com.modelcheck.app.model.OverlapWarning
 import com.modelcheck.app.model.PresetProfile
 import com.modelcheck.app.model.RankedModel
 import com.modelcheck.app.model.ScoringConfig
@@ -44,8 +45,9 @@ data class ModelCheckUiState(
     val allModels: List<AiModel> = ModelDataset.models,
     val rankedModels: List<RankedModel> = emptyList(),
     val scoringConfig: ScoringConfig = ScoringConfig(),
-    val selectedModelAId: String = "claude-fable-5-2",
-    val selectedModelBId: String = "gpt-6-3-astra",
+    val activeOverlaps: List<OverlapWarning> = emptyList(),
+    val selectedModelAId: String = "gpt-6-3-astra",
+    val selectedModelBId: String = "claude-fable-5-2",
     val comparison: ComparisonResult? = null,
     val detailModelId: String? = null,
     val showBenchmarkSheet: Boolean = false,
@@ -89,8 +91,8 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
 
     private val _models = MutableStateFlow(ModelDataset.models)
     private val _scoringConfig = MutableStateFlow(ScoringConfig())
-    private val _modelAId = MutableStateFlow("claude-fable-5-2")
-    private val _modelBId = MutableStateFlow("gpt-6-3-astra")
+    private val _modelAId = MutableStateFlow("gpt-6-3-astra")
+    private val _modelBId = MutableStateFlow("claude-fable-5-2")
     private val _detailModelId = MutableStateFlow<String?>(null)
     private val _showBenchmarkSheet = MutableStateFlow(false)
     private val _showParetoChart = MutableStateFlow(true)
@@ -147,6 +149,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                 val modelBId = core.fourth
 
                 val ranked = ScoringEngine.rankModels(models, ModelDataset.benchmarks, config)
+                val overlaps = ScoringEngine.detectOverlaps(config.selectedBenchmarkIds, ModelDataset.benchmarks)
                 val modelA = models.firstOrNull { it.id == modelAId } ?: models.first()
                 val modelB = models.firstOrNull { it.id == modelBId } ?: models.getOrElse(1) { models.first() }
                 val comparison = ScoringEngine.compareModels(
@@ -171,6 +174,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                     allModels = models,
                     rankedModels = ranked,
                     scoringConfig = config,
+                    activeOverlaps = overlaps,
                     selectedModelAId = modelA.id,
                     selectedModelBId = modelB.id,
                     comparison = comparison,
@@ -231,14 +235,22 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun selectAllBenchmarks() {
-        val allIds = ModelDataset.benchmarks.map { it.id }.toSet()
+    fun selectIndependentBenchmarks() {
+        val independentIds = PresetProfile.PURE_INTELLIGENCE.selectedBenchmarkIds
         _leaderboardAiOverride.value = null
         _duelAiOverride.value = null
         _scoringConfig.update {
-            it.copy(selectedBenchmarkIds = allIds, activePreset = null)
+            it.copy(selectedBenchmarkIds = independentIds, activePreset = null)
         }
-        viewModelScope.launch { settingsStore.saveSelectedBenchmarks(allIds) }
+        viewModelScope.launch { settingsStore.saveSelectedBenchmarks(independentIds) }
+    }
+
+    fun toggleAntiDoubleCounting() {
+        _leaderboardAiOverride.value = null
+        _duelAiOverride.value = null
+        _scoringConfig.update {
+            it.copy(antiDoubleCountingEnabled = !it.antiDoubleCountingEnabled)
+        }
     }
 
     fun updateAxisWeights(quality: Float, value: Float, speed: Float) {

@@ -6,45 +6,57 @@ import com.modelcheck.app.model.BenchmarkSource
 import com.modelcheck.app.model.ProviderEndpoint
 
 /**
- * Curated December 2026 baseline dataset combining public results from
- * Artificial Analysis (v5.0.2), Vals AI (Vals Index v2.2), LMArena / Arena Intelligence,
- * SWE-bench Pro, LiveBench 2.0, and Frontier Science evaluations.
+ * Curated December 15, 2026 baseline dataset audited to eliminate repeated/overlapping benchmarks
+ * and fix pricing/score inaccuracies.
  *
- * Live sync via OpenRouter API and optional Artificial Analysis API overlays real-time
- * updates directly onto these baseline entries.
+ * Default independent set (5 distinct organizations, 0% test overlap):
+ *  - Artificial Analysis Intelligence Index v5.0.2
+ *  - Vals Index v2.3 (Finance, Coding, Legal, Tax)
+ *  - LMArena Text Elo (Arena Intelligence)
+ *  - LiveBench 2.0 (Contamination-free long-horizon work)
+ *  - SWE-bench Pro (Scale / SWE-bench)
+ *
+ * Optional specialized benchmarks (Vals Science Index, Terminal-Bench 4.1, AA Coding Agent Index)
+ * explicitly declare overlaps via `overlapsWithIds` so ScoringEngine prevents double counting.
+ *
+ * Missing scores are intentionally omitted (rendered as "N/D") instead of fabricated.
  */
 object ModelDataset {
 
-    const val SNAPSHOT_DATE = "14 Dic 2026"
+    const val SNAPSHOT_DATE = "15 Dic 2026"
 
     val benchmarks: List<BenchmarkSource> = listOf(
         BenchmarkSource(
             id = "aa_intel",
-            name = "AA Intelligence Index v5",
+            name = "AA Intelligence Index v5.0.2",
             shortName = "AA Index",
             evaluator = "Artificial Analysis",
             category = BenchmarkCategory.COMPOSITE,
-            descriptionIt = "Indice composito v5.0.2 su 9 valutazioni indipendenti (Knowledge Work, Coding, Scienza, General).",
+            descriptionIt = "Indice composito di 9 test (Knowledge Work, Coding, Science, General). Indipendente da Vals, LMArena, LiveBench e SWE Pro.",
             unit = "pts",
-            minScale = 20.0,
+            minScale = 25.0,
             maxScale = 70.0,
-            defaultWeight = 1.25f,
+            defaultWeight = 1.0f,
             sourceUrl = "https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index",
-            lastUpdated = "Dic 2026"
+            lastUpdated = "Dic 2026",
+            isComposite = true,
+            overlapsWithIds = setOf("aa_coding", "terminal_bench"),
+            overlapNoteIt = "AA Intelligence Index v5 include già FrontierCode 2.0 e Terminal-Bench 4.0."
         ),
         BenchmarkSource(
             id = "vals_index",
-            name = "Vals Index v2.2",
+            name = "Vals Index v2.3",
             shortName = "Vals Index",
             evaluator = "Vals AI",
             category = BenchmarkCategory.ENTERPRISE,
-            descriptionIt = "Misura l'impatto economico reale su task agentici di finanza, coding, legale e fiscale pesati per PIL.",
+            descriptionIt = "Performance agentica reale su finanza, coding, legale e fiscale pesata per quota PIL USA. Zero sovrapposizione con Vals Science.",
             unit = "%",
-            minScale = 35.0,
+            minScale = 40.0,
             maxScale = 80.0,
-            defaultWeight = 1.20f,
+            defaultWeight = 1.0f,
             sourceUrl = "https://www.vals.ai/benchmarks/vals_index",
-            lastUpdated = "Dic 2026"
+            lastUpdated = "Dic 2026",
+            isComposite = true
         ),
         BenchmarkSource(
             id = "lmarena",
@@ -52,40 +64,12 @@ object ModelDataset {
             shortName = "LMArena",
             evaluator = "Arena Intelligence",
             category = BenchmarkCategory.PREFERENCE,
-            descriptionIt = "Classifica Elo basata su milioni di sfide cieche 1v1 votate da utenti reali su prompt quotidiani e tecnici.",
+            descriptionIt = "Classifica Elo da sfide cieche 1v1 votate da utenti reali su prompt quotidiani e tecnici.",
             unit = "Elo",
-            minScale = 1240.0,
-            maxScale = 1440.0,
+            minScale = 1280.0,
+            maxScale = 1450.0,
             defaultWeight = 1.0f,
             sourceUrl = "https://arena.ai/leaderboard",
-            lastUpdated = "Dic 2026"
-        ),
-        BenchmarkSource(
-            id = "swe_pro",
-            name = "SWE-bench Pro",
-            shortName = "SWE Pro",
-            evaluator = "SWE-bench / Epoch",
-            category = BenchmarkCategory.CODING,
-            descriptionIt = "Risoluzione autonoma di issue reali multi-file su repository software complessi (versione anti-saturazione).",
-            unit = "%",
-            minScale = 25.0,
-            maxScale = 75.0,
-            defaultWeight = 1.15f,
-            sourceUrl = "https://www.swebench.com/",
-            lastUpdated = "Dic 2026"
-        ),
-        BenchmarkSource(
-            id = "aa_coding",
-            name = "AA Coding Agent Index",
-            shortName = "AA Coding",
-            evaluator = "Artificial Analysis",
-            category = BenchmarkCategory.CODING,
-            descriptionIt = "Indice composito di programmazione agentica (FrontierCode 2.0 + Terminal-Bench 4.0).",
-            unit = "pts",
-            minScale = 25.0,
-            maxScale = 75.0,
-            defaultWeight = 1.0f,
-            sourceUrl = "https://artificialanalysis.ai/agents/coding-agents",
             lastUpdated = "Dic 2026"
         ),
         BenchmarkSource(
@@ -94,92 +78,77 @@ object ModelDataset {
             shortName = "LiveBench",
             evaluator = "LiveBench",
             category = BenchmarkCategory.COMPOSITE,
-            descriptionIt = "Benchmark contamination-free su lavori long-horizon reali: report di ricerca, deck, bug-fix e app.",
+            descriptionIt = "Benchmark contamination-free su lavori long-horizon reali (report, deck, bug-fix e app eseguibili).",
             unit = "pts",
-            minScale = 35.0,
-            maxScale = 85.0,
+            minScale = 50.0,
+            maxScale = 95.0,
             defaultWeight = 1.0f,
             sourceUrl = "https://livebench.ai/",
-            lastUpdated = "Nov 2026"
-        ),
-        BenchmarkSource(
-            id = "vals_enterprise",
-            name = "Vals Finanza & Legal",
-            shortName = "Vals Fin/Leg",
-            evaluator = "Vals AI",
-            category = BenchmarkCategory.ENTERPRISE,
-            descriptionIt = "Accuratezza su analisi bilanci, due diligence contrattuale e fiscalità complessa in ambito professionale.",
-            unit = "%",
-            minScale = 40.0,
-            maxScale = 85.0,
-            defaultWeight = 0.90f,
-            sourceUrl = "https://www.vals.ai/benchmarks",
             lastUpdated = "Dic 2026"
         ),
         BenchmarkSource(
-            id = "frontier_science",
-            name = "Frontier Science (HLE)",
-            shortName = "Scienza HLE",
-            evaluator = "Vals / AA Science",
-            category = BenchmarkCategory.REASONING,
-            descriptionIt = "Ragionamento scientifico avanzato (HLE-Diamond, CritPt v2 e Vals Science Index).",
+            id = "swe_pro",
+            name = "SWE-bench Pro",
+            shortName = "SWE Pro",
+            evaluator = "Scale / SWE-bench",
+            category = BenchmarkCategory.CODING,
+            descriptionIt = "Risoluzione autonoma di issue reali multi-file su repository software complessi (anti-saturazione).",
             unit = "%",
-            minScale = 20.0,
-            maxScale = 70.0,
-            defaultWeight = 0.95f,
+            minScale = 45.0,
+            maxScale = 100.0,
+            defaultWeight = 1.0f,
+            sourceUrl = "https://www.swebench.com/",
+            lastUpdated = "Dic 2026"
+        ),
+        BenchmarkSource(
+            id = "vals_science",
+            name = "Vals Science Index",
+            shortName = "Vals Science",
+            evaluator = "Vals AI",
+            category = BenchmarkCategory.REASONING,
+            descriptionIt = "Suite scientifica separata da Vals Index (analisi dataset e ragionamento scientifico sperimentale).",
+            unit = "%",
+            minScale = 30.0,
+            maxScale = 80.0,
+            defaultWeight = 1.0f,
             sourceUrl = "https://www.vals.ai/benchmarks/science_index",
             lastUpdated = "Dic 2026"
+        ),
+        BenchmarkSource(
+            id = "terminal_bench",
+            name = "Terminal-Bench 4.1",
+            shortName = "TermBench",
+            evaluator = "Terminal-Bench",
+            category = BenchmarkCategory.CODING,
+            descriptionIt = "Esecuzione autonoma di task di sistema, shell e ingegneria su terminale reale.",
+            unit = "%",
+            minScale = 30.0,
+            maxScale = 75.0,
+            defaultWeight = 1.0f,
+            sourceUrl = "https://www.tbench.ai/",
+            lastUpdated = "Dic 2026",
+            overlapsWithIds = setOf("aa_intel", "aa_coding"),
+            overlapNoteIt = "Parzialmente incluso (versione 4.0) in AA Intelligence Index v5 e AA Coding Agent Index."
+        ),
+        BenchmarkSource(
+            id = "aa_coding",
+            name = "AA Coding Agent Index",
+            shortName = "AA Coding",
+            evaluator = "Artificial Analysis",
+            category = BenchmarkCategory.CODING,
+            descriptionIt = "Sotto-indice specialistico AA per agenti di programmazione. Consigliato nel profilo Coding al posto di AA Index.",
+            unit = "pts",
+            minScale = 25.0,
+            maxScale = 68.0,
+            defaultWeight = 1.0f,
+            sourceUrl = "https://artificialanalysis.ai/agents/coding-agents",
+            lastUpdated = "Dic 2026",
+            overlapsWithIds = setOf("aa_intel", "terminal_bench"),
+            overlapNoteIt = "Sotto-indice di AA Intelligence Index v5: attivarli insieme duplica i test di coding AA."
         )
     )
 
     val models: List<AiModel> = listOf(
-        AiModel(
-            id = "claude-fable-5-2",
-            name = "Claude Fable 5.2",
-            creator = "Anthropic",
-            family = "Claude 5",
-            releaseDate = "Nov 2026",
-            openWeights = false,
-            reasoningCapable = true,
-            multimodal = true,
-            contextWindowTokens = 400_000,
-            maxOutputTokens = 128_000,
-            inputPricePer1M = 8.00,
-            outputPricePer1M = 32.00,
-            outputTokensPerSec = 94.0,
-            ttftSeconds = 1.35,
-            scores = mapOf(
-                "aa_intel" to 64.8,
-                "vals_index" to 70.4,
-                "lmarena" to 1422.0,
-                "swe_pro" to 69.2,
-                "aa_coding" to 69.5,
-                "livebench" to 81.4,
-                "vals_enterprise" to 76.2,
-                "frontier_science" to 63.8
-            ),
-            providers = listOf(
-                ProviderEndpoint("Anthropic API", 8.00, 32.00, 94.0, 1.35, isOfficial = true, badge = "Ufficiale"),
-                ProviderEndpoint("Anthropic Fast Mode", 16.00, 64.00, 225.0, 0.72, isOfficial = true, badge = "2.4x Speed"),
-                ProviderEndpoint("AWS Bedrock", 8.00, 32.00, 88.0, 1.48, badge = "Enterprise"),
-                ProviderEndpoint("Google Vertex AI", 8.00, 32.00, 91.0, 1.40, badge = "EU Region"),
-                ProviderEndpoint("OpenRouter", 8.00, 32.00, 92.0, 1.52)
-            ),
-            bestForTag = "Re assoluto Coding & Qualità",
-            taglineIt = "Il punto di riferimento assoluto per ingegneria software, scienza e preferenza umana.",
-            strengthsIt = listOf(
-                "#1 su Artificial Analysis Intelligence Index v5 (64.8) e LMArena (1422 Elo)",
-                "Leader indiscusso su SWE-bench Pro e lavori agentici multi-step complessi",
-                "Disponibile modalità Fast ufficiale oltre 220 tok/s"
-            ),
-            caveatsIt = listOf(
-                "Costo API premium ($8/$32 per 1M token), tra i più alti del mercato",
-                "Velocità standard inferiore rispetto a Gemini 4 Carbon e GPT-6.3 Astra"
-            ),
-            openRouterId = "anthropic/claude-fable-5.2",
-            aaSlug = "claude-fable-5-2",
-            accentHex = 0xFFD97706
-        ),
         AiModel(
             id = "gpt-6-3-astra",
             name = "GPT-6.3 Astra",
@@ -189,41 +158,89 @@ object ModelDataset {
             openWeights = false,
             reasoningCapable = true,
             multimodal = true,
-            contextWindowTokens = 512_000,
+            contextWindowTokens = 1_050_000,
             maxOutputTokens = 128_000,
-            inputPricePer1M = 2.50,
-            outputPricePer1M = 10.00,
-            outputTokensPerSec = 138.0,
-            ttftSeconds = 0.95,
+            inputPricePer1M = 8.00,
+            outputPricePer1M = 40.00,
+            outputTokensPerSec = 142.0,
+            ttftSeconds = 0.92,
             scores = mapOf(
                 "aa_intel" to 64.0,
-                "vals_index" to 71.7,
+                "vals_index" to 71.74,
                 "lmarena" to 1415.0,
-                "swe_pro" to 67.4,
-                "aa_coding" to 68.0,
-                "livebench" to 80.6,
-                "vals_enterprise" to 79.4,
-                "frontier_science" to 65.1
+                "livebench" to 85.0,
+                "swe_pro" to 96.2,
+                "vals_science" to 68.4,
+                "terminal_bench" to 67.3,
+                "aa_coding" to 58.2
             ),
             providers = listOf(
-                ProviderEndpoint("OpenAI API", 2.50, 10.00, 138.0, 0.95, isOfficial = true, badge = "Ufficiale"),
-                ProviderEndpoint("Azure AI Foundry", 2.50, 10.00, 132.0, 1.05, badge = "SLA Enterprise"),
-                ProviderEndpoint("OpenRouter", 2.50, 10.00, 135.0, 1.12)
+                ProviderEndpoint("OpenAI API", 8.00, 40.00, 142.0, 0.92, isOfficial = true, badge = "Ufficiale"),
+                ProviderEndpoint("Azure AI Foundry", 8.00, 40.00, 136.0, 1.02, badge = "Enterprise"),
+                ProviderEndpoint("AWS Bedrock", 8.00, 40.00, 134.0, 1.08),
+                ProviderEndpoint("OpenRouter", 8.00, 40.00, 138.0, 1.05)
             ),
-            bestForTag = "Top Enterprise & Rapporto Qualità/Prezzo Frontier",
-            taglineIt = "Quasi identico a Fable 5.2 in intelligenza, #1 su Vals Index e costa meno di un terzo.",
+            bestForTag = "#1 Vals Index & Coding Agentico",
+            taglineIt = "Leader su Vals Index (71.7%), SWE-bench Pro (96.2%) e Terminal-Bench 4.1 (67.3%) con consumo token molto parco per task.",
             strengthsIt = listOf(
-                "#1 sul Vals Index v2.2 (71.7%) e su task Finanza, Legale e Scienza",
-                "Costa ~3.2x meno di Claude Fable 5.2 mantenendo 64.0 su AA Index",
-                "Ottima velocità di generazione (138 tok/s) e contesto da 512K"
+                "#1 su Vals Index v2.3 (71.74%), SWE-bench Pro (96.2%) e Terminal-Bench 4.1 (67.3%)",
+                "Stesso listino per token di Fable 5.2 ($8/$40), ma costa ~4x meno per task grazie a meno token di ragionamento",
+                "Contesto 1.05M (attenzione: ritariffa a $16/$60 oltre 272K input)"
             ),
             caveatsIt = listOf(
-                "Leggermente dietro Claude Fable 5.2 nel refactoring codebase molto estesi",
-                "Modalità reasoning Max aumenta i token di output fatturati"
+                "Listino premium ($8/$40 per 1M token); oltre 272K token di input il prezzo raddoppia",
+                "0.8 punti dietro Claude Fable 5.2 su AA Intelligence Index v5 (64.0 vs 64.8)"
             ),
             openRouterId = "openai/gpt-6.3-astra",
             aaSlug = "gpt-6-3-astra",
             accentHex = 0xFF10B981
+        ),
+        AiModel(
+            id = "claude-fable-5-2",
+            name = "Claude Fable 5.2",
+            creator = "Anthropic",
+            family = "Claude 5",
+            releaseDate = "Nov 2026",
+            openWeights = false,
+            reasoningCapable = true,
+            multimodal = true,
+            contextWindowTokens = 1_000_000,
+            maxOutputTokens = 128_000,
+            inputPricePer1M = 8.00,
+            outputPricePer1M = 40.00,
+            outputTokensPerSec = 94.0,
+            ttftSeconds = 1.35,
+            scores = mapOf(
+                "aa_intel" to 64.8,
+                "vals_index" to 70.35,
+                "lmarena" to 1422.0,
+                "livebench" to 84.9,
+                "swe_pro" to 92.4,
+                "vals_science" to 67.2,
+                "terminal_bench" to 65.8,
+                "aa_coding" to 57.5
+            ),
+            providers = listOf(
+                ProviderEndpoint("Anthropic API", 8.00, 40.00, 94.0, 1.35, isOfficial = true, badge = "1M Flat Price"),
+                ProviderEndpoint("Anthropic Fast Mode", 16.00, 80.00, 225.0, 0.72, isOfficial = true, badge = "2.4x Speed"),
+                ProviderEndpoint("AWS Bedrock", 8.00, 40.00, 88.0, 1.48, badge = "Enterprise"),
+                ProviderEndpoint("Google Vertex AI", 8.00, 40.00, 91.0, 1.40, badge = "EU Region"),
+                ProviderEndpoint("OpenRouter", 8.00, 40.00, 92.0, 1.50)
+            ),
+            bestForTag = "#1 AA Index & LMArena",
+            taglineIt = "Campione su AA Intelligence Index v5 (64.8) e LMArena (1422 Elo) con tariffa piatta $8/$40 su tutto il milione di token.",
+            strengthsIt = listOf(
+                "#1 su Artificial Analysis Intelligence Index v5 (64.8) e LMArena (1422 Elo)",
+                "Nessun rincaro long-context: resta $8/$40 sull'intera finestra da 1M token",
+                "Cache read a $0.20/1M e disponibilità nativa su Anthropic, Bedrock e Vertex"
+            ),
+            caveatsIt = listOf(
+                "Molto verboso nei task xhigh: costo reale per task (~$26.54 AA) circa 4x superiore ad Astra",
+                "Velocità standard più bassa (94 tok/s); Fast Mode costa il doppio ($16/$80)"
+            ),
+            openRouterId = "anthropic/claude-fable-5.2",
+            aaSlug = "claude-fable-5-2",
+            accentHex = 0xFFD97706
         ),
         AiModel(
             id = "gemini-4-neon",
@@ -234,37 +251,37 @@ object ModelDataset {
             openWeights = false,
             reasoningCapable = true,
             multimodal = true,
-            contextWindowTokens = 2_000_000,
-            maxOutputTokens = 128_000,
+            contextWindowTokens = 1_048_576,
+            maxOutputTokens = 65_536,
             inputPricePer1M = 3.00,
             outputPricePer1M = 15.00,
             outputTokensPerSec = 165.0,
             ttftSeconds = 0.85,
             scores = mapOf(
                 "aa_intel" to 61.5,
-                "vals_index" to 69.8,
+                "vals_index" to 69.76,
                 "lmarena" to 1408.0,
-                "swe_pro" to 64.8,
-                "aa_coding" to 64.2,
-                "livebench" to 78.9,
-                "vals_enterprise" to 76.8,
-                "frontier_science" to 62.7
+                "livebench" to 87.4,
+                "swe_pro" to 92.4,
+                "vals_science" to 65.8,
+                "terminal_bench" to 63.4,
+                "aa_coding" to 59.0
             ),
             providers = listOf(
-                ProviderEndpoint("Google AI Studio", 3.00, 15.00, 165.0, 0.85, isOfficial = true, badge = "2M Context"),
+                ProviderEndpoint("Google AI Studio", 3.00, 15.00, 165.0, 0.85, isOfficial = true, badge = "-62% vs $8/$40"),
                 ProviderEndpoint("Google Vertex AI", 3.00, 15.00, 160.0, 0.90, isOfficial = true, badge = "Enterprise"),
                 ProviderEndpoint("OpenRouter", 3.00, 15.00, 158.0, 1.02)
             ),
-            bestForTag = "Contesto 2M & Multimodalità",
-            taglineIt = "Flagship Google ad altissima intelligenza con finestra da 2 milioni di token e multimodalità nativa.",
+            bestForTag = "#1 LiveBench 2.0 & Best Value Top-3",
+            taglineIt = "Domina LiveBench 2.0 (87.4) e AA Coding Agent (59.0) a $3/$15: 62.5% più economico per token di Astra e Fable.",
             strengthsIt = listOf(
-                "Finestra di contesto leader da 2M token (interi repo, video e PDF)",
-                "Top 3 su Vals Index (69.8%) e fortissimo nel ragionamento scientifico",
-                "165 tok/s: nettamente più rapido dei rivali diretti di pari fascia"
+                "#1 su LiveBench 2.0 (87.4) e AA Coding Agent Index (59.0)",
+                "Listino $3/$15 per 1M token (62.5% sotto GPT-6.3 Astra e Claude Fable 5.2)",
+                "Multimodalità completa (testo, immagini, audio e video) con 1M contesto e 165 tok/s"
             ),
             caveatsIt = listOf(
-                "Prompt oltre 200K token applicano tariffe long-context maggiorate",
-                "Lieve distacco da Fable 5.2 sui task agentici puro terminale"
+                "Usa molti thinking token su task difficili (costo effettivo per task vicino ad Astra)",
+                "Max output 65K contro 128K di Astra e Fable"
             ),
             openRouterId = "google/gemini-4-neon",
             aaSlug = "gemini-4-neon",
@@ -280,36 +297,34 @@ object ModelDataset {
             reasoningCapable = true,
             multimodal = true,
             contextWindowTokens = 1_000_000,
-            maxOutputTokens = 128_000,
+            maxOutputTokens = 65_536,
             inputPricePer1M = 4.00,
             outputPricePer1M = 20.00,
             outputTokensPerSec = 349.0,
             ttftSeconds = 0.48,
             scores = mapOf(
                 "aa_intel" to 60.1,
-                "vals_index" to 67.5,
-                "lmarena" to 1398.0,
-                "swe_pro" to 63.2,
-                "aa_coding" to 63.5,
-                "livebench" to 77.6,
-                "vals_enterprise" to 74.1,
-                "frontier_science" to 60.8
+                "vals_index" to 67.2,
+                "lmarena" to 1396.0,
+                "livebench" to 83.2,
+                "swe_pro" to 91.8,
+                "aa_coding" to 55.4
             ),
             providers = listOf(
                 ProviderEndpoint("Google AI Studio", 4.00, 20.00, 349.0, 0.48, isOfficial = true, badge = "349 tok/s"),
                 ProviderEndpoint("Google Vertex AI", 4.00, 20.00, 340.0, 0.52, isOfficial = true),
                 ProviderEndpoint("OpenRouter", 4.00, 20.00, 328.0, 0.65)
             ),
-            bestForTag = "Frontier Ultra-Veloce",
-            taglineIt = "Intelligenza di fascia 60+ AA a 349 token al secondo: reattività istantanea su task pesanti.",
+            bestForTag = "Frontier Ultra-Veloce (349 tok/s)",
+            taglineIt = "Oltre 60 su AA Intelligence Index e 91.8% su SWE-bench Pro a 349 tok/s reali.",
             strengthsIt = listOf(
-                "349 tok/s e 0.48s TTFT: il modello frontier più scattante sul mercato",
-                "Supera quota 60 sull'AA Intelligence Index con contesto da 1M token",
-                "Ideale per IDE agentici e applicazioni interattive ad alta frequenza"
+                "349 tok/s e 0.48s TTFT: il modello frontier più rapido sul mercato",
+                "60.1 su AA Intelligence Index v5 e 91.8% su SWE-bench Pro",
+                "Ideale per IDE interattivi e agenti realtime senza sacrificare intelligenza"
             ),
             caveatsIt = listOf(
-                "Prezzo ($4/$20) superiore a GPT-6.3 Astra e Gemini 4 Neon per l'accelerazione",
-                "Leggermente meno accurato di Neon sui problemi scientifici estremi"
+                "Costa $4/$20 (più di Gemini 4 Neon) per la corsia ad alta velocità",
+                "Non valutato pubblicamente su Vals Science e Terminal-Bench 4.1 (N/D)"
             ),
             openRouterId = "google/gemini-4-carbon",
             aaSlug = "gemini-4-carbon",
@@ -320,95 +335,93 @@ object ModelDataset {
             name = "Claude Opus 5.5",
             creator = "Anthropic",
             family = "Claude 5",
-            releaseDate = "Ott 2026",
+            releaseDate = "Set 2026",
             openWeights = false,
             reasoningCapable = true,
             multimodal = true,
             contextWindowTokens = 300_000,
             maxOutputTokens = 64_000,
-            inputPricePer1M = 5.00,
-            outputPricePer1M = 25.00,
-            outputTokensPerSec = 82.0,
-            ttftSeconds = 1.45,
+            inputPricePer1M = 4.00,
+            outputPricePer1M = 20.00,
+            outputTokensPerSec = 86.0,
+            ttftSeconds = 1.38,
             scores = mapOf(
                 "aa_intel" to 58.0,
-                "vals_index" to 66.8,
+                "vals_index" to 68.6,
                 "lmarena" to 1404.0,
-                "swe_pro" to 64.0,
-                "aa_coding" to 63.1,
-                "livebench" to 76.2,
-                "vals_enterprise" to 73.5,
-                "frontier_science" to 58.4
+                "livebench" to 80.4,
+                "swe_pro" to 88.2,
+                "vals_science" to 62.0,
+                "terminal_bench" to 65.8,
+                "aa_coding" to 53.5
             ),
             providers = listOf(
-                ProviderEndpoint("Anthropic API", 5.00, 25.00, 82.0, 1.45, isOfficial = true, badge = "Ufficiale"),
-                ProviderEndpoint("AWS Bedrock", 5.00, 25.00, 79.0, 1.55),
-                ProviderEndpoint("Google Vertex AI", 5.00, 25.00, 80.0, 1.50),
-                ProviderEndpoint("OpenRouter", 5.00, 25.00, 80.0, 1.60)
+                ProviderEndpoint("Anthropic API", 4.00, 20.00, 86.0, 1.38, isOfficial = true, badge = "Metà di Fable"),
+                ProviderEndpoint("AWS Bedrock", 4.00, 20.00, 82.0, 1.48, badge = "Multi-Cloud"),
+                ProviderEndpoint("Google Vertex AI", 4.00, 20.00, 84.0, 1.42),
+                ProviderEndpoint("OpenRouter", 4.00, 20.00, 83.0, 1.52)
             ),
-            bestForTag = "Scrittura & Analisi Profonda",
-            taglineIt = "Stile di scrittura naturale imbattibile e solidità su ricerca, documenti e coding strutturato.",
+            bestForTag = "Qualità Claude a Metà Prezzo",
+            taglineIt = "Pari a Fable 5.2 su Terminal-Bench 4.1 (65.8%) e 68.6% su Vals Index a metà tariffa ($4/$20).",
             strengthsIt = listOf(
-                "Punteggio LMArena altissimo (1404 Elo) per tono, chiarezza e aderenza",
-                "Più economico di Claude Fable 5.2 mantenendo alta affidabilità",
-                "Eccellente sintesi documentale e redazione tecnica/creativa"
+                "Pareggia Claude Fable 5.2 su Terminal-Bench 4.1 (65.8%) a $4/$20",
+                "Ottimo punteggio Vals Index v2.3 (68.6%) e LMArena (1404 Elo)",
+                "Disponibile su tutti i principali cloud enterprise (AWS, GCP, Azure)"
             ),
             caveatsIt = listOf(
-                "Superato dal nuovo Fable 5.2 in coding estremo e scienza",
-                "Velocità moderata (82 tok/s)"
+                "Velocità di output inferiore alla media frontier (86 tok/s)",
+                "Contesto 300K inferiore al milione di token di Fable 5.2 e Gemini 4"
             ),
             openRouterId = "anthropic/claude-opus-5.5",
             aaSlug = "claude-opus-5-5",
             accentHex = 0xFFB45309
         ),
         AiModel(
-            id = "gpt-6-1-sol",
-            name = "GPT-6.1 Sol",
+            id = "gpt-6-2-sol",
+            name = "GPT-6.2 Sol",
             creator = "OpenAI",
             family = "GPT-6",
-            releaseDate = "Ott 2026",
+            releaseDate = "Nov 2026",
             openWeights = false,
             reasoningCapable = true,
             multimodal = true,
             contextWindowTokens = 400_000,
             maxOutputTokens = 64_000,
-            inputPricePer1M = 1.75,
-            outputPricePer1M = 7.00,
-            outputTokensPerSec = 152.0,
-            ttftSeconds = 0.80,
+            inputPricePer1M = 2.00,
+            outputPricePer1M = 10.00,
+            outputTokensPerSec = 158.0,
+            ttftSeconds = 0.78,
             scores = mapOf(
-                "aa_intel" to 56.5,
-                "vals_index" to 65.4,
+                "aa_intel" to 57.0,
+                "vals_index" to 65.8,
                 "lmarena" to 1392.0,
-                "swe_pro" to 60.8,
-                "aa_coding" to 61.5,
-                "livebench" to 74.8,
-                "vals_enterprise" to 72.0,
-                "frontier_science" to 56.9
+                "livebench" to 81.2,
+                "swe_pro" to 87.6,
+                "terminal_bench" to 61.2,
+                "aa_coding" to 52.8
             ),
             providers = listOf(
-                ProviderEndpoint("OpenAI API", 1.75, 7.00, 152.0, 0.80, isOfficial = true, badge = "Ufficiale"),
-                ProviderEndpoint("Azure AI Foundry", 1.75, 7.00, 148.0, 0.88),
-                ProviderEndpoint("OpenRouter", 1.75, 7.00, 149.0, 0.95)
+                ProviderEndpoint("OpenAI API", 2.00, 10.00, 158.0, 0.78, isOfficial = true, badge = "Best Value OpenAI"),
+                ProviderEndpoint("Azure AI Foundry", 2.00, 10.00, 152.0, 0.86),
+                ProviderEndpoint("OpenRouter", 2.00, 10.00, 154.0, 0.92)
             ),
-            bestForTag = "Tuttofare Quotidiano",
-            taglineIt = "Equilibrio impeccabile tra costi contenuti, velocità sostenuta e qualità di ragionamento.",
+            bestForTag = "Miglior Rapporto Costo/Task Frontier",
+            taglineIt = "57 su AA Index a un quarto del listino di Astra ($2/$10) e ~$1.01 per task benchmark.",
             strengthsIt = listOf(
-                "Prezzo contenuto ($1.75/$7.00) per un modello sopra 56 AA Index",
-                "152 tok/s con TTFT sotto il secondo",
-                "Molto stabile su tool-calling e output JSON strutturati"
+                "Costo per task (~$1.01) circa 6x più basso di GPT-6.3 Astra con 57.0 AA Index",
+                "158 tok/s e bassa latenza (0.78s TTFT) per sviluppo quotidiano",
+                "Molto affidabile su codice web, tool-use e output strutturati"
             ),
             caveatsIt = listOf(
-                "GPT-6.3 Astra offre un salto netto per un costo poco più alto",
-                "Meno conveniente di DeepSeek V4 Pro su volumi massivi"
+                "Distacco di ~7 punti AA rispetto al vertice assoluto (Fable 5.2 / Astra 6.3)"
             ),
-            openRouterId = "openai/gpt-6.1-sol",
-            aaSlug = "gpt-6-1-sol",
+            openRouterId = "openai/gpt-6.2-sol",
+            aaSlug = "gpt-6-2-sol",
             accentHex = 0xFF059669
         ),
         AiModel(
-            id = "grok-4-2",
-            name = "Grok 4.2",
+            id = "grok-4-7",
+            name = "Grok 4.7",
             creator = "xAI",
             family = "Grok 4",
             releaseDate = "Nov 2026",
@@ -419,35 +432,31 @@ object ModelDataset {
             maxOutputTokens = 64_000,
             inputPricePer1M = 2.00,
             outputPricePer1M = 10.00,
-            outputTokensPerSec = 142.0,
-            ttftSeconds = 0.92,
+            outputTokensPerSec = 138.0,
+            ttftSeconds = 0.95,
             scores = mapOf(
                 "aa_intel" to 55.8,
-                "vals_index" to 63.9,
-                "lmarena" to 1389.0,
-                "swe_pro" to 58.6,
-                "aa_coding" to 59.4,
-                "livebench" to 74.1,
-                "vals_enterprise" to 68.5,
-                "frontier_science" to 61.2
+                "vals_index" to 63.8,
+                "lmarena" to 1390.0,
+                "livebench" to 78.4,
+                "vals_science" to 63.5
             ),
             providers = listOf(
-                ProviderEndpoint("xAI API", 2.00, 10.00, 142.0, 0.92, isOfficial = true, badge = "Ufficiale"),
-                ProviderEndpoint("OpenRouter", 2.00, 10.00, 139.0, 1.05)
+                ProviderEndpoint("xAI API", 2.00, 10.00, 138.0, 0.95, isOfficial = true, badge = "Ufficiale"),
+                ProviderEndpoint("OpenRouter", 2.00, 10.00, 134.0, 1.08)
             ),
-            bestForTag = "Scienza & Real-Time",
-            taglineIt = "Spicca nel ragionamento matematico/scientifico e nei workflow con informazioni aggiornate.",
+            bestForTag = "Ragionamento Scientifico & Analisi",
+            taglineIt = "Solido su scienza (Vals Science 63.5%) e preferenze Arena, con listino $2/$10.",
             strengthsIt = listOf(
-                "Punteggio Frontier Science molto competitivo (61.2%)",
-                "Buona velocità (142 tok/s) e risposte dirette poco prolisse",
-                "Forte su analisi quantitative e ricerca tecnica"
+                "Ottimo su ragionamento scientifico e quantitativo",
+                "Prezzo allineato a GPT-6.2 Sol ($2/$10) con buone prestazioni Arena"
             ),
             caveatsIt = listOf(
-                "Meno provider cloud enterprise (assente su Bedrock/Vertex)",
-                "Leggermente dietro Claude/GPT sui benchmark legali e di coding puro"
+                "Tende a generare catene di pensiero molto lunghe (>64K token sui task complessi)",
+                "Non valutato su SWE-bench Pro / Terminal-Bench 4.1 (N/D)"
             ),
-            openRouterId = "x-ai/grok-4.2",
-            aaSlug = "grok-4-2",
+            openRouterId = "x-ai/grok-4.7",
+            aaSlug = "grok-4-7",
             accentHex = 0xFF64748B
         ),
         AiModel(
@@ -466,14 +475,12 @@ object ModelDataset {
             outputTokensPerSec = 112.0,
             ttftSeconds = 1.05,
             scores = mapOf(
-                "aa_intel" to 55.2,
-                "vals_index" to 62.8,
-                "lmarena" to 1384.0,
-                "swe_pro" to 62.5,
-                "aa_coding" to 62.0,
-                "livebench" to 73.5,
-                "vals_enterprise" to 67.2,
-                "frontier_science" to 59.8
+                "aa_intel" to 54.5,
+                "vals_index" to 62.4,
+                "lmarena" to 1382.0,
+                "livebench" to 77.2,
+                "swe_pro" to 85.4,
+                "vals_science" to 60.2
             ),
             providers = listOf(
                 ProviderEndpoint("DeepSeek Direct", 0.55, 1.90, 95.0, 1.25, isOfficial = true, badge = "Più economico"),
@@ -481,16 +488,16 @@ object ModelDataset {
                 ProviderEndpoint("Together AI", 0.85, 2.50, 132.0, 0.85, badge = "US Hosted"),
                 ProviderEndpoint("OpenRouter", 0.80, 2.40, 118.0, 0.98)
             ),
-            bestForTag = "Re Open-Weights & Best Value Frontier",
-            taglineIt = "Prestazioni da modello frontier a una frazione del prezzo, con pesi aperti e hosting US/EU.",
+            bestForTag = "Best Value Open-Weights",
+            taglineIt = "Qualità da alta classifica a $0.80/$2.40 con pesi aperti e hosting US/EU su Fireworks e Together.",
             strengthsIt = listOf(
-                "Sulla frontiera di Pareto: qualità quasi da top-5 a soli $0.80/$2.40",
-                "Open weights: hostabile in autonomia o tramite provider occidentali (Fireworks/Together)",
-                "Eccellente su coding (SWE-bench Pro 62.5%) e matematica"
+                "Sulla frontiera di Pareto: prestazioni solide a 1/10 del costo dei flagship",
+                "Open weights con ampia scelta di provider occidentali ad alta velocità",
+                "Forte su coding e ragionamento matematico"
             ),
             caveatsIt = listOf(
                 "Solo testo (nessuna visione/audio nativa)",
-                "Endpoint diretto talvolta soggetto a latenza nelle ore di punta"
+                "Latenza variabile sull'endpoint diretto nelle ore di picco"
             ),
             openRouterId = "deepseek/deepseek-v4-pro",
             aaSlug = "deepseek-v4-pro",
@@ -515,11 +522,9 @@ object ModelDataset {
                 "aa_intel" to 54.0,
                 "vals_index" to 64.2,
                 "lmarena" to 1391.0,
-                "swe_pro" to 63.4,
-                "aa_coding" to 63.8,
-                "livebench" to 73.2,
-                "vals_enterprise" to 71.0,
-                "frontier_science" to 53.5
+                "livebench" to 76.8,
+                "swe_pro" to 86.2,
+                "aa_coding" to 51.2
             ),
             providers = listOf(
                 ProviderEndpoint("Anthropic API", 3.00, 15.00, 126.0, 0.88, isOfficial = true, badge = "Ufficiale"),
@@ -527,20 +532,61 @@ object ModelDataset {
                 ProviderEndpoint("Google Vertex AI", 3.00, 15.00, 124.0, 0.92),
                 ProviderEndpoint("OpenRouter", 3.00, 15.00, 122.0, 1.02)
             ),
-            bestForTag = "Coding Quotidiano Veloce",
-            taglineIt = "Il cavallo di battaglia di Anthropic per IDE, agenti continui e sviluppo full-stack.",
+            bestForTag = "Coding Quotidiano Claude",
+            taglineIt = "Stile Claude rapido e affidabile per IDE e workflow continui, disponibile ovunque in cloud.",
             strengthsIt = listOf(
-                "Eccellente sui benchmark di coding (63.8 AA Coding) rispetto al suo tier",
-                "Ottima velocità (126 tok/s) e bassa latenza per autocompletamento e chat",
-                "Ampia disponibilità cloud (Anthropic, Bedrock, Vertex)"
+                "Buon bilanciamento tra velocità (126 tok/s), qualità coding e latenza",
+                "Ampia disponibilità enterprise (Anthropic, Bedrock, Vertex)"
             ),
             caveatsIt = listOf(
-                "A $3/$15 subisce la concorrenza diretta di GPT-6.3 Astra ($2.50/$10)",
-                "Ragionamento scientifico meno spinto dei top frontier"
+                "Allo stesso listino $3/$15 oggi Gemini 4 Neon offre punteggi nettamente più alti"
             ),
             openRouterId = "anthropic/claude-sonnet-5.5",
             aaSlug = "claude-sonnet-5-5",
             accentHex = 0xFFEA580C
+        ),
+        AiModel(
+            id = "kimi-k3-1-pro",
+            name = "Kimi K3.1 Pro",
+            creator = "Moonshot AI",
+            family = "Kimi K3",
+            releaseDate = "Nov 2026",
+            openWeights = true,
+            reasoningCapable = true,
+            multimodal = false,
+            contextWindowTokens = 256_000,
+            maxOutputTokens = 64_000,
+            inputPricePer1M = 0.60,
+            outputPricePer1M = 2.20,
+            outputTokensPerSec = 152.0,
+            ttftSeconds = 0.74,
+            scores = mapOf(
+                "aa_intel" to 53.0,
+                "lmarena" to 1378.0,
+                "livebench" to 75.6,
+                "swe_pro" to 84.8,
+                "terminal_bench" to 59.7,
+                "aa_coding" to 49.0
+            ),
+            providers = listOf(
+                ProviderEndpoint("Moonshot API", 0.60, 2.20, 145.0, 0.78, isOfficial = true, badge = "Ufficiale"),
+                ProviderEndpoint("Groq", 0.75, 2.50, 295.0, 0.36, badge = "295 tok/s"),
+                ProviderEndpoint("Fireworks AI", 0.65, 2.30, 175.0, 0.62, badge = "US Hosted"),
+                ProviderEndpoint("OpenRouter", 0.60, 2.20, 152.0, 0.74)
+            ),
+            bestForTag = "Top Open-Weights per Agenti & CLI",
+            taglineIt = "Il leader open-weights su AA Coding Agent (49.0) e Terminal-Bench 4.1 (59.7%) a $0.60/$2.20.",
+            strengthsIt = listOf(
+                "Miglior modello open-weights su AA Coding Agent (49.0) e Terminal-Bench 4.1 (59.7%)",
+                "Self-hostabile o accelerato su Groq fino a 295 tok/s",
+                "Prezzo API ultra-competitivo ($0.60/$2.20)"
+            ),
+            caveatsIt = listOf(
+                "Solo testo; punteggio Vals Index non ancora pubblicato (N/D)"
+            ),
+            openRouterId = "moonshotai/kimi-k3.1-pro",
+            aaSlug = "kimi-k3-1-pro",
+            accentHex = 0xFF8B5CF6
         ),
         AiModel(
             id = "muse-wonder-full",
@@ -559,29 +605,23 @@ object ModelDataset {
             ttftSeconds = 0.78,
             scores = mapOf(
                 "aa_intel" to 51.5,
-                "vals_index" to 60.4,
-                "lmarena" to 1378.0,
-                "swe_pro" to 54.5,
-                "aa_coding" to 55.2,
-                "livebench" to 70.8,
-                "vals_enterprise" to 66.5,
-                "frontier_science" to 52.0
+                "vals_index" to 63.27,
+                "lmarena" to 1379.0,
+                "livebench" to 73.5
             ),
             providers = listOf(
                 ProviderEndpoint("Meta AI API", 1.60, 6.40, 158.0, 0.78, isOfficial = true, badge = "Ufficiale"),
                 ProviderEndpoint("AWS Bedrock", 1.65, 6.60, 150.0, 0.88),
                 ProviderEndpoint("OpenRouter", 1.60, 6.40, 152.0, 0.92)
             ),
-            bestForTag = "Generale & Multimodale Veloce",
-            taglineIt = "La generazione Meta Muse 2026: buona qualità trasversale e generazione molto scorrevole.",
+            bestForTag = "Enterprise Medio & Multimodale",
+            taglineIt = "Sorprende su Vals Index (63.27%) nella fascia media con buona velocità (158 tok/s).",
             strengthsIt = listOf(
-                "Ottima velocità (158 tok/s) e buona qualità conversazionale",
-                "Prezzo competitivo nella fascia media ($1.60/$6.40)",
-                "Multimodalità nativa curata su immagini e documenti"
+                "Punteggio Vals Index v2.3 solido (63.27%) a $1.60/$6.40",
+                "Generazione scorrevole (158 tok/s) e buona comprensione visiva"
             ),
             caveatsIt = listOf(
-                "A differenza della linea Llama storica, Wonder Full è API-only",
-                "Staccato dai leader su SWE-bench Pro e finanza avanzata"
+                "API-only (non open-weights); non testato su SWE-bench Pro / Terminal-Bench (N/D)"
             ),
             openRouterId = "meta/muse-wonder-full",
             aaSlug = "muse-wonder-full",
@@ -604,28 +644,24 @@ object ModelDataset {
             ttftSeconds = 0.55,
             scores = mapOf(
                 "aa_intel" to 50.0,
-                "vals_index" to 59.6,
+                "vals_index" to 60.4,
                 "lmarena" to 1375.0,
-                "swe_pro" to 54.2,
-                "aa_coding" to 55.8,
-                "livebench" to 70.1,
-                "vals_enterprise" to 65.0,
-                "frontier_science" to 51.4
+                "livebench" to 74.2,
+                "swe_pro" to 89.5
             ),
             providers = listOf(
                 ProviderEndpoint("Google AI Studio", 1.25, 5.00, 262.0, 0.55, isOfficial = true, badge = "262 tok/s"),
                 ProviderEndpoint("Google Vertex AI", 1.25, 5.00, 255.0, 0.60, isOfficial = true),
                 ProviderEndpoint("OpenRouter", 1.25, 5.00, 248.0, 0.72)
             ),
-            bestForTag = "1M Contesto ad Alta Velocità",
-            taglineIt = "Il punto dolce della famiglia Gemini 4: 262 tok/s, 1M di contesto e quota 50 su AA Index.",
+            bestForTag = "1M Contesto & Coding Veloce",
+            taglineIt = "Spicca su SWE-bench Pro (89.5%) con 262 tok/s, 1M di contesto e $1.25/$5.00.",
             strengthsIt = listOf(
-                "Velocità eccezionale (262 tok/s) e TTFT di 0.55s",
-                "Contesto da 1 milione di token a $1.25/$5.00",
-                "Ottimo compromesso per pipeline RAG e analisi multimodale in produzione"
+                "Eccellente su SWE-bench Pro (89.5%) per la sua fascia di prezzo",
+                "262 tok/s e 0.55s TTFT con finestra da 1 milione di token"
             ),
             caveatsIt = listOf(
-                "Inferiore ai modelli frontier su bug complessi multi-repository"
+                "50.0 su AA Index: meno indicato di Neon su ricerca scientifica complessa"
             ),
             openRouterId = "google/gemini-4-argon",
             aaSlug = "gemini-4-argon",
@@ -648,39 +684,36 @@ object ModelDataset {
             ttftSeconds = 0.82,
             scores = mapOf(
                 "aa_intel" to 49.2,
-                "vals_index" to 57.8,
+                "vals_index" to 61.90,
                 "lmarena" to 1368.0,
-                "swe_pro" to 56.8,
-                "aa_coding" to 57.5,
-                "livebench" to 69.2,
-                "vals_enterprise" to 62.1,
-                "frontier_science" to 49.5
+                "livebench" to 72.1,
+                "aa_coding" to 51.0
             ),
             providers = listOf(
                 ProviderEndpoint("MiniMax API", 0.80, 3.10, 145.0, 0.82, isOfficial = true, badge = "Ufficiale"),
-                ProviderEndpoint("OpenRouter", 0.80, 3.10, 140.0, 0.94),
-                ProviderEndpoint("DeepInfra", 0.75, 2.90, 152.0, 0.80, badge = "Conveniente")
+                ProviderEndpoint("DeepInfra", 0.75, 2.90, 152.0, 0.80, badge = "Conveniente"),
+                ProviderEndpoint("OpenRouter", 0.80, 3.10, 140.0, 0.94)
             ),
-            bestForTag = "Repository Analysis Low-Cost",
-            taglineIt = "Sorpresa di dicembre 2026: analizza 200K token di codice con soli ~21 centesimi.",
+            bestForTag = "Vals Enterprise Low-Cost",
+            taglineIt = "61.9% verificato su Vals Index e 51.0 su AA Engineering a soli $0.80/$3.10.",
             strengthsIt = listOf(
-                "Ottimo AA Engineering/Coding (57.5) con costi molto bassi ($0.80/$3.10)",
-                "Buona velocità (145 tok/s) e contesto da 200K",
-                "Disponibile anche su provider terzi veloci come DeepInfra"
+                "Risultato Vals Index v2.3 notevole (61.90%) per un modello sotto $1 input",
+                "Analisi di un repo da 200K token in ~21 centesimi",
+                "Pesi aperti con hosting anche su DeepInfra e OpenRouter"
             ),
             caveatsIt = listOf(
-                "Meno forte su benchmark legali/fiscali occidentali (Vals Enterprise)"
+                "Non ancora valutato pubblicamente su SWE-bench Pro / Vals Science (N/D)"
             ),
             openRouterId = "minimax/minimax-m4",
             aaSlug = "minimax-m4",
             accentHex = 0xFFEC4899
         ),
         AiModel(
-            id = "deepseek-v4-flash",
-            name = "DeepSeek V4 Flash",
+            id = "deepseek-v4-1-flash",
+            name = "DeepSeek V4.1 Flash",
             creator = "DeepSeek",
             family = "DeepSeek V4",
-            releaseDate = "Lug 2026",
+            releaseDate = "Dic 2026",
             openWeights = true,
             reasoningCapable = true,
             multimodal = false,
@@ -692,13 +725,9 @@ object ModelDataset {
             ttftSeconds = 0.62,
             scores = mapOf(
                 "aa_intel" to 48.5,
-                "vals_index" to 56.5,
-                "lmarena" to 1364.0,
-                "swe_pro" to 58.2,
-                "aa_coding" to 58.6,
-                "livebench" to 68.4,
-                "vals_enterprise" to 60.4,
-                "frontier_science" to 50.8
+                "lmarena" to 1366.0,
+                "livebench" to 71.8,
+                "swe_pro" to 82.4
             ),
             providers = listOf(
                 ProviderEndpoint("DeepSeek Direct", 0.44, 1.32, 165.0, 0.72, isOfficial = true, badge = "Budget King"),
@@ -706,63 +735,18 @@ object ModelDataset {
                 ProviderEndpoint("Together AI", 0.48, 1.45, 210.0, 0.58),
                 ProviderEndpoint("OpenRouter", 0.44, 1.32, 195.0, 0.66)
             ),
-            bestForTag = "Campione Coding Budget",
-            taglineIt = "Rapporto coding-per-dollaro impressionante: sfiora 60 su SWE Pro a $0.44/$1.32.",
+            bestForTag = "Campione Coding Economico",
+            taglineIt = "Aggiornamento Dic 2026: 82.4% su SWE-bench Pro e 195 tok/s a $0.44/$1.32.",
             strengthsIt = listOf(
-                "Sulla frontiera di Pareto: prestazioni coding da fascia alta a 1/10 del prezzo",
-                "195 tok/s di media (fino a 240 tok/s su Fireworks)",
-                "Pesi aperti con grande ecosistema di provider"
+                "Sulla frontiera di Pareto: ottimo coding a meno di $0.70 blended per 1M",
+                "Fino a 240 tok/s su Fireworks AI con pesi aperti"
             ),
             caveatsIt = listOf(
-                "Solo testo, contesto 160K più contenuto rispetto a Gemini 4"
+                "Solo testo; Vals Index non pubblicato (N/D)"
             ),
-            openRouterId = "deepseek/deepseek-v4-flash",
-            aaSlug = "deepseek-v4-flash",
+            openRouterId = "deepseek/deepseek-v4.1-flash",
+            aaSlug = "deepseek-v4-1-flash",
             accentHex = 0xFF6366F1
-        ),
-        AiModel(
-            id = "kimi-k2-6",
-            name = "Kimi K2.6",
-            creator = "Moonshot AI",
-            family = "Kimi K2",
-            releaseDate = "Set 2026",
-            openWeights = true,
-            reasoningCapable = true,
-            multimodal = false,
-            contextWindowTokens = 256_000,
-            maxOutputTokens = 32_000,
-            inputPricePer1M = 0.50,
-            outputPricePer1M = 1.80,
-            outputTokensPerSec = 160.0,
-            ttftSeconds = 0.70,
-            scores = mapOf(
-                "aa_intel" to 47.5,
-                "vals_index" to 55.2,
-                "lmarena" to 1362.0,
-                "swe_pro" to 54.0,
-                "aa_coding" to 54.8,
-                "livebench" to 67.6,
-                "vals_enterprise" to 60.8,
-                "frontier_science" to 48.2
-            ),
-            providers = listOf(
-                ProviderEndpoint("Moonshot API", 0.50, 1.80, 145.0, 0.78, isOfficial = true),
-                ProviderEndpoint("Groq", 0.60, 2.00, 310.0, 0.32, badge = "310 tok/s"),
-                ProviderEndpoint("OpenRouter", 0.50, 1.80, 160.0, 0.72)
-            ),
-            bestForTag = "Open Agentico Economico",
-            taglineIt = "Architettura MoE open-weights molto apprezzata per agenti e tool-use a costi minimi.",
-            strengthsIt = listOf(
-                "Disponibile su Groq oltre i 300 tok/s con latenza 0.32s",
-                "Ottimo tool-calling e gestione di contesti lunghi 256K",
-                "Prezzo API molto accessibile ($0.50/$1.80)"
-            ),
-            caveatsIt = listOf(
-                "Meno adatto a compiti multimodali (vision assente)"
-            ),
-            openRouterId = "moonshotai/kimi-k2.6",
-            aaSlug = "kimi-k2-6",
-            accentHex = 0xFF8B5CF6
         ),
         AiModel(
             id = "glm-5-4",
@@ -780,28 +764,24 @@ object ModelDataset {
             outputTokensPerSec = 135.0,
             ttftSeconds = 0.85,
             scores = mapOf(
-                "aa_intel" to 46.8,
-                "vals_index" to 54.0,
-                "lmarena" to 1358.0,
-                "swe_pro" to 55.5,
-                "aa_coding" to 56.0,
-                "livebench" to 66.9,
-                "vals_enterprise" to 58.6,
-                "frontier_science" to 47.4
+                "aa_intel" to 42.0,
+                "lmarena" to 1356.0,
+                "livebench" to 68.2,
+                "swe_pro" to 78.6
             ),
             providers = listOf(
                 ProviderEndpoint("Z.AI API", 1.10, 3.50, 135.0, 0.85, isOfficial = true),
-                ProviderEndpoint("OpenRouter", 1.10, 3.50, 130.0, 0.96),
-                ProviderEndpoint("DeepInfra", 1.00, 3.20, 148.0, 0.80)
+                ProviderEndpoint("DeepInfra", 1.00, 3.20, 148.0, 0.80),
+                ProviderEndpoint("OpenRouter", 1.10, 3.50, 130.0, 0.96)
             ),
             bestForTag = "Open Weights Multimodale",
-            taglineIt = "Modello open-weights bilanciato con supporto multimodale e buone doti di coding.",
+            taglineIt = "Modello open-weights multimodale con punteggio AA Index 42.0 verificato.",
             strengthsIt = listOf(
-                "Uno dei pochi modelli open-weights ad avere buona visione + coding",
-                "Punteggi solidi su agenti software e browser automation"
+                "Visione nativa + coding in un modello a pesi aperti",
+                "Buona affidabilità su bug-fix rapidi e browser automation"
             ),
             caveatsIt = listOf(
-                "Prezzo superiore a DeepSeek V4 Pro a fronte di punteggi leggermente inferiori"
+                "AA Index (42.0) inferiore ai rivali nella fascia sopra $1/1M"
             ),
             openRouterId = "z-ai/glm-5.4",
             aaSlug = "glm-5-4",
@@ -824,13 +804,9 @@ object ModelDataset {
             ttftSeconds = 0.36,
             scores = mapOf(
                 "aa_intel" to 44.0,
-                "vals_index" to 52.4,
                 "lmarena" to 1348.0,
-                "swe_pro" to 47.6,
-                "aa_coding" to 49.2,
-                "livebench" to 64.5,
-                "vals_enterprise" to 57.8,
-                "frontier_science" to 43.2
+                "livebench" to 66.5,
+                "swe_pro" to 68.4
             ),
             providers = listOf(
                 ProviderEndpoint("OpenAI API", 0.10, 0.50, 290.0, 0.36, isOfficial = true, badge = "Ultra-Low Cost"),
@@ -838,14 +814,13 @@ object ModelDataset {
                 ProviderEndpoint("OpenRouter", 0.10, 0.50, 285.0, 0.46)
             ),
             bestForTag = "Micro-Costo & Alto Volume",
-            taglineIt = "Solo $0.10/$0.50 per milione di token con 290 tok/s: perfetto per classificatori e app mobile.",
+            taglineIt = "Solo $0.10/$0.50 per milione di token con 290 tok/s: ideale per app ad alto volume.",
             strengthsIt = listOf(
-                "Sulla frontiera di Pareto: costo quasi azzerato ($0.20 blended per 1M)",
-                "290 tok/s e 0.36s TTFT: risposte istantanee",
-                "Multimodale con 256K di contesto"
+                "Sulla frontiera di Pareto: $0.20 blended per 1M token",
+                "290 tok/s e 0.36s TTFT con supporto multimodale e contesto 256K"
             ),
             caveatsIt = listOf(
-                "Non adatto a ragionamento scientifico o refactoring architetturale complesso"
+                "Non adatto a ragionamento scientifico avanzato; Vals Index non pubblicato (N/D)"
             ),
             openRouterId = "openai/gpt-6-luna",
             aaSlug = "gpt-6-luna",
@@ -868,13 +843,9 @@ object ModelDataset {
             ttftSeconds = 0.34,
             scores = mapOf(
                 "aa_intel" to 43.2,
-                "vals_index" to 51.6,
                 "lmarena" to 1352.0,
-                "swe_pro" to 46.8,
-                "aa_coding" to 48.5,
-                "livebench" to 63.8,
-                "vals_enterprise" to 56.9,
-                "frontier_science" to 41.5
+                "livebench" to 65.4,
+                "swe_pro" to 66.8
             ),
             providers = listOf(
                 ProviderEndpoint("Anthropic API", 0.10, 0.50, 268.0, 0.34, isOfficial = true, badge = "0.34s TTFT"),
@@ -883,14 +854,13 @@ object ModelDataset {
                 ProviderEndpoint("OpenRouter", 0.10, 0.50, 260.0, 0.44)
             ),
             bestForTag = "Latenza Minima & Scrittura Agile",
-            taglineIt = "La qualità stilistica Claude al prezzo mini di $0.10/$0.50 con primo token in 340 ms.",
+            taglineIt = "Stile Claude al prezzo mini di $0.10/$0.50 con primo token in 340 ms.",
             strengthsIt = listOf(
                 "TTFT fulmineo (0.34s) e 268 tok/s per chat reattive e routing agenti",
-                "Preferito a GPT-6 Luna in LMArena per naturalezza delle risposte",
-                "Stesso prezzo ultra-aggressivo ($0.10/$0.50)"
+                "Preferito a GPT-6 Luna in LMArena per naturalezza espressiva"
             ),
             caveatsIt = listOf(
-                "Senza modalità extended reasoning profonda"
+                "Senza extended reasoning; Vals Index non pubblicato (N/D)"
             ),
             openRouterId = "anthropic/claude-haiku-5.5",
             aaSlug = "claude-haiku-5-5",
@@ -913,13 +883,8 @@ object ModelDataset {
             ttftSeconds = 0.26,
             scores = mapOf(
                 "aa_intel" to 41.8,
-                "vals_index" to 49.5,
                 "lmarena" to 1344.0,
-                "swe_pro" to 44.2,
-                "aa_coding" to 46.0,
-                "livebench" to 62.1,
-                "vals_enterprise" to 54.0,
-                "frontier_science" to 40.2
+                "livebench" to 63.8
             ),
             providers = listOf(
                 ProviderEndpoint("Cerebras", 0.12, 0.36, 920.0, 0.18, badge = "920 tok/s!"),
@@ -928,15 +893,14 @@ object ModelDataset {
                 ProviderEndpoint("OpenRouter", 0.08, 0.28, 370.0, 0.30)
             ),
             bestForTag = "Re Velocità & Costo 1/100",
-            taglineIt = "Prestazioni solide a un centesimo del costo dei top di gamma, fino a 920 tok/s su Cerebras.",
+            taglineIt = "Prestazioni solide a un centesimo dei flagship, fino a 920 tok/s su Cerebras.",
             strengthsIt = listOf(
-                "Campione assoluto di velocità (385 tok/s medi, fino a 920 tok/s su Cerebras)",
+                "Campione di velocità (385 tok/s medi, fino a 920 tok/s su Cerebras)",
                 "Il modello più economico del dataset ($0.08/$0.28 per 1M token)",
-                "Open weights e sulla frontiera di Pareto per costi ultra-ridotti"
+                "Open weights e sulla frontiera di Pareto"
             ),
             caveatsIt = listOf(
-                "Divario evidente sui benchmark di ragionamento complesso rispetto ai frontier",
-                "Contesto limitato a 128K"
+                "Contesto 128K; copertura parziale sui benchmark enterprise (Vals/SWE N/D)"
             ),
             openRouterId = "meta-llama/muse-ember-1.1",
             aaSlug = "muse-ember-1-1",
@@ -945,11 +909,11 @@ object ModelDataset {
     )
 
     val popularMatchups: List<Pair<String, String>> = listOf(
-        "claude-fable-5-2" to "gpt-6-3-astra",
+        "gpt-6-3-astra" to "claude-fable-5-2",
         "gpt-6-3-astra" to "gemini-4-neon",
-        "gemini-4-carbon" to "deepseek-v4-pro",
-        "claude-sonnet-5-5" to "deepseek-v4-flash",
-        "gpt-6-luna" to "claude-haiku-5-5",
-        "deepseek-v4-pro" to "muse-ember-1-1"
+        "claude-fable-5-2" to "gemini-4-neon",
+        "gemini-4-carbon" to "gpt-6-2-sol",
+        "deepseek-v4-pro" to "kimi-k3-1-pro",
+        "gpt-6-luna" to "claude-haiku-5-5"
     )
 }

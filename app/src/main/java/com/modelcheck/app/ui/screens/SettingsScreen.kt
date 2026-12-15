@@ -670,17 +670,18 @@ fun SettingsScreen(
                         Text("Valutatori & Fonti (${ModelDataset.SNAPSHOT_DATE})", style = MaterialTheme.typography.titleMedium)
                     }
                     Text(
-                        text = "ModelCheck normalizza su scala 0–100 i punteggi di valutatori indipendenti e calcola il prezzo blended standard (3 parti input + 1 parte output).",
+                        text = "ModelCheck usa standardizzazione statistica Z-score per dare pari peso reale a ogni valutatore indipendente, evita doppie conte tra indici compositi e sotto-benchmark, e mostra N/D (senza stime arbitrarie) quando un test non è pubblicato.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     HorizontalDivider()
                     val sources = listOf(
                         "Artificial Analysis" to "artificialanalysis.ai — Intelligence Index v5.0.2, Coding Agent Index, velocità & TTFT",
-                        "Vals AI" to "vals.ai — Vals Index v2.2, Finanza, Legale & Science Index",
-                        "Arena Intelligence (LMArena)" to "arena.ai — Chatbot/Text Arena preferenze umane Elo",
-                        "SWE-bench & Epoch AI" to "swebench.com — SWE-bench Pro ingegneria software reale",
+                        "Vals AI" to "vals.ai — Vals Index v2.3 (Finanza/Legal/Coding/Tax) & Vals Science Index",
+                        "Arena Intelligence (LMArena)" to "arena.ai — Text Arena preferenze umane cieche Elo",
                         "LiveBench 2.0" to "livebench.ai — Valutazione long-horizon anti-contaminazione",
+                        "Scale / SWE-bench Pro" to "swebench.com — Ingegneria software multi-file anti-saturazione",
+                        "Terminal-Bench 4.1" to "tbench.ai — Benchmark agentico su terminale reale",
                         "OpenRouter" to "openrouter.ai — Prezzi live API e finestre di contesto"
                     )
                     sources.forEach { (title, desc) ->

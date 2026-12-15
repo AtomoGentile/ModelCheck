@@ -371,19 +371,23 @@ fun DuelRadarChart(
         "AA Index",
         "Vals AI",
         "LMArena",
-        "Coding",
+        "Coding/LB",
         "Velocità",
         "Valore $"
     )
 
     fun extractAxes(rm: RankedModel): List<Float> {
-        val aa = ((rm.model.scores["aa_intel"] ?: 40.0) - 20.0) / 50.0
-        val vals = ((rm.model.scores["vals_index"] ?: 50.0) - 35.0) / 45.0
-        val arena = ((rm.model.scores["lmarena"] ?: 1340.0) - 1240.0) / 200.0
-        val coding = ((((rm.model.scores["swe_pro"] ?: 50.0) + (rm.model.scores["aa_coding"] ?: 50.0)) / 2.0) - 25.0) / 50.0
+        val aa = rm.model.scores["aa_intel"]?.let { (it - 25.0) / 45.0 } ?: 0.15
+        val vals = rm.model.scores["vals_index"]?.let { (it - 40.0) / 40.0 } ?: 0.15
+        val arena = rm.model.scores["lmarena"]?.let { (it - 1280.0) / 170.0 } ?: 0.15
+        val codingParts = listOfNotNull(
+            rm.model.scores["swe_pro"]?.let { (it - 45.0) / 55.0 },
+            rm.model.scores["livebench"]?.let { (it - 50.0) / 45.0 }
+        )
+        val coding = if (codingParts.isNotEmpty()) codingParts.average() else 0.15
         val speed = rm.speedScore / 100.0
         val value = rm.valueScore / 100.0
-        return listOf(aa, vals, arena, coding, speed, value).map { it.toFloat().coerceIn(0.12f, 1.0f) }
+        return listOf(aa, vals, arena, coding, speed, value).map { it.toFloat().coerceIn(0.10f, 1.0f) }
     }
 
     val targetA = remember(rankedA.model.id, rankedA.compositeScore) { extractAxes(rankedA) }

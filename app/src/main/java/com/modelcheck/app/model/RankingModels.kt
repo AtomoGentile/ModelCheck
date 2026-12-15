@@ -9,12 +9,19 @@ enum class SortOption(val labelIt: String) {
     CONTEXT("Finestra contesto")
 }
 
+data class OverlapWarning(
+    val primaryBenchmark: BenchmarkSource,
+    val overlappingBenchmark: BenchmarkSource,
+    val explanationIt: String
+)
+
 data class ScoringConfig(
     val selectedBenchmarkIds: Set<String> = PresetProfile.BALANCED.selectedBenchmarkIds,
     val benchmarkWeights: Map<String, Float> = emptyMap(),
     val qualityWeight: Float = PresetProfile.BALANCED.qualityWeight,
     val valueWeight: Float = PresetProfile.BALANCED.valueWeight,
     val speedWeight: Float = PresetProfile.BALANCED.speedWeight,
+    val antiDoubleCountingEnabled: Boolean = true,
     val activePreset: PresetProfile? = PresetProfile.BALANCED,
     val openWeightsOnly: Boolean = false,
     val selectedCreators: Set<String> = emptySet(),

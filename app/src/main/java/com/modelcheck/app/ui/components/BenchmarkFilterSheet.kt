@@ -9,13 +9,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -35,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.modelcheck.app.model.BenchmarkSource
+import com.modelcheck.app.model.OverlapWarning
 import com.modelcheck.app.model.PresetProfile
 import com.modelcheck.app.model.ScoringConfig
 import java.util.Locale
@@ -45,10 +50,12 @@ fun BenchmarkFilterSheet(
     benchmarks: List<BenchmarkSource>,
     creators: List<String>,
     config: ScoringConfig,
+    activeOverlaps: List<OverlapWarning>,
     onDismiss: () -> Unit,
     onApplyPreset: (PresetProfile) -> Unit,
     onToggleBenchmark: (String) -> Unit,
-    onSelectAllBenchmarks: () -> Unit,
+    onSelectIndependentBenchmarks: () -> Unit,
+    onToggleAntiDoubleCounting: () -> Unit,
     onUpdateWeights: (Float, Float, Float) -> Unit,
     onToggleOpenWeights: () -> Unit,
     onToggleCreator: (String) -> Unit,
@@ -57,6 +64,9 @@ fun BenchmarkFilterSheet(
     onResetFilters: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val overlappingIds = activeOverlaps.flatMap {
+        listOf(it.primaryBenchmark.id, it.overlappingBenchmark.id)
+    }.toSet()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -75,19 +85,66 @@ fun BenchmarkFilterSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Personalizza Valutatori & Pesi",
+                        text = "Valutatori & Pesi",
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Text(
-                        text = "${config.selectedBenchmarkIds.size} di ${benchmarks.size} benchmark attivi",
+                        text = "${config.selectedBenchmarkIds.size} attivi · Normalizzazione Z-score",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                TextButton(onClick = onSelectAllBenchmarks) {
-                    Text("Tutti")
+                TextButton(onClick = onSelectIndependentBenchmarks) {
+                    Text("Solo indipendenti")
+                }
+            }
+
+            // Explicit Overlap Warning Banner if user selected overlapping composite + sub-benchmark
+            if (activeOverlaps.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.65f)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Rounded.WarningAmber,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Sovrapposizione benchmark rilevata (${activeOverlaps.size})",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                        }
+                        activeOverlaps.forEach { w ->
+                            Text(
+                                text = "• ${w.primaryBenchmark.shortName} + ${w.overlappingBenchmark.shortName}: ${w.explanationIt}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                        }
+                        Text(
+                            text = if (config.antiDoubleCountingEnabled) {
+                                "Protezione attiva: il sotto-benchmark sovrapposto pesa automaticamente 0.5x per non falsare la classifica."
+                            } else {
+                                "Protezione disattivata: i test in comune vengono contati due volte."
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                    }
                 }
             }
 
@@ -95,7 +152,7 @@ fun BenchmarkFilterSheet(
 
             // Preset Profiles
             Text(
-                text = "Profili Rapidi",
+                text = "Profili Rapidi (zero sovrapposizioni)",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -117,13 +174,39 @@ fun BenchmarkFilterSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
-            HorizontalDivider()
             Spacer(modifier = Modifier.height(16.dp))
+            HorizontalDivider()
+            Spacer(modifier = Modifier.height(14.dp))
 
-            // Individual Benchmark toggles grouped by Evaluator
+            // Anti-Double-Counting Protection Switch
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Protezione anti-doppia conta",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = "Attenua automaticamente i sotto-benchmark se il loro indice composito è già attivo",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Switch(
+                    checked = config.antiDoubleCountingEnabled,
+                    onCheckedChange = { onToggleAntiDoubleCounting() }
+                )
+            }
+
+            // Individual Benchmark toggles
             Text(
-                text = "Seleziona i Benchmark (AA, Vals, LMArena, SWE...)",
+                text = "Valutatori Disponibili",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -131,13 +214,14 @@ fun BenchmarkFilterSheet(
 
             benchmarks.forEach { source ->
                 val checked = source.id in config.selectedBenchmarkIds
+                val isOverlapping = checked && source.id in overlappingIds
                 Surface(
                     onClick = { onToggleBenchmark(source.id) },
                     shape = RoundedCornerShape(16.dp),
-                    color = if (checked) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerLow
+                    color = when {
+                        isOverlapping -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f)
+                        checked -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                        else -> MaterialTheme.colorScheme.surfaceContainerLow
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -155,9 +239,9 @@ fun BenchmarkFilterSheet(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
                                     text = source.name,
@@ -168,6 +252,13 @@ fun BenchmarkFilterSheet(
                                     bg = MaterialTheme.colorScheme.surfaceContainerHighest,
                                     fg = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                                if (isOverlapping) {
+                                    MiniBadge(
+                                        text = if (config.antiDoubleCountingEnabled) "0.5x" else "Duplicato",
+                                        bg = MaterialTheme.colorScheme.tertiaryContainer,
+                                        fg = MaterialTheme.colorScheme.onTertiaryContainer
+                                    )
+                                }
                             }
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
@@ -216,7 +307,7 @@ fun BenchmarkFilterSheet(
             HorizontalDivider()
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Operational Filters (Cost ceiling, Speed floor, Open Weights, Creators)
+            // Operational Filters
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,

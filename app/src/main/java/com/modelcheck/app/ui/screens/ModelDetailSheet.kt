@@ -196,7 +196,7 @@ fun ModelDetailSheet(
                                     Text(
                                         text = source.name,
                                         style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal
+                                            fontWeight = if (isActive && raw != null) FontWeight.SemiBold else FontWeight.Normal
                                         )
                                     )
                                     if (!isActive) {
@@ -209,22 +209,28 @@ fun ModelDetailSheet(
                                     }
                                 }
                                 Text(
-                                    text = ScoringEngine.formatBenchmarkVal(raw, source.unit),
+                                    text = if (raw == null) "N/D" else ScoringEngine.formatBenchmarkVal(raw, source.unit),
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = when {
+                                        raw == null -> MaterialTheme.colorScheme.onSurfaceVariant
+                                        isActive -> MaterialTheme.colorScheme.primary
+                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
                                 )
                             }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            LinearProgressIndicator(
-                                progress = { (norm / 100.0).toFloat().coerceIn(0f, 1f) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(99.dp)),
-                                color = if (isActive) Color(model.accentHex) else MaterialTheme.colorScheme.outline,
-                                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                strokeCap = StrokeCap.Round
-                            )
+                            if (raw != null) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                LinearProgressIndicator(
+                                    progress = { (norm / 100.0).toFloat().coerceIn(0f, 1f) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(6.dp)
+                                        .clip(RoundedCornerShape(99.dp)),
+                                    color = if (isActive) Color(model.accentHex) else MaterialTheme.colorScheme.outline,
+                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    strokeCap = StrokeCap.Round
+                                )
+                            }
                         }
                     }
                 }

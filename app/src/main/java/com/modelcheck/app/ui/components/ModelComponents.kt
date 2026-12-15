@@ -304,9 +304,17 @@ fun RankedModelCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Bench ${String.format(Locale.US, "%.0f", item.benchmarkScore)}",
+                        text = if (item.coveredBenchmarks < item.totalSelectedBenchmarks) {
+                            "${item.coveredBenchmarks}/${item.totalSelectedBenchmarks} bench"
+                        } else {
+                            "Bench ${String.format(Locale.US, "%.0f", item.benchmarkScore)}"
+                        },
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (item.coveredBenchmarks < item.totalSelectedBenchmarks) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
                     )
                 }
 
