@@ -41,8 +41,8 @@ enum class DomainSection(
         id = "reasoning",
         titleIt = "Ragionamento",
         subtitleIt = "Logica multi-step, matematica avanzata e problem solving",
-        benchmarkIds = setOf("livebench_reasoning", "hle_diamond", "aa_intel"),
-        siteMappingIt = "LiveBench Reasoning · HLE-Diamond · AA Intelligence"
+        benchmarkIds = setOf("livebench_reasoning", "hle_diamond"),
+        siteMappingIt = "LiveBench 2.0 Reasoning · HLE-Diamond"
     ),
     SCIENCE(
         id = "science",

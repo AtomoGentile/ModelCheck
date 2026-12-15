@@ -7,7 +7,6 @@ import com.modelcheck.app.model.DomainSection
 import com.modelcheck.app.model.MetricDuel
 import com.modelcheck.app.model.OverlapWarning
 import com.modelcheck.app.model.RankedModel
-import com.modelcheck.app.model.RankingViewMode
 import com.modelcheck.app.model.ScoringConfig
 import com.modelcheck.app.model.SortOption
 import java.util.Locale
@@ -15,29 +14,25 @@ import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sqrt
+import kotlin.math.pow
 
 /**
- * Pure, deterministic scoring engine built to eliminate two classic leaderboard distortions:
+ * Transparent, deterministic multi-benchmark scoring engine:
  *
- * 1. **Pure Performance vs. Cost/Speed Separation**:
- *    `performanceScore` is 100% pure benchmark capability (zero price/speed contamination).
- *    `valueScore` (Qualità / Prezzo) and `speedScore` (Velocità) are computed and ranked separately.
- *
- * 2. **Common-Anchor Linear Calibration**:
- *    Instead of computing raw Z-scores on different subsets of models per benchmark (which unfairly
- *    penalizes mid-tier models tested on hard/elite boards like Vals Index compared to weaker models
- *    that were never tested there), every benchmark is linearly aligned to the universal reference
- *    anchor (`aa_intel` normalized onto 0..100) using ONLY the overlapping models present on both!
- *    Result: a model that skips a benchmark gets neither an unfair bonus nor an unfair penalty,
- *    and every benchmark lives on the exact same capability scale.
+ * 1. **Zero Hidden Multipliers**: Every active benchmark counts with exact transparent weight 1.0x.
+ *    Duplicates are prevented cleanly via mutual-exclusion toggling when anti-double-counting is enabled.
+ * 2. **Additive Difficulty Offset Calibration (Unit Slope)**:
+ *    All percentage / 0-100 benchmarks keep their true natural 1:1 scale (LMArena Elo maps via standard
+ *    logistic scale 20 + (elo - 1200) * 0.30), and ONLY each benchmark's difficulty offset is aligned
+ *    against the universal `aa_intel` reference on shared models. No artificial variance stretching.
+ * 3. **Anti-Cherry-Picking Conservative Imputation for N/D**:
+ *    Models with missing ("N/D") scores on a subset of benchmarks cannot jump above fully-evaluated
+ *    models by skipping hard tests (missing slots anchor conservatively to min(observedAvg, refAnchor)).
+ * 4. **Clean Separation of Pure Performance, Value (Qualità/Prezzo), and Speed**:
+ *    `performanceScore` is 100% pure capability; `valueScore` measures surplus capability over API cost;
+ *    `speedScore` measures throughput + low TTFT latency.
  */
 object ScoringEngine {
-
-    private data class LinearCalibration(
-        val slope: Double,
-        val intercept: Double
-    )
 
     fun detectOverlaps(
         selectedBenchmarkIds: Set<String>,
@@ -72,120 +67,86 @@ object ScoringEngine {
     }
 
     /**
-     * Direct scale mapping (0..100) for single-benchmark visual progress bars.
+     * Direct natural 0..100 mapping for single-benchmark progress bars and offset calibration.
      */
+    fun naturalScale(benchmarkId: String, raw: Double): Double {
+        return if (benchmarkId == "lmarena") {
+            (20.0 + (raw - 1200.0) * 0.30).coerceIn(0.0, 100.0)
+        } else {
+            raw.coerceIn(0.0, 100.0)
+        }
+    }
+
     fun normalizeBenchmarkScore(raw: Double, source: BenchmarkSource): Double {
         val span = max(0.0001, source.maxScale - source.minScale)
         return (((raw - source.minScale) / span) * 100.0).coerceIn(0.0, 100.0)
     }
 
     /**
-     * Aligns every benchmark linearly onto a common 0..100 capability scale anchored by the
-     * universal `aa_intel` coverage across the dataset (using shared-model mean & SD matching).
-     *
-     * Because calibration uses ONLY the models shared between benchmark B and the anchor,
-     * a benchmark that only tests top models (like Vals Index or Terminal-Bench) maps its
-     * mean/spread accurately into the top band (e.g. 70..95) instead of squashing good models
-     * down to 40!
+     * Universal reference capability anchor for each model on a natural 0..100 scale
+     * (maps AA Intelligence Index 64.8 -> 86.8, 54.0 -> 76.0, 42.0 -> 64.0).
      */
-    private fun calibrateBenchmarksToCommonAnchor(
-        models: List<AiModel>,
-        benchmarks: List<BenchmarkSource>
-    ): Map<String, LinearCalibration> {
-        val anchorSource = benchmarks.firstOrNull { it.id == "aa_intel" }
-        // Reference anchor scale: maps aa_intel 40..66 -> ~42..96 smoothly
-        fun anchorScaled(m: AiModel): Double? {
-            val v = m.scores["aa_intel"] ?: return null
-            val minA = anchorSource?.minScale ?: 30.0
-            val maxA = anchorSource?.maxScale ?: 68.0
-            return (((v - minA) / max(1.0, maxA - minA)) * 100.0).coerceIn(5.0, 100.0)
+    private fun referenceAnchor(model: AiModel): Double {
+        val aa = model.scores["aa_intel"]
+        return if (aa != null) {
+            (naturalScale("aa_intel", aa) + 22.0).coerceIn(10.0, 98.0)
+        } else {
+            65.0
         }
-
-        return benchmarks.associate { source ->
-            if (source.id == "aa_intel") {
-                val span = max(1.0, source.maxScale - source.minScale)
-                val slope = 100.0 / span
-                val intercept = -source.minScale * slope
-                source.id to LinearCalibration(slope, intercept)
-            } else {
-                val paired = models.mapNotNull { m ->
-                    val bVal = m.scores[source.id]
-                    val aVal = anchorScaled(m)
-                    if (bVal != null && aVal != null) bVal to aVal else null
-                }
-                if (paired.size >= 3) {
-                    val meanB = paired.map { it.first }.average()
-                    val meanA = paired.map { it.second }.average()
-                    val sdB = sqrt(paired.sumOf { (it.first - meanB) * (it.first - meanB) } / paired.size)
-                    val sdA = sqrt(paired.sumOf { (it.second - meanA) * (it.second - meanA) } / paired.size)
-                    if (sdB > 0.05 && sdA > 0.05) {
-                        val slope = sdA / sdB
-                        val intercept = meanA - slope * meanB
-                        source.id to LinearCalibration(slope, intercept)
-                    } else {
-                        val span = max(1.0, source.maxScale - source.minScale)
-                        val slope = 100.0 / span
-                        source.id to LinearCalibration(slope, -source.minScale * slope)
-                    }
-                } else {
-                    val span = max(1.0, source.maxScale - source.minScale)
-                    val slope = 100.0 / span
-                    source.id to LinearCalibration(slope, -source.minScale * slope)
-                }
-            }
-        }
-    }
-
-    private fun calibratedScore(
-        raw: Double,
-        source: BenchmarkSource,
-        calibration: LinearCalibration?
-    ): Double {
-        if (calibration == null) return normalizeBenchmarkScore(raw, source)
-        return (raw * calibration.slope + calibration.intercept).coerceIn(5.0, 100.0)
     }
 
     /**
-     * Separate Cost-Efficiency (Qualità / Prezzo) score:
-     * Rewards models that achieve high capability in the active domain at low blended $/1M.
+     * Computes additive difficulty offset per benchmark relative to the universal reference anchor
+     * on shared models. Preserves unit slope (1 point = 1 point) with zero artificial stretching.
+     */
+    private fun computeDifficultyOffsets(
+        models: List<AiModel>,
+        benchmarks: List<BenchmarkSource>
+    ): Map<String, Double> {
+        return benchmarks.associate { source ->
+            val diffs = models.mapNotNull { m ->
+                val raw = m.scores[source.id] ?: return@mapNotNull null
+                if (m.scores["aa_intel"] == null) return@mapNotNull null
+                referenceAnchor(m) - naturalScale(source.id, raw)
+            }
+            val offset = if (diffs.isNotEmpty()) diffs.average() else 0.0
+            source.id to offset
+        }
+    }
+
+    /**
+     * Transparent 1.0x equal weighting for all active benchmarks (no arbitrary 0.5x multipliers).
+     */
+    fun computeEffectiveWeights(
+        activeBenchmarks: List<BenchmarkSource>,
+        config: ScoringConfig
+    ): Map<String, Double> {
+        return activeBenchmarks.associate { source ->
+            val w = (config.benchmarkWeights[source.id] ?: 1.0f).coerceAtLeast(0.05f).toDouble()
+            source.id to w
+        }
+    }
+
+    /**
+     * Dedicated Qualità / Prezzo (Value) score:
+     * Measures surplus capability above baseline (45 pts) divided by smooth API cost factor.
+     * Rewards genuinely strong low-cost models (DeepSeek, Kimi, Gemini Neon/Argon, GPT Sol)
+     * without letting $16/1M flagships outrank $1/1M models in Value.
      */
     fun computeValueScore(performanceScore: Double, blendedPrice: Double): Double {
         if (performanceScore <= 0.0) return 0.0
-        val safePrice = max(0.05, blendedPrice)
-        val logPrice = ln(safePrice / 0.08 + 1.0)
-        // High quality + low log price = top value; weak models still stay below strong cheap models
-        val raw = (performanceScore * 1.10) - (logPrice * 11.2) + 22.0
-        return raw.coerceIn(5.0, 100.0)
+        val surplus = max(1.0, performanceScore - 45.0)
+        val costFactor = (max(0.05, blendedPrice) + 0.45).pow(0.32)
+        return ((surplus / costFactor) * 3.25).coerceIn(5.0, 100.0)
     }
 
     /**
-     * Separate Speed score combining output throughput (75%) and low TTFT latency (25%).
+     * Dedicated Speed score combining output throughput (75%) and low TTFT latency (25%).
      */
     fun computeSpeedScore(tokensPerSec: Double, ttftSeconds: Double): Double {
         val tpsNorm = (ln(max(10.0, tokensPerSec) / 30.0) / ln(450.0 / 30.0) * 100.0).coerceIn(0.0, 100.0)
         val ttftNorm = ((2.0 - ttftSeconds.coerceIn(0.15, 2.0)) / (2.0 - 0.15) * 100.0).coerceIn(0.0, 100.0)
         return (tpsNorm * 0.75 + ttftNorm * 0.25).coerceIn(0.0, 100.0)
-    }
-
-    fun computeEffectiveWeights(
-        activeBenchmarks: List<BenchmarkSource>,
-        config: ScoringConfig
-    ): Map<String, Double> {
-        val activeIds = activeBenchmarks.map { it.id }.toSet()
-        val overlaps = if (config.antiDoubleCountingEnabled) {
-            detectOverlaps(activeIds, activeBenchmarks)
-        } else {
-            emptyList()
-        }
-        val dampenedIds = overlaps.map { it.overlappingBenchmark.id }.toSet()
-
-        return activeBenchmarks.associate { source ->
-            val baseWeight = (config.benchmarkWeights[source.id] ?: source.defaultWeight)
-                .coerceAtLeast(0.05f)
-                .toDouble()
-            val multiplier = if (source.id in dampenedIds) 0.5 else 1.0
-            source.id to (baseWeight * multiplier)
-        }
     }
 
     fun rankModels(
@@ -196,10 +157,10 @@ object ScoringEngine {
         val activeBenchmarks = benchmarks.filter { it.id in config.selectedBenchmarkIds }
             .ifEmpty { benchmarks.filter { it.id in DomainSection.OVERALL.benchmarkIds } }
 
-        val calibrations = calibrateBenchmarksToCommonAnchor(models, benchmarks)
+        val offsets = computeDifficultyOffsets(models, benchmarks)
         val effectiveWeights = computeEffectiveWeights(activeBenchmarks, config)
+        val totalPossibleWeight = effectiveWeights.values.sum().coerceAtLeast(0.001)
 
-        // Step 1: Filter models
         val query = config.searchQuery.trim().lowercase(Locale.getDefault())
         val filtered = models.filter { m ->
             if (config.openWeightsOnly && !m.openWeights) return@filter false
@@ -214,7 +175,6 @@ object ScoringEngine {
             true
         }
 
-        // Step 2: Score every model purely on calibrated benchmarks, plus separate Value & Speed
         val scored = filtered.mapNotNull { model ->
             val normMap = mutableMapOf<String, Double>()
             var weightedSum = 0.0
@@ -224,7 +184,7 @@ object ScoringEngine {
             for (source in activeBenchmarks) {
                 val rawVal = model.scores[source.id]
                 if (rawVal != null) {
-                    val cal = calibratedScore(rawVal, source, calibrations[source.id])
+                    val cal = (naturalScale(source.id, rawVal) + (offsets[source.id] ?: 0.0)).coerceIn(5.0, 100.0)
                     normMap[source.id] = cal
                     val w = effectiveWeights[source.id] ?: 1.0
                     weightedSum += cal * w
@@ -233,11 +193,19 @@ object ScoringEngine {
                 }
             }
 
-            // In specialized domain sections (e.g. Science), hide models with 0 evaluated benchmarks
-            // so the section leaderboard only ranks models actually tested in that domain!
             if (covered == 0) return@mapNotNull null
 
-            val performanceScore = (weightedSum / coveredWeight).coerceIn(0.0, 100.0)
+            val observedAvg = weightedSum / coveredWeight
+            val missingWeight = (totalPossibleWeight - coveredWeight).coerceAtLeast(0.0)
+            // Conservative anchor prior for missing ("N/D") benchmarks prevents cherry-picking
+            // high scores on 2/3 benchmarks from jumping ahead of stronger 3/3 models.
+            val performanceScore = if (missingWeight > 0.0) {
+                val conservativePrior = min(observedAvg, referenceAnchor(model))
+                ((weightedSum + missingWeight * conservativePrior) / totalPossibleWeight).coerceIn(5.0, 100.0)
+            } else {
+                observedAvg.coerceIn(5.0, 100.0)
+            }
+
             val valueScore = computeValueScore(performanceScore, model.blendedPricePer1M)
             val speedScore = computeSpeedScore(model.outputTokensPerSec, model.ttftSeconds)
 
@@ -256,7 +224,6 @@ object ScoringEngine {
             )
         }
 
-        // Compute pure performance ranks & pure value ranks separately
         val perfRankById = scored.sortedByDescending { it.performanceScore }
             .mapIndexed { idx, rm -> rm.model.id to (idx + 1) }.toMap()
         val valRankById = scored.sortedByDescending { it.valueScore }
@@ -344,8 +311,8 @@ object ScoringEngine {
         val benchmarkDuels = activeBenchmarks.map { source ->
             val valA = modelA.scores[source.id]
             val valB = modelB.scores[source.id]
-            val normA = rankedA.normalizedScores[source.id] ?: valA?.let { normalizeBenchmarkScore(it, source) } ?: 0.0
-            val normB = rankedB.normalizedScores[source.id] ?: valB?.let { normalizeBenchmarkScore(it, source) } ?: 0.0
+            val normA = valA?.let { normalizeBenchmarkScore(it, source) } ?: 0.0
+            val normB = valB?.let { normalizeBenchmarkScore(it, source) } ?: 0.0
             val winner = when {
                 valA == null || valB == null -> 0
                 abs(valA - valB) < 0.05 -> 0
@@ -464,7 +431,7 @@ object ScoringEngine {
         }
 
         val perfWinner = when {
-            abs(rankedA.performanceScore - rankedB.performanceScore) < 0.35 -> 0
+            abs(rankedA.performanceScore - rankedB.performanceScore) < 0.3 -> 0
             rankedA.performanceScore > rankedB.performanceScore -> -1
             else -> 1
         }

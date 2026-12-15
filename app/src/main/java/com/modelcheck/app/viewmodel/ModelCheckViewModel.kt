@@ -241,6 +241,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
     fun toggleBenchmark(benchmarkId: String) {
         _leaderboardAiOverride.value = null
         _duelAiOverride.value = null
+        val byId = ModelDataset.benchmarks.associateBy { it.id }
         _scoringConfig.update { current ->
             val nextSet = current.selectedBenchmarkIds.toMutableSet()
             if (benchmarkId in nextSet) {
@@ -252,6 +253,20 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                 }
             } else {
                 nextSet.add(benchmarkId)
+                if (current.antiDoubleCountingEnabled) {
+                    val added = byId[benchmarkId]
+                    val conflicts = nextSet.filter { otherId ->
+                        otherId != benchmarkId && (
+                            otherId in (added?.overlapsWithIds ?: emptySet()) ||
+                                benchmarkId in (byId[otherId]?.overlapsWithIds ?: emptySet())
+                            )
+                    }
+                    if (conflicts.isNotEmpty()) {
+                        nextSet.removeAll(conflicts.toSet())
+                        val removedNames = conflicts.mapNotNull { byId[it]?.shortName }.joinToString(", ")
+                        _snackbarMessage.value = "Disattivato $removedNames (sovrapposto a ${added?.shortName ?: benchmarkId})"
+                    }
+                }
             }
             viewModelScope.launch { settingsStore.saveSelectedBenchmarks(nextSet) }
             current.copy(selectedBenchmarkIds = nextSet)
@@ -274,8 +289,22 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
     fun toggleAntiDoubleCounting() {
         _leaderboardAiOverride.value = null
         _duelAiOverride.value = null
-        _scoringConfig.update {
-            it.copy(antiDoubleCountingEnabled = !it.antiDoubleCountingEnabled)
+        _scoringConfig.update { current ->
+            val nextEnabled = !current.antiDoubleCountingEnabled
+            val nextSet = current.selectedBenchmarkIds.toMutableSet()
+            if (nextEnabled) {
+                val overlaps = ScoringEngine.detectOverlaps(nextSet, ModelDataset.benchmarks)
+                overlaps.forEach { w ->
+                    if (nextSet.size > 1) nextSet.remove(w.overlappingBenchmark.id)
+                }
+                if (nextSet != current.selectedBenchmarkIds) {
+                    viewModelScope.launch { settingsStore.saveSelectedBenchmarks(nextSet) }
+                }
+            }
+            current.copy(
+                antiDoubleCountingEnabled = nextEnabled,
+                selectedBenchmarkIds = nextSet
+            )
         }
     }
 

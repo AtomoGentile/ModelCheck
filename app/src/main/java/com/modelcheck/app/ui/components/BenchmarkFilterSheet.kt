@@ -91,7 +91,7 @@ fun BenchmarkFilterSheet(
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Text(
-                        text = "${config.selectedBenchmarkIds.size} benchmark attivi · Calibrazione ad ancora comune",
+                        text = "${config.selectedBenchmarkIds.size} benchmark attivi · Peso uguale 1x per test",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -135,11 +135,7 @@ fun BenchmarkFilterSheet(
                             )
                         }
                         Text(
-                            text = if (config.antiDoubleCountingEnabled) {
-                                "Protezione attiva: il sotto-benchmark pesa 0.5x per evitare doppie conte."
-                            } else {
-                                "Protezione disattivata: i test condivisi vengono contati due volte."
-                            },
+                            text = "Attiva 'Esclusione automatica duplicati' qui sotto per evitare di contare due volte gli stessi sotto-test.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer
                         )
@@ -190,11 +186,11 @@ fun BenchmarkFilterSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Protezione anti-doppia conta",
+                        text = "Esclusione automatica duplicati",
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(
-                        text = "Attenua automaticamente i sotto-benchmark se l'indice composito è attivo",
+                        text = "Deseleziona automaticamente i benchmark sovrapposti (ogni test attivo pesa sempre 1x)",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -256,7 +252,7 @@ fun BenchmarkFilterSheet(
                                         )
                                         if (isOverlapping) {
                                             MiniBadge(
-                                                text = if (config.antiDoubleCountingEnabled) "0.5x" else "Duplicato",
+                                                text = "Sovrapposto",
                                                 bg = MaterialTheme.colorScheme.tertiaryContainer,
                                                 fg = MaterialTheme.colorScheme.onTertiaryContainer
                                             )

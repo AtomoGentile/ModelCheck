@@ -127,15 +127,16 @@ object ModelDataset {
             shortName = "AA Coding",
             evaluator = "Artificial Analysis",
             category = BenchmarkCategory.CODING,
-            descriptionIt = "Sezione Coding Agents di Artificial Analysis su agenti end-to-end.",
+            descriptionIt = "Indice composito AA Coding Agents su 3 valutazioni agentiche (include Terminal-Bench).",
             unit = "pts",
             minScale = 30.0,
             maxScale = 64.0,
             defaultWeight = 1.0f,
             sourceUrl = "https://artificialanalysis.ai/agents/coding-agents",
             lastUpdated = "Dic 2026",
+            isComposite = true,
             overlapsWithIds = setOf("aa_intel", "terminal_bench"),
-            overlapNoteIt = "Sotto-indice di AA Intelligence Index v5."
+            overlapNoteIt = "Indice composito AA di coding: condivide test con AA Intelligence Index v5 e Terminal-Bench."
         ),
 
         // --- RAGIONAMENTO ---

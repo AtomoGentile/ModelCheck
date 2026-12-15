@@ -15,19 +15,31 @@ import org.junit.Test
 class ScoringEngineTest {
 
     @Test
-    fun allDomainSectionsHaveZeroOverlappingBenchmarks() {
+    fun allSixDomainSectionsHaveStrictlyZeroOverlappingBenchmarks() {
         for (domain in DomainSection.entries) {
-            if (domain == DomainSection.REASONING) continue // Reasoning intentionally pairs HLE with AA dampened by 0.5x
             val overlaps = ScoringEngine.detectOverlaps(domain.benchmarkIds, ModelDataset.benchmarks)
             assertTrue(
-                "Domain ${domain.name} should have zero overlapping benchmarks, found: $overlaps",
+                "Domain ${domain.name} must have zero overlapping benchmarks, found: $overlaps",
                 overlaps.isEmpty()
             )
         }
     }
 
     @Test
-    fun purePerformanceRankingIsNeverDistortedByPriceOrSpeed() {
+    fun everyActiveBenchmarkUsesTransparentEqualWeightOnePointZero() {
+        val ids = setOf("swe_pro", "terminal_bench", "livebench_coding", "aa_coding")
+        val active = ModelDataset.benchmarks.filter { it.id in ids }
+        val weights = ScoringEngine.computeEffectiveWeights(
+            active,
+            ScoringConfig(selectedBenchmarkIds = ids, antiDoubleCountingEnabled = true)
+        )
+        for ((id, w) in weights) {
+            assertEquals("Benchmark $id must have transparent weight 1.0 (no 0.5x multipliers)", 1.0, w, 0.0001)
+        }
+    }
+
+    @Test
+    fun purePerformanceRankingIsStrictlyOrderedWithoutPriceDistortion() {
         val ranked = ScoringEngine.rankModels(
             models = ModelDataset.models,
             benchmarks = ModelDataset.benchmarks,
@@ -37,80 +49,68 @@ class ScoringEngineTest {
                 selectedBenchmarkIds = DomainSection.OVERALL.benchmarkIds
             )
         )
-        // Top 3 in PURE performance must strictly be the true frontier trio (GPT-6.3 Astra, Claude Fable 5.2, Gemini 4 Neon)
         val top3 = ranked.take(3).map { it.model.id }
-        assertTrue("Top 2 must be Astra & Fable, got: $top3", setOf("gpt-6-3-astra", "claude-fable-5-2") == top3.take(2).toSet())
-        assertEquals("gemini-4-neon", top3[2])
+        assertEquals(listOf("gpt-6-3-astra", "claude-fable-5-2", "gemini-4-neon"), top3)
 
-        // Claude Opus 5.5 must rank above cheaper weaker models (like DeepSeek V4.1 Flash, GPT-6 Luna, Muse Ember) in PURE performance
         val opusRank = ranked.first { it.model.id == "claude-opus-5-5" }.rank
-        val dsFlashRank = ranked.first { it.model.id == "deepseek-v4-1-flash" }.rank
+        val dsProRank = ranked.first { it.model.id == "deepseek-v4-pro" }.rank
         val lunaRank = ranked.first { it.model.id == "gpt-6-luna" }.rank
-        assertTrue("Opus 5.5 (#$opusRank) must beat DS Flash (#$dsFlashRank)", opusRank < dsFlashRank)
+        assertTrue("Opus 5.5 (#$opusRank) must beat DeepSeek V4 Pro (#$dsProRank) in pure performance", opusRank < dsProRank)
         assertTrue("Opus 5.5 (#$opusRank) must beat GPT-6 Luna (#$lunaRank)", opusRank < lunaRank)
     }
 
     @Test
-    fun valueRankingIsClearlyDistinctFromPurePerformanceRanking() {
-        val perfRanked = ScoringEngine.rankModels(
-            ModelDataset.models,
-            ModelDataset.benchmarks,
-            ScoringConfig(rankingViewMode = RankingViewMode.PERFORMANCE)
-        )
-        val valueRanked = ScoringEngine.rankModels(
-            ModelDataset.models,
-            ModelDataset.benchmarks,
-            ScoringConfig(rankingViewMode = RankingViewMode.VALUE)
-        )
-        // In Qualità/Prezzo, high-value models (DeepSeek / Kimi / Gemini 4 Neon / GPT-6.2 Sol) rise ahead of $8/$40 flagships
-        val topValuePrice = valueRanked.first().model.blendedPricePer1M
-        val topPerfPrice = perfRanked.first().model.blendedPricePer1M
-        assertTrue(
-            "Value #1 (${valueRanked.first().model.name}, $$topValuePrice) should be cheaper than Performance #1 (${perfRanked.first().model.name}, $$topPerfPrice)",
-            topValuePrice < topPerfPrice
-        )
-    }
-
-    @Test
-    fun domainSectionsProduceDomainAppropriateLeaders() {
-        // Coding section -> GPT-6.3 Astra leads SWE Pro (96.2%), TermBench (67.3%), LB Coding (91.5%)
+    fun codingSectionPreventsIncompleteModelFromJumpingOverFable52() {
         val codingRanked = ScoringEngine.rankModels(
             ModelDataset.models,
             ModelDataset.benchmarks,
             ScoringConfig(activeDomain = DomainSection.CODING, selectedBenchmarkIds = DomainSection.CODING.benchmarkIds)
         )
-        assertEquals("gpt-6-3-astra", codingRanked.first().model.id)
+        val top2 = codingRanked.take(2).map { it.model.id }
+        assertEquals("Top 2 in Coding must be GPT-6.3 Astra and Claude Fable 5.2, got $top2", listOf("gpt-6-3-astra", "claude-fable-5-2"), top2)
+    }
 
-        // Science section -> GPT-6.3 Astra leads Vals Science (68.4%) & TB Science (78.9%), and hides un-evaluated models
+    @Test
+    fun valueRankingRewardsGenuineLowCostHighCapabilityChampions() {
+        val valueRanked = ScoringEngine.rankModels(
+            ModelDataset.models,
+            ModelDataset.benchmarks,
+            ScoringConfig(rankingViewMode = RankingViewMode.VALUE)
+        )
+        // Top 3 in Qualità/Prezzo must be genuinely affordable models (<= $1.50/1M), never $16/1M flagships
+        val top3 = valueRanked.take(3)
+        assertTrue(
+            "Top 3 Value models should all be <= $1.50/1M, got: ${top3.map { "${it.model.name} ($${it.model.blendedPricePer1M})" }}",
+            top3.all { it.model.blendedPricePer1M <= 1.50 }
+        )
+        val astraValue = valueRanked.first { it.model.id == "gpt-6-3-astra" }.valueScore
+        val dsProValue = valueRanked.first { it.model.id == "deepseek-v4-pro" }.valueScore
+        assertTrue("DeepSeek V4 Pro ($dsProValue) must clearly beat $16/1M Astra ($astraValue) in Value", dsProValue > astraValue + 15.0)
+    }
+
+    @Test
+    fun domainSectionsProduceDomainAppropriateLeaders() {
+        val reasoningRanked = ScoringEngine.rankModels(
+            ModelDataset.models,
+            ModelDataset.benchmarks,
+            ScoringConfig(activeDomain = DomainSection.REASONING, selectedBenchmarkIds = DomainSection.REASONING.benchmarkIds)
+        )
+        assertEquals("gpt-6-3-astra", reasoningRanked.first().model.id)
+        assertTrue("Reasoning should only include models evaluated on reasoning benchmarks", reasoningRanked.size < ModelDataset.models.size)
+
         val scienceRanked = ScoringEngine.rankModels(
             ModelDataset.models,
             ModelDataset.benchmarks,
             ScoringConfig(activeDomain = DomainSection.SCIENCE, selectedBenchmarkIds = DomainSection.SCIENCE.benchmarkIds)
         )
         assertEquals("gpt-6-3-astra", scienceRanked.first().model.id)
-        assertTrue("Science section should only list evaluated models", scienceRanked.size < ModelDataset.models.size)
 
-        // Chat & Scrittura section -> Claude Fable 5.2 leads LMArena (1422) & LB Language (86.4)
         val chatRanked = ScoringEngine.rankModels(
             ModelDataset.models,
             ModelDataset.benchmarks,
             ScoringConfig(activeDomain = DomainSection.CHAT, selectedBenchmarkIds = DomainSection.CHAT.benchmarkIds)
         )
         assertEquals("claude-fable-5-2", chatRanked.first().model.id)
-    }
-
-    @Test
-    fun overlappingCompositeAndSubBenchmarkAreDetectedAndDampened() {
-        val ids = setOf("aa_intel", "aa_coding")
-        val overlaps = ScoringEngine.detectOverlaps(ids, ModelDataset.benchmarks)
-        assertEquals(1, overlaps.size)
-        val active = ModelDataset.benchmarks.filter { it.id in ids }
-        val dampened = ScoringEngine.computeEffectiveWeights(
-            active,
-            ScoringConfig(selectedBenchmarkIds = ids, antiDoubleCountingEnabled = true)
-        )
-        assertEquals(1.0, dampened.getValue("aa_intel"), 0.001)
-        assertEquals(0.5, dampened.getValue("aa_coding"), 0.001)
     }
 
     @Test
@@ -124,7 +124,6 @@ class ScoringEngineTest {
         val neon = ModelDataset.models.first { it.id == "gemini-4-neon" }
 
         val duel = ScoringEngine.compareModels(fable, neon, ranked, ModelDataset.benchmarks, config)
-        // Fable 5.2 edges out or matches on pure performance, while Gemini 4 Neon clearly wins Value ($3/$15 vs $8/$40)!
         assertEquals(-1, duel.performanceWinnerSide)
         assertEquals(1, duel.valueWinnerSide)
 

@@ -77,15 +77,14 @@ jobs:
           cat <<'EOF' > release_notes.md
           ## ModelCheck — Beta Release
 
-          App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) per dispositivi Android di fascia alta (120Hz, Dynamic Color, edge-to-edge).
+          App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) firmata con chiave persistente e aggiornamenti automatici in-app.
 
-          ### Novità principali (v1.2.0-beta.2)
-          - **Firma APK persistente garantita**: da questa versione in poi tutte le release sono firmate con la stessa chiave crittografica (`SHA-256: E8:E1:20:7A:...`), così potrai aggiornare sempre sopra la versione installata senza perdere dati o impostazioni. *(Solo per passare dalla vecchia `beta.1` a questa `beta.2` potrebbe essere richiesta una prima disinstallazione pulita.)*
-          - **Aggiornamenti automatici in-app da GitHub Releases**: controllo automatico all'avvio e manuale in *Sorgenti & AI*, supporto canale **Beta (pre-release)**, download diretto con barra di avanzamento e installazione nativa Android.
-          - **6 Sezioni di Dominio ufficiali** (*Generale, Coding, Ragionamento, Scienza, Enterprise, Chat & Scrittura*), **calibrazione ad ancora comune**, **classifica Prestazioni separata da Qualità/Prezzo e Velocità**, **doppi grafici** in Classifica e 1v1, **notifiche personalizzate per provider** e **Analista AI ibrido**.
-
-          ### Installazione su Android
-          Scarica `ModelCheck-v1.2.0-beta.2.apk` negli **Assets** qui sotto e aprilo sul tuo smartphone Android. Gli aggiornamenti successivi potranno essere scaricati e installati direttamente dentro l'app!
+          ### Novità in questa Beta (v1.2.0-beta.3)
+          - **Eliminati tutti i moltiplicatori `0.5x`**: ogni benchmark selezionato pesa ora sempre esattamente **`1x`** in modo trasparente. Con **Esclusione automatica duplicati** attiva, selezionare un indice composito (es. *AA Coding Agent*) deseleziona automaticamente il sotto-benchmark già incluso (*Terminal-Bench 4.1*) con avviso immediato.
+          - **Calibrazione additiva trasparente (pendenza 1:1)**: rimossa la distorsione sulle pendenze; punteggi coerenti e proporzionati in tutte le 6 sezioni di dominio (*Generale, Coding, Ragionamento puro senza AA Index, Scienza, Enterprise, Chat*).
+          - **Anti-cherry-picking sui campi `N/D`**: in *Coding* e *Scienza* i modelli con copertura parziale (`2/3` o `1/2`) non possono più scavalcare modelli più forti testati su tutti i benchmark.
+          - **Formula Qualità / Prezzo ricalibrata**: premia realmente i campioni di efficienza (*Kimi K3.1 Pro, DeepSeek V4 Pro, DeepSeek V4.1 Flash*) invece dei flagship da `$16/1M`.
+          - **Aggiornamento diretto in-place** da `v1.2.0-beta.2` tramite l'updater in-app (stessa firma persistente `SHA-256: E8:E1:20:7A:...`).
           EOF
 
           gh release create "$TAG" "$APK_FILE" \
