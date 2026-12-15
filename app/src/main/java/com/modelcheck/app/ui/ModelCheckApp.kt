@@ -8,7 +8,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CompareArrows
+import androidx.compose.material.icons.automirrored.rounded.CompareArrows
 import androidx.compose.material.icons.rounded.Leaderboard
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
@@ -40,7 +40,7 @@ import com.modelcheck.app.viewmodel.ModelCheckViewModel
 
 private enum class MainTab(val label: String, val icon: ImageVector) {
     LEADERBOARD("Classifica", Icons.Rounded.Leaderboard),
-    COMPARE("1v1", Icons.Rounded.CompareArrows),
+    COMPARE("1v1", Icons.AutoMirrored.Rounded.CompareArrows),
     SETTINGS("Sorgenti & AI", Icons.Rounded.Tune)
 }
 
@@ -94,12 +94,13 @@ fun ModelCheckApp(
                 when (tab) {
                     MainTab.LEADERBOARD -> LeaderboardScreen(
                         state = state,
-                        onApplyPreset = viewModel::applyPreset,
+                        onSelectDomain = viewModel::selectDomain,
+                        onSelectViewMode = viewModel::selectRankingViewMode,
                         onOpenBenchmarkSheet = { viewModel.openBenchmarkSheet(true) },
                         onOpenNotifications = { activeTab = MainTab.SETTINGS },
                         onSearchChange = viewModel::updateSearchQuery,
                         onSortChange = viewModel::updateSortOption,
-                        onTogglePareto = viewModel::toggleParetoChart,
+                        onToggleCharts = viewModel::toggleCharts,
                         onSyncLive = viewModel::syncLiveData,
                         onRefreshAiNarrative = viewModel::refreshLeaderboardAiCommentary,
                         onModelClick = { viewModel.openModelDetail(it) },
@@ -116,6 +117,7 @@ fun ModelCheckApp(
 
                     MainTab.COMPARE -> CompareScreen(
                         state = state,
+                        onSelectDomain = viewModel::selectDomain,
                         onSelectModelA = viewModel::selectModelA,
                         onSelectModelB = viewModel::selectModelB,
                         onSwap = viewModel::swapComparisonModels,
@@ -152,11 +154,10 @@ fun ModelCheckApp(
                 config = state.scoringConfig,
                 activeOverlaps = state.activeOverlaps,
                 onDismiss = { viewModel.openBenchmarkSheet(false) },
-                onApplyPreset = viewModel::applyPreset,
+                onSelectDomain = viewModel::selectDomain,
                 onToggleBenchmark = viewModel::toggleBenchmark,
                 onSelectIndependentBenchmarks = viewModel::selectIndependentBenchmarks,
                 onToggleAntiDoubleCounting = viewModel::toggleAntiDoubleCounting,
-                onUpdateWeights = viewModel::updateAxisWeights,
                 onToggleOpenWeights = viewModel::toggleOpenWeightsOnly,
                 onToggleCreator = viewModel::toggleCreatorFilter,
                 onUpdateMaxPrice = viewModel::updateMaxPriceFilter,

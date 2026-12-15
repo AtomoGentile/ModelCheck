@@ -61,15 +61,13 @@ jobs:
 
           App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) progettata per dispositivi Android di fascia alta (display 120Hz, Dynamic Color, edge-to-edge).
 
-          ### Funzionalità incluse in questa Beta
-          - **8 valutatori aggregati**: Artificial Analysis Intelligence Index v5.0.2, AA Coding Agent Index, Vals Index v2.2, Vals Finanza & Legal, LMArena Text Elo, SWE-bench Pro, LiveBench 2.0, Frontier Science (HLE).
-          - **18 modelli AI** con costi Input/Output/Blended (3:1), velocità (`tok/s` e `TTFT`), finestra contesto e matrice multi-fornitore API.
-          - **Classifica dinamica + Mappa Pareto interattiva** con selezione granulare dei benchmark, 7 profili rapidi e riordinamento animato.
-          - **Arena 1v1** con grafico Radar/Spider a 6 assi, barre Tug-of-War animate e comparazione dei migliori fornitori.
-          - **Simulatore costo mensile API** nella scheda dettaglio di ogni modello.
-          - **Analista Testuale AI Ibrido**: sintesi locale istantanea in italiano + supporto opzionale a Google Gemini, OpenAI, OpenRouter o AI Locale (Ollama / LM Studio in LAN).
-          - **Sync Live**: aggiornamento prezzi e contesto da OpenRouter API (senza chiave) + supporto chiave opzionale Artificial Analysis API e feed JSON.
-          - **Notifiche Personalizzate per Provider**: seleziona Laboratori AI e Fornitori API da monitorare con WorkManager in background (6h/12h/24h/72h) per nuovi modelli, tagli prezzo (`%` configurabile), cambi podio e boost velocità.
+          ### Novità principali (v1.2.0)
+          - **6 Sezioni di Dominio allineate ai siti ufficiali dei benchmark**: **Generale**, **Coding** (SWE-bench Pro, Terminal-Bench 4.1, LiveBench Coding), **Ragionamento** (LiveBench Reasoning, HLE-Diamond), **Scienza** (Vals Science Index, Terminal-Bench Science), **Enterprise** (Vals Index v2.3) e **Chat & Scrittura** (LMArena Text Elo, LiveBench Language).
+          - **Calibrazione ad ancora comune + Zero doppie conte**: elimina i salti anomali tra modelli con copertura parziale (`N/D`) e applica protezione automatica anti-sovrapposizione tra indici compositi e sotto-benchmark.
+          - **Classifica Prestazioni separata da Qualità / Prezzo e Velocità**: selettore Material 3 dedicato + **2 grafici interattivi distinti** (*Barre Prestazioni Pure Top 7* e *Mappa Pareto Qualità/Prezzo* con selezione pulsante).
+          - **Arena 1v1 con doppio verdetto separato e 2 grafici**: *Verdetto Prestazioni Pure* + *Verdetto Qualità/Prezzo & Velocità*, con **Radar 6 Domini** e grafico **Efficienza, Costo & Velocità**.
+          - **UI & Animazioni 120Hz**: transizioni `AnimatedContent` sulla card campione, selettore domini espressivo, doppio gauge nella scheda dettaglio, contatori animati e zero warning.
+          - **Notifiche Personalizzate per Provider** (WorkManager), **Sync Live** (OpenRouter + AA API) e **Analista AI Ibrido** (locale + Gemini/OpenAI/OpenRouter/Ollama).
 
           ### Installazione su Android
           Scarica il file `.apk` allegato negli **Assets** qui sotto e aprilo sul tuo smartphone Android (Android 8.0+ / consigliato Android 12+ per Material You).

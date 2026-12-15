@@ -1,12 +1,17 @@
 package com.modelcheck.app.ui.components
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,6 +72,8 @@ fun AnimatedScoreGauge(
     size: Dp = 94.dp,
     strokeWidth: Dp = 9.dp,
     label: String = "SCORE",
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+    secondaryColor: Color = MaterialTheme.colorScheme.secondary,
     modifier: Modifier = Modifier
 ) {
     var appeared by remember { mutableStateOf(false) }
@@ -83,12 +90,10 @@ fun AnimatedScoreGauge(
     )
     val animatedNumber by animateFloatAsState(
         targetValue = if (appeared) score.toFloat() else 0f,
-        animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing),
         label = "gauge_number"
     )
 
-    val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.secondary
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
 
     Box(
@@ -112,9 +117,9 @@ fun AnimatedScoreGauge(
 
             drawArc(
                 brush = Brush.sweepGradient(
-                    0.0f to primary,
-                    0.5f to secondary,
-                    1.0f to primary
+                    0.0f to accentColor,
+                    0.5f to secondaryColor,
+                    1.0f to accentColor
                 ),
                 startAngle = 135f,
                 sweepAngle = 270f * animatedProgress,
@@ -129,7 +134,7 @@ fun AnimatedScoreGauge(
                 text = String.format(Locale.US, "%.1f", animatedNumber),
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = if (size >= 90.dp) 22.sp else 17.sp
+                    fontSize = if (size >= 90.dp) 22.sp else 16.sp
                 ),
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -143,10 +148,107 @@ fun AnimatedScoreGauge(
 }
 
 /**
- * Interactive Pareto Frontier Scatter Plot:
+ * Chart 1 (Leaderboard): Pure Benchmark Performance Top-7 Horizontal Bar Chart.
+ * Zero cost/speed contamination — shows exact capability hierarchy in the active domain.
+ */
+@Composable
+fun PerformanceLeaderboardChart(
+    rankedModels: List<RankedModel>,
+    onModelSelected: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val topPure = remember(rankedModels) {
+        rankedModels.sortedByDescending { it.performanceScore }.take(7)
+    }
+    if (topPure.isEmpty()) return
+
+    val maxScore = max(100.0, topPure.maxOf { it.performanceScore })
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        topPure.forEachIndexed { idx, item ->
+            val targetFrac = (item.performanceScore / maxScore).toFloat().coerceIn(0.08f, 1f)
+            val animFrac by animateFloatAsState(
+                targetValue = targetFrac,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessLow
+                ),
+                label = "perf_bar_${item.model.id}"
+            )
+            val accent = Color(item.model.accentHex)
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onModelSelected(item.model.id) }
+                    .padding(vertical = 2.dp, horizontal = 2.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = "#${idx + 1}",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (idx == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.width(24.dp)
+                        )
+                        Text(
+                            text = item.model.name,
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontWeight = if (idx < 3) FontWeight.Bold else FontWeight.Medium
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Text(
+                        text = String.format(Locale.US, "%.1f", item.performanceScore),
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        color = accent
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(animFrac)
+                            .height(10.dp)
+                            .clip(RoundedCornerShape(99.dp))
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(accent.copy(alpha = 0.72f), accent)
+                                )
+                            )
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Chart 2 (Leaderboard): Interactive Qualità vs Prezzo (Pareto Frontier) Scatter Plot.
  * X-axis = Log Cost ($/1M blended, left = cheaper, right = pricier)
- * Y-axis = Selected Benchmark Intelligence Score (0..100)
- * Bubble size = Output speed (tok/s)
+ * Y-axis = Pure Benchmark Performance Score (0..100)
+ * Bubble size = Output speed (tok/s) with animated pulsing highlight on selected model.
  */
 @Composable
 fun ParetoFrontierChart(
@@ -156,18 +258,31 @@ fun ParetoFrontierChart(
 ) {
     if (rankedModels.isEmpty()) return
 
-    var selectedId by remember(rankedModels) { mutableStateOf(rankedModels.first().model.id) }
+    var selectedId by remember(rankedModels) {
+        mutableStateOf(rankedModels.maxByOrNull { it.valueScore }?.model?.id ?: rankedModels.first().model.id)
+    }
     val selected = rankedModels.firstOrNull { it.model.id == selectedId } ?: rankedModels.first()
 
-    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val infiniteTransition = rememberInfiniteTransition(label = "pareto_pulse")
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 1.0f,
+        targetValue = 1.55f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1150, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse_scale"
+    )
+
+    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
     val paretoLineColor = MaterialTheme.colorScheme.secondary
     val primaryColor = MaterialTheme.colorScheme.primary
-    val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val surfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f)
 
     val minPrice = 0.08
-    val maxPrice = max(20.0, rankedModels.maxOf { it.model.blendedPricePer1M } * 1.2)
-    val minScore = (rankedModels.minOf { it.benchmarkScore } - 6.0).coerceAtLeast(0.0)
-    val maxScore = (rankedModels.maxOf { it.benchmarkScore } + 4.0).coerceAtMost(100.0)
+    val maxPrice = max(22.0, rankedModels.maxOf { it.model.blendedPricePer1M } * 1.2)
+    val minScore = (rankedModels.minOf { it.performanceScore } - 6.0).coerceAtLeast(0.0)
+    val maxScore = (rankedModels.maxOf { it.performanceScore } + 4.0).coerceAtMost(100.0)
     val scoreSpan = max(10.0, maxScore - minScore)
 
     var bubblePoints by remember { mutableStateOf<List<Pair<RankedModel, Offset>>>(emptyList()) }
@@ -176,7 +291,7 @@ fun ParetoFrontierChart(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(215.dp)
+                .height(220.dp)
                 .clip(RoundedCornerShape(18.dp))
                 .background(surfaceColor)
                 .pointerInput(rankedModels) {
@@ -189,7 +304,7 @@ fun ParetoFrontierChart(
                                 (nearest.second.x - tapOffset.x).toDouble(),
                                 (nearest.second.y - tapOffset.y).toDouble()
                             )
-                            if (dist < 72.0) {
+                            if (dist < 76.0) {
                                 selectedId = nearest.first.model.id
                             }
                         }
@@ -199,45 +314,33 @@ fun ParetoFrontierChart(
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(215.dp)
-                    .padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 24.dp)
+                    .height(220.dp)
+                    .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 26.dp)
             ) {
                 val w = size.width
                 val h = size.height
 
-                // Grid lines
                 for (i in 0..3) {
                     val y = h * (i / 3f)
-                    drawLine(
-                        color = gridColor,
-                        start = Offset(0f, y),
-                        end = Offset(w, y),
-                        strokeWidth = 1.dp.toPx()
-                    )
+                    drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = 1.dp.toPx())
                 }
                 for (i in 0..3) {
                     val x = w * (i / 3f)
-                    drawLine(
-                        color = gridColor,
-                        start = Offset(x, 0f),
-                        end = Offset(x, h),
-                        strokeWidth = 1.dp.toPx()
-                    )
+                    drawLine(gridColor, Offset(x, 0f), Offset(x, h), strokeWidth = 1.dp.toPx())
                 }
 
                 fun toOffset(rm: RankedModel): Offset {
                     val safeP = rm.model.blendedPricePer1M.coerceIn(minPrice, maxPrice)
-                    val xNorm = (ln(safeP / minPrice) / ln(maxPrice / minPrice)).toFloat().coerceIn(0.03f, 0.97f)
-                    val yNorm = ((rm.benchmarkScore - minScore) / scoreSpan).toFloat().coerceIn(0.05f, 0.95f)
+                    val xNorm = (ln(safeP / minPrice) / ln(maxPrice / minPrice)).toFloat().coerceIn(0.04f, 0.96f)
+                    val yNorm = ((rm.performanceScore - minScore) / scoreSpan).toFloat().coerceIn(0.06f, 0.94f)
                     return Offset(x = xNorm * w, y = h - yNorm * h)
                 }
 
                 val computed = rankedModels.map { it to toOffset(it) }
                 bubblePoints = computed.map { (rm, off) ->
-                    rm to Offset(off.x + 18.dp.toPx(), off.y + 16.dp.toPx())
+                    rm to Offset(off.x + 18.dp.toPx(), off.y + 18.dp.toPx())
                 }
 
-                // Draw Pareto curve sorted by price ascending
                 val paretoPoints = computed
                     .filter { it.first.isParetoOptimal }
                     .sortedBy { it.first.model.blendedPricePer1M }
@@ -252,15 +355,14 @@ fun ParetoFrontierChart(
                     }
                     drawPath(
                         path = path,
-                        color = paretoLineColor.copy(alpha = 0.75f),
+                        color = paretoLineColor.copy(alpha = 0.8f),
                         style = Stroke(
-                            width = 2.dp.toPx(),
+                            width = 2.2.dp.toPx(),
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f)
                         )
                     )
                 }
 
-                // Draw model bubbles (size encodes speed!)
                 for ((rm, pt) in computed) {
                     val isSelected = rm.model.id == selected.model.id
                     val speedRadius = (6.5f + (rm.model.outputTokensPerSec / 65f).toFloat().coerceIn(0f, 7.5f)).dp.toPx()
@@ -268,8 +370,8 @@ fun ParetoFrontierChart(
 
                     if (isSelected) {
                         drawCircle(
-                            color = primaryColor.copy(alpha = 0.22f),
-                            radius = speedRadius + 8.dp.toPx(),
+                            color = primaryColor.copy(alpha = 0.18f),
+                            radius = speedRadius * pulseScale + 6.dp.toPx(),
                             center = pt
                         )
                     }
@@ -289,9 +391,8 @@ fun ParetoFrontierChart(
                 }
             }
 
-            // Axis hint labels
             Text(
-                text = "Più intelligente ↑",
+                text = "Prestazioni pure ↑",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
@@ -304,13 +405,12 @@ fun ParetoFrontierChart(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 4.dp)
+                    .padding(bottom = 5.dp)
             )
         }
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Interactive selected bubble readout
         Surface(
             onClick = { onModelSelected(selected.model.id) },
             shape = RoundedCornerShape(14.dp),
@@ -336,20 +436,20 @@ fun ParetoFrontierChart(
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
-                            text = "#${selected.rank} ${selected.model.name}",
+                            text = "${selected.model.name} · Valore #${selected.valueRank}",
                             style = MaterialTheme.typography.titleSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "Bench ${String.format(Locale.US, "%.1f", selected.benchmarkScore)} · ${ScoringEngine.formatPrice(selected.model.blendedPricePer1M)}/1M · ${selected.model.outputTokensPerSec.toInt()} tok/s",
+                            text = "Prest. ${String.format(Locale.US, "%.1f", selected.performanceScore)} · Valore ${selected.valueScore.toInt()} · ${ScoringEngine.formatPrice(selected.model.blendedPricePer1M)}/1M",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
                 Text(
-                    text = if (selected.isParetoOptimal) "Pareto ★" else "Dettagli →",
+                    text = if (selected.isParetoOptimal) "Pareto ★" else "Scheda →",
                     style = MaterialTheme.typography.labelMedium,
                     color = if (selected.isParetoOptimal) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
                 )
@@ -359,39 +459,51 @@ fun ParetoFrontierChart(
 }
 
 /**
- * 6-axis animated Radar / Spider Chart comparing Model A vs Model B in 1v1.
+ * Chart 1 (1v1): 6-Domain Pure Capability Radar Chart (ZERO price/speed mixed in!).
+ * Axes: Generale (AA), Coding, Ragionamento, Scienza, Enterprise (Vals), Chat (Arena).
  */
 @Composable
-fun DuelRadarChart(
+fun DuelCapabilityRadarChart(
     rankedA: RankedModel,
     rankedB: RankedModel,
     modifier: Modifier = Modifier
 ) {
     val axes = listOf(
-        "AA Index",
-        "Vals AI",
-        "LMArena",
-        "Coding/LB",
-        "Velocità",
-        "Valore $"
+        "Generale",
+        "Enterprise",
+        "Chat",
+        "Coding",
+        "Scienza",
+        "Ragion."
     )
 
-    fun extractAxes(rm: RankedModel): List<Float> {
-        val aa = rm.model.scores["aa_intel"]?.let { (it - 25.0) / 45.0 } ?: 0.15
-        val vals = rm.model.scores["vals_index"]?.let { (it - 40.0) / 40.0 } ?: 0.15
-        val arena = rm.model.scores["lmarena"]?.let { (it - 1280.0) / 170.0 } ?: 0.15
-        val codingParts = listOfNotNull(
-            rm.model.scores["swe_pro"]?.let { (it - 45.0) / 55.0 },
-            rm.model.scores["livebench"]?.let { (it - 50.0) / 45.0 }
-        )
-        val coding = if (codingParts.isNotEmpty()) codingParts.average() else 0.15
-        val speed = rm.speedScore / 100.0
-        val value = rm.valueScore / 100.0
-        return listOf(aa, vals, arena, coding, speed, value).map { it.toFloat().coerceIn(0.10f, 1.0f) }
+    fun extractDomainAxes(rm: RankedModel): List<Float> {
+        val s = rm.model.scores
+        val gen = s["aa_intel"]?.let { (it - 30.0) / 38.0 } ?: 0.14
+        val ent = s["vals_index"]?.let { (it - 45.0) / 31.0 } ?: 0.14
+        val chat = listOfNotNull(
+            s["lmarena"]?.let { (it - 1310.0) / 130.0 },
+            s["livebench_language"]?.let { (it - 55.0) / 37.0 }
+        ).takeIf { it.isNotEmpty() }?.average() ?: 0.14
+        val coding = listOfNotNull(
+            s["swe_pro"]?.let { (it - 55.0) / 45.0 },
+            s["livebench_coding"]?.let { (it - 55.0) / 41.0 },
+            s["terminal_bench"]?.let { (it - 35.0) / 37.0 }
+        ).takeIf { it.isNotEmpty() }?.average() ?: 0.14
+        val sci = listOfNotNull(
+            s["vals_science"]?.let { (it - 35.0) / 40.0 },
+            s["terminal_bench_science"]?.let { (it - 35.0) / 50.0 }
+        ).takeIf { it.isNotEmpty() }?.average() ?: 0.14
+        val reas = listOfNotNull(
+            s["livebench_reasoning"]?.let { (it - 50.0) / 45.0 },
+            s["hle_diamond"]?.let { (it - 15.0) / 43.0 }
+        ).takeIf { it.isNotEmpty() }?.average() ?: 0.14
+
+        return listOf(gen, ent, chat, coding, sci, reas).map { it.toFloat().coerceIn(0.10f, 1.0f) }
     }
 
-    val targetA = remember(rankedA.model.id, rankedA.compositeScore) { extractAxes(rankedA) }
-    val targetB = remember(rankedB.model.id, rankedB.compositeScore) { extractAxes(rankedB) }
+    val targetA = remember(rankedA.model.id) { extractDomainAxes(rankedA) }
+    val targetB = remember(rankedB.model.id) { extractDomainAxes(rankedB) }
 
     val animA = targetA.mapIndexed { idx, v ->
         animateFloatAsState(
@@ -422,10 +534,7 @@ fun DuelRadarChart(
                 .height(235.dp),
             contentAlignment = Alignment.Center
         ) {
-            Canvas(
-                modifier = Modifier
-                    .size(205.dp)
-            ) {
+            Canvas(modifier = Modifier.size(205.dp)) {
                 val center = Offset(size.width / 2f, size.height / 2f)
                 val radius = size.minDimension * 0.40f
                 val count = axes.size
@@ -438,7 +547,6 @@ fun DuelRadarChart(
                     )
                 }
 
-                // Concentric hexagonal rings
                 listOf(0.33f, 0.66f, 1.0f).forEach { ring ->
                     val path = Path().apply {
                         for (i in 0 until count) {
@@ -450,14 +558,8 @@ fun DuelRadarChart(
                     drawPath(path, color = gridColor, style = Stroke(width = 1.dp.toPx()))
                 }
 
-                // Spokes
                 for (i in 0 until count) {
-                    drawLine(
-                        color = gridColor,
-                        start = center,
-                        end = pointAt(i, 1f),
-                        strokeWidth = 1.dp.toPx()
-                    )
+                    drawLine(gridColor, center, pointAt(i, 1f), strokeWidth = 1.dp.toPx())
                 }
 
                 fun drawPolygon(values: List<Float>, color: Color) {
@@ -471,7 +573,7 @@ fun DuelRadarChart(
                     drawPath(path, color = color.copy(alpha = 0.22f))
                     drawPath(path, color = color, style = Stroke(width = 2.4.dp.toPx()))
                     values.forEachIndexed { idx, v ->
-                        drawCircle(color = color, radius = 3.5.dp.toPx(), center = pointAt(idx, v))
+                        drawCircle(color = color, radius = 3.8.dp.toPx(), center = pointAt(idx, v))
                     }
                 }
 
@@ -479,60 +581,136 @@ fun DuelRadarChart(
                 drawPolygon(animB, colorB)
             }
 
-            // Crisp axis labels positioned around the hexagon
-            Text(
-                text = axes[0],
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.align(Alignment.TopCenter)
-            )
-            Text(
-                text = axes[1],
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 52.dp, end = 12.dp)
-            )
-            Text(
-                text = axes[2],
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(bottom = 52.dp, end = 10.dp)
-            )
-            Text(
-                text = axes[3],
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.align(Alignment.BottomCenter)
-            )
-            Text(
-                text = axes[4],
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(bottom = 52.dp, start = 10.dp)
-            )
-            Text(
-                text = axes[5],
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(top = 52.dp, start = 14.dp)
-            )
+            Text(axes[0], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.TopCenter))
+            Text(axes[1], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.TopEnd).padding(top = 52.dp, end = 8.dp))
+            Text(axes[2], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 52.dp, end = 16.dp))
+            Text(axes[3], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.BottomCenter))
+            Text(axes[4], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.BottomStart).padding(bottom = 52.dp, start = 10.dp))
+            Text(axes[5], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.TopStart).padding(top = 52.dp, start = 10.dp))
         }
 
-        // Legend
         Row(
             horizontalArrangement = Arrangement.spacedBy(18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             LegendDot(color = colorA, label = rankedA.model.name)
             LegendDot(color = colorB, label = rankedB.model.name)
+        }
+    }
+}
+
+/**
+ * Chart 2 (1v1): Dedicated Value (Qualità/Prezzo) & Speed Efficiency Comparison Chart.
+ * Keeps cost/speed visuals cleanly separated from pure capability benchmarks!
+ */
+@Composable
+fun DuelValueSpeedChart(
+    rankedA: RankedModel,
+    rankedB: RankedModel,
+    modifier: Modifier = Modifier
+) {
+    val maxPrice = max(rankedA.model.blendedPricePer1M, rankedB.model.blendedPricePer1M).coerceAtLeast(0.05)
+    val costAffordabilityA = ((1.0 - (rankedA.model.blendedPricePer1M / (maxPrice * 1.15))) * 100.0).coerceIn(10.0, 100.0)
+    val costAffordabilityB = ((1.0 - (rankedB.model.blendedPricePer1M / (maxPrice * 1.15))) * 100.0).coerceIn(10.0, 100.0)
+
+    val rows = listOf(
+        Triple("Indice Qualità / Prezzo", "${rankedA.valueScore.toInt()}/100" to "${rankedB.valueScore.toInt()}/100", rankedA.valueScore to rankedB.valueScore),
+        Triple("Convenienza Listino ($/1M)", ScoringEngine.formatPrice(rankedA.model.blendedPricePer1M) to ScoringEngine.formatPrice(rankedB.model.blendedPricePer1M), costAffordabilityA to costAffordabilityB),
+        Triple("Indice Velocità & Latenza", "${rankedA.model.outputTokensPerSec.toInt()} tok/s" to "${rankedB.model.outputTokensPerSec.toInt()} tok/s", rankedA.speedScore to rankedB.speedScore)
+    )
+
+    val colorA = MaterialTheme.colorScheme.primary
+    val colorB = MaterialTheme.colorScheme.tertiary
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        rows.forEachIndexed { idx, (label, formattedPair, scorePair) ->
+            val animA by animateFloatAsState(
+                targetValue = (scorePair.first / 100.0).toFloat().coerceIn(0.06f, 1f),
+                animationSpec = spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow),
+                label = "val_barA_$idx"
+            )
+            val animB by animateFloatAsState(
+                targetValue = (scorePair.second / 100.0).toFloat().coerceIn(0.06f, 1f),
+                animationSpec = spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow),
+                label = "val_barB_$idx"
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleSmall
+                )
+                // Model A row
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = rankedA.model.name,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.width(96.dp)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(9.dp)
+                            .clip(RoundedCornerShape(99.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(animA)
+                                .height(9.dp)
+                                .clip(RoundedCornerShape(99.dp))
+                                .background(colorA)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = formattedPair.first,
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = colorA,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.width(64.dp)
+                    )
+                }
+                // Model B row
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = rankedB.model.name,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.width(96.dp)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(9.dp)
+                            .clip(RoundedCornerShape(99.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(animB)
+                                .height(9.dp)
+                                .clip(RoundedCornerShape(99.dp))
+                                .background(colorB)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = formattedPair.second,
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = colorB,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.width(64.dp)
+                    )
+                }
+            }
         }
     }
 }
@@ -565,12 +743,12 @@ fun TugOfWarMetricRow(
     modifier: Modifier = Modifier
 ) {
     val animA by animateFloatAsState(
-        targetValue = (duel.normalizedA / 100.0).toFloat().coerceIn(0.05f, 1f),
+        targetValue = if (duel.valueA == null) 0f else (duel.normalizedA / 100.0).toFloat().coerceIn(0.05f, 1f),
         animationSpec = spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow),
         label = "barA_${duel.id}"
     )
     val animB by animateFloatAsState(
-        targetValue = (duel.normalizedB / 100.0).toFloat().coerceIn(0.05f, 1f),
+        targetValue = if (duel.valueB == null) 0f else (duel.normalizedB / 100.0).toFloat().coerceIn(0.05f, 1f),
         animationSpec = spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow),
         label = "barB_${duel.id}"
     )
@@ -634,7 +812,6 @@ fun TugOfWarMetricRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Left bar grows right-to-left from center
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -643,15 +820,16 @@ fun TugOfWarMetricRow(
                     .background(mutedBar),
                 contentAlignment = Alignment.CenterEnd
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(animA)
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(topStart = 99.dp, bottomStart = 99.dp))
-                        .background(if (duel.winnerSide == -1) colorA else colorA.copy(alpha = 0.45f))
-                )
+                if (animA > 0f) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(animA)
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(topStart = 99.dp, bottomStart = 99.dp))
+                            .background(if (duel.winnerSide == -1) colorA else colorA.copy(alpha = 0.45f))
+                    )
+                }
             }
-            // Right bar grows left-to-right from center
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -660,13 +838,15 @@ fun TugOfWarMetricRow(
                     .background(mutedBar),
                 contentAlignment = Alignment.CenterStart
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(animB)
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(topEnd = 99.dp, bottomEnd = 99.dp))
-                        .background(if (duel.winnerSide == 1) colorB else colorB.copy(alpha = 0.45f))
-                )
+                if (animB > 0f) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(animB)
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(topEnd = 99.dp, bottomEnd = 99.dp))
+                            .background(if (duel.winnerSide == 1) colorB else colorB.copy(alpha = 0.45f))
+                    )
+                }
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.modelcheck.app.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -19,16 +20,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.CompareArrows
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CompareArrows
+import androidx.compose.material.icons.rounded.BusinessCenter
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -54,8 +62,82 @@ import androidx.compose.ui.unit.dp
 import com.modelcheck.app.data.ScoringEngine
 import com.modelcheck.app.model.AiCommentaryState
 import com.modelcheck.app.model.AiProviderType
+import com.modelcheck.app.model.DomainSection
 import com.modelcheck.app.model.RankedModel
+import com.modelcheck.app.model.RankingViewMode
 import java.util.Locale
+
+fun domainIcon(domain: DomainSection): ImageVector = when (domain) {
+    DomainSection.OVERALL -> Icons.Rounded.AutoAwesome
+    DomainSection.CODING -> Icons.Rounded.Code
+    DomainSection.REASONING -> Icons.Rounded.Psychology
+    DomainSection.SCIENCE -> Icons.Rounded.Science
+    DomainSection.ENTERPRISE -> Icons.Rounded.BusinessCenter
+    DomainSection.CHAT -> Icons.Rounded.Forum
+}
+
+/**
+ * Expressive Material 3 horizontal domain section switcher mirroring official evaluator sections.
+ */
+@Composable
+fun DomainSectionBar(
+    activeDomain: DomainSection,
+    onSelectDomain: (DomainSection) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(DomainSection.entries, key = { it.id }) { domain ->
+            val selected = domain == activeDomain
+            val bg by animateColorAsState(
+                targetValue = if (selected) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerLow
+                },
+                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                label = "domain_bg_${domain.id}"
+            )
+            val fg by animateColorAsState(
+                targetValue = if (selected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                label = "domain_fg_${domain.id}"
+            )
+
+            Surface(
+                onClick = { onSelectDomain(domain) },
+                shape = RoundedCornerShape(16.dp),
+                color = bg,
+                tonalElevation = if (selected) 3.dp else 0.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = domainIcon(domain),
+                        contentDescription = null,
+                        tint = fg,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = domain.titleIt,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                        ),
+                        color = fg
+                    )
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun CreatorAvatar(
@@ -106,7 +188,7 @@ fun EditorialVerdictCard(
             .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.42f)
         )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -197,14 +279,16 @@ fun EditorialVerdictCard(
 @Composable
 fun RankedModelCard(
     item: RankedModel,
+    viewMode: RankingViewMode,
     onClick: () -> Unit,
     onCompareClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val activeScore = item.scoreFor(viewMode)
     val animScore by animateFloatAsState(
-        targetValue = (item.compositeScore / 100.0).toFloat().coerceIn(0f, 1f),
-        animationSpec = spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow),
-        label = "row_score_${item.model.id}"
+        targetValue = (activeScore / 100.0).toFloat().coerceIn(0f, 1f),
+        animationSpec = spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow),
+        label = "row_score_${item.model.id}_${viewMode.id}"
     )
 
     val rankBg = when (item.rank) {
@@ -233,7 +317,6 @@ fun RankedModelCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Rank pill
                 Box(
                     modifier = Modifier
                         .size(32.dp)
@@ -298,19 +381,34 @@ fun RankedModelCard(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = String.format(Locale.US, "%.1f", item.compositeScore),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = if (item.coveredBenchmarks < item.totalSelectedBenchmarks) {
+                    val primaryDisplay = when (viewMode) {
+                        RankingViewMode.PERFORMANCE -> String.format(Locale.US, "%.1f", item.performanceScore)
+                        RankingViewMode.VALUE -> "${item.valueScore.toInt()}"
+                        RankingViewMode.SPEED -> "${item.model.outputTokensPerSec.toInt()}"
+                    }
+                    val secondaryDisplay = when (viewMode) {
+                        RankingViewMode.PERFORMANCE -> if (item.coveredBenchmarks < item.totalSelectedBenchmarks) {
                             "${item.coveredBenchmarks}/${item.totalSelectedBenchmarks} bench"
                         } else {
-                            "Bench ${String.format(Locale.US, "%.0f", item.benchmarkScore)}"
-                        },
+                            "Valore #${item.valueRank}"
+                        }
+                        RankingViewMode.VALUE -> "Prest. #${item.performanceRank}"
+                        RankingViewMode.SPEED -> "tok/s"
+                    }
+                    val scoreColor = when (viewMode) {
+                        RankingViewMode.PERFORMANCE -> MaterialTheme.colorScheme.primary
+                        RankingViewMode.VALUE -> MaterialTheme.colorScheme.secondary
+                        RankingViewMode.SPEED -> MaterialTheme.colorScheme.tertiary
+                    }
+                    Text(
+                        text = primaryDisplay,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        color = scoreColor
+                    )
+                    Text(
+                        text = secondaryDisplay,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (item.coveredBenchmarks < item.totalSelectedBenchmarks) {
+                        color = if (viewMode == RankingViewMode.PERFORMANCE && item.coveredBenchmarks < item.totalSelectedBenchmarks) {
                             MaterialTheme.colorScheme.tertiary
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -325,7 +423,7 @@ fun RankedModelCard(
                     modifier = Modifier.size(34.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.CompareArrows,
+                        imageVector = Icons.AutoMirrored.Rounded.CompareArrows,
                         contentDescription = "Confronta in 1v1",
                         modifier = Modifier.size(18.dp)
                     )
@@ -340,7 +438,11 @@ fun RankedModelCard(
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(99.dp)),
-                color = Color(item.model.accentHex),
+                color = when (viewMode) {
+                    RankingViewMode.PERFORMANCE -> Color(item.model.accentHex)
+                    RankingViewMode.VALUE -> MaterialTheme.colorScheme.secondary
+                    RankingViewMode.SPEED -> MaterialTheme.colorScheme.tertiary
+                },
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 strokeCap = StrokeCap.Round
             )

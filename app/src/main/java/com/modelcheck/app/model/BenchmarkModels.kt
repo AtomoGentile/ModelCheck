@@ -4,11 +4,96 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class BenchmarkCategory(val labelIt: String) {
-    COMPOSITE("Indici Compositi"),
-    ENTERPRISE("Lavoro Reale (Vals)"),
-    CODING("Coding & Agenti"),
-    PREFERENCE("Preferenza Umana"),
-    REASONING("Scienza & Ragionamento")
+    COMPOSITE("Generale"),
+    CODING("Coding"),
+    REASONING("Ragionamento"),
+    SCIENCE("Scienza"),
+    ENTERPRISE("Enterprise"),
+    CHAT("Chat & Arena")
+}
+
+/**
+ * First-class domain sections mirroring the official sections on Artificial Analysis,
+ * Vals AI, LMArena, LiveBench 2.0, and SWE-bench.
+ */
+enum class DomainSection(
+    val id: String,
+    val titleIt: String,
+    val subtitleIt: String,
+    val benchmarkIds: Set<String>,
+    val siteMappingIt: String
+) {
+    OVERALL(
+        id = "overall",
+        titleIt = "Generale",
+        subtitleIt = "5 valutatori indipendenti senza sovrapposizioni",
+        benchmarkIds = setOf("aa_intel", "vals_index", "lmarena", "livebench", "swe_pro"),
+        siteMappingIt = "AA Index v5 · Vals Index v2.3 · LMArena · LiveBench 2.0 · SWE-bench Pro"
+    ),
+    CODING(
+        id = "coding",
+        titleIt = "Coding",
+        subtitleIt = "Ingegneria software, agenti CLI e generazione codice",
+        benchmarkIds = setOf("swe_pro", "terminal_bench", "livebench_coding"),
+        siteMappingIt = "SWE-bench Pro · Terminal-Bench 4.1 · LiveBench Coding"
+    ),
+    REASONING(
+        id = "reasoning",
+        titleIt = "Ragionamento",
+        subtitleIt = "Logica multi-step, matematica avanzata e problem solving",
+        benchmarkIds = setOf("livebench_reasoning", "hle_diamond", "aa_intel"),
+        siteMappingIt = "LiveBench Reasoning · HLE-Diamond · AA Intelligence"
+    ),
+    SCIENCE(
+        id = "science",
+        titleIt = "Scienza",
+        subtitleIt = "Ricerca scientifica, analisi dataset e STEM avanzato",
+        benchmarkIds = setOf("vals_science", "terminal_bench_science"),
+        siteMappingIt = "Vals Science Index · Terminal-Bench Science"
+    ),
+    ENTERPRISE(
+        id = "enterprise",
+        titleIt = "Enterprise",
+        subtitleIt = "Finanza, legale, fiscale e lavori professionali reali",
+        benchmarkIds = setOf("vals_index", "livebench"),
+        siteMappingIt = "Vals Index v2.3 (Finanza/Legal/Tax) · LiveBench 2.0"
+    ),
+    CHAT(
+        id = "chat",
+        titleIt = "Chat & Scrittura",
+        subtitleIt = "Preferenze umane cieche 1v1 e qualità linguistica",
+        benchmarkIds = setOf("lmarena", "livebench_language"),
+        siteMappingIt = "LMArena Text Elo · LiveBench Language"
+    )
+}
+
+/**
+ * Clearly separates pure capability ranking from cost-efficiency (Value) and Speed rankings.
+ */
+enum class RankingViewMode(
+    val id: String,
+    val titleIt: String,
+    val badgeIt: String,
+    val descriptionIt: String
+) {
+    PERFORMANCE(
+        id = "performance",
+        titleIt = "Prestazioni",
+        badgeIt = "QUALITÀ PURA",
+        descriptionIt = "100% punteggi benchmark calibrati, zero interferenza di prezzo o velocità."
+    ),
+    VALUE(
+        id = "value",
+        titleIt = "Qualità / Prezzo",
+        badgeIt = "MIGLIOR VALORE",
+        descriptionIt = "Rapporto tra prestazioni nel dominio scelto e costo API blended ($/1M)."
+    ),
+    SPEED(
+        id = "speed",
+        titleIt = "Velocità",
+        badgeIt = "REATTIVITÀ",
+        descriptionIt = "Throughput di generazione (tok/s) e latenza al primo token (TTFT)."
+    )
 }
 
 @Serializable
@@ -26,10 +111,6 @@ data class BenchmarkSource(
     val sourceUrl: String,
     val lastUpdated: String,
     val isComposite: Boolean = false,
-    /**
-     * IDs of other benchmarks that share sub-evaluations with this benchmark.
-     * Used by the anti-double-counting engine to warn the user and avoid inflating scores.
-     */
     val overlapsWithIds: Set<String> = emptySet(),
     val overlapNoteIt: String? = null
 )
@@ -65,10 +146,6 @@ data class AiModel(
     val outputPricePer1M: Double,
     val outputTokensPerSec: Double,
     val ttftSeconds: Double,
-    /**
-     * Only published / grounded scores are stored here. Missing keys mean the evaluator
-     * has not published a score for this model (displayed as "N/D", never fabricated).
-     */
     val scores: Map<String, Double>,
     val providers: List<ProviderEndpoint>,
     val bestForTag: String,
@@ -90,86 +167,72 @@ data class AiModel(
 }
 
 /**
- * Every preset selects strictly non-overlapping benchmarks so no test is counted twice.
+ * Backward-compatible quick preset profiles mapped cleanly onto DomainSections + RankingViewModes.
  */
 enum class PresetProfile(
     val id: String,
     val titleIt: String,
     val subtitleIt: String,
-    val selectedBenchmarkIds: Set<String>,
-    val qualityWeight: Float,
-    val valueWeight: Float,
-    val speedWeight: Float,
+    val domain: DomainSection,
+    val viewMode: RankingViewMode,
+    val selectedBenchmarkIds: Set<String> = domain.benchmarkIds,
     val openWeightsOnly: Boolean = false
 ) {
     BALANCED(
         id = "balanced",
-        titleIt = "Bilanciato",
-        subtitleIt = "5 valutatori indipendenti senza sovrapposizioni",
-        selectedBenchmarkIds = setOf(
-            "aa_intel", "vals_index", "lmarena", "livebench", "swe_pro"
-        ),
-        qualityWeight = 0.75f,
-        valueWeight = 0.15f,
-        speedWeight = 0.10f
-    ),
-    PURE_INTELLIGENCE(
-        id = "pure_iq",
-        titleIt = "Pura Intelligenza",
-        subtitleIt = "Solo qualità su 6 valutatori indipendenti (0% prezzo/velocità)",
-        selectedBenchmarkIds = setOf(
-            "aa_intel", "vals_index", "lmarena", "livebench", "swe_pro", "vals_science"
-        ),
-        qualityWeight = 1.0f,
-        valueWeight = 0.0f,
-        speedWeight = 0.0f
+        titleIt = "Generale",
+        subtitleIt = "Prestazioni pure sui 5 valutatori indipendenti",
+        domain = DomainSection.OVERALL,
+        viewMode = RankingViewMode.PERFORMANCE
     ),
     CODING_AGENTS(
         id = "coding",
-        titleIt = "Coding & Agenti",
-        subtitleIt = "SWE-bench Pro, Terminal-Bench 4.1 e LiveBench 2.0 (zero duplicati)",
-        selectedBenchmarkIds = setOf("swe_pro", "terminal_bench", "livebench"),
-        qualityWeight = 0.80f,
-        valueWeight = 0.10f,
-        speedWeight = 0.10f
+        titleIt = "Coding",
+        subtitleIt = "SWE-bench Pro, Terminal-Bench 4.1 e LiveBench Coding",
+        domain = DomainSection.CODING,
+        viewMode = RankingViewMode.PERFORMANCE
+    ),
+    REASONING(
+        id = "reasoning",
+        titleIt = "Ragionamento",
+        subtitleIt = "LiveBench Reasoning, HLE-Diamond e AA Index",
+        domain = DomainSection.REASONING,
+        viewMode = RankingViewMode.PERFORMANCE
+    ),
+    SCIENCE(
+        id = "science",
+        titleIt = "Scienza",
+        subtitleIt = "Vals Science Index e Terminal-Bench Science",
+        domain = DomainSection.SCIENCE,
+        viewMode = RankingViewMode.PERFORMANCE
     ),
     VALS_ENTERPRISE(
         id = "vals",
-        titleIt = "Enterprise (Vals)",
-        subtitleIt = "Vals Index v2.3 (Finanza/Legal/Tax) + Vals Science + LMArena",
-        selectedBenchmarkIds = setOf("vals_index", "vals_science", "lmarena"),
-        qualityWeight = 0.85f,
-        valueWeight = 0.10f,
-        speedWeight = 0.05f
+        titleIt = "Enterprise",
+        subtitleIt = "Vals Index v2.3 (Finanza/Legal/Tax) e LiveBench 2.0",
+        domain = DomainSection.ENTERPRISE,
+        viewMode = RankingViewMode.PERFORMANCE
+    ),
+    CHAT(
+        id = "chat",
+        titleIt = "Chat & Arena",
+        subtitleIt = "LMArena Text Elo e LiveBench Language",
+        domain = DomainSection.CHAT,
+        viewMode = RankingViewMode.PERFORMANCE
     ),
     BEST_VALUE(
         id = "value",
         titleIt = "Qualità / Prezzo",
-        subtitleIt = "Massima resa per dollaro sui 5 valutatori indipendenti",
-        selectedBenchmarkIds = setOf("aa_intel", "vals_index", "lmarena", "livebench", "swe_pro"),
-        qualityWeight = 0.45f,
-        valueWeight = 0.45f,
-        speedWeight = 0.10f
-    ),
-    TURBO_SPEED(
-        id = "speed",
-        titleIt = "Velocità Turbo",
-        subtitleIt = "Token/sec e latenza TTFT + qualità su valutatori indipendenti",
-        selectedBenchmarkIds = setOf("aa_intel", "lmarena", "livebench"),
-        qualityWeight = 0.40f,
-        valueWeight = 0.15f,
-        speedWeight = 0.45f
+        subtitleIt = "Miglior rapporto prestazioni su costo API ($/1M)",
+        domain = DomainSection.OVERALL,
+        viewMode = RankingViewMode.VALUE
     ),
     OPEN_WEIGHTS(
         id = "open",
         titleIt = "Open Weights",
         subtitleIt = "Solo modelli a pesi aperti e self-hostabili",
-        selectedBenchmarkIds = setOf(
-            "aa_intel", "vals_index", "lmarena", "livebench", "swe_pro"
-        ),
-        qualityWeight = 0.70f,
-        valueWeight = 0.20f,
-        speedWeight = 0.10f,
+        domain = DomainSection.OVERALL,
+        viewMode = RankingViewMode.PERFORMANCE,
         openWeightsOnly = true
     )
 }

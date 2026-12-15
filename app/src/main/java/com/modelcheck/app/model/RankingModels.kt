@@ -1,8 +1,7 @@
 package com.modelcheck.app.model
 
 enum class SortOption(val labelIt: String) {
-    COMPOSITE("Punteggio ModelCheck"),
-    INTELLIGENCE("Solo Benchmark"),
+    PERFORMANCE("Prestazioni Pure"),
     VALUE("Qualità / Prezzo"),
     SPEED("Velocità (tok/s)"),
     CHEAPEST("Costo più basso"),
@@ -16,33 +15,46 @@ data class OverlapWarning(
 )
 
 data class ScoringConfig(
-    val selectedBenchmarkIds: Set<String> = PresetProfile.BALANCED.selectedBenchmarkIds,
+    val activeDomain: DomainSection = DomainSection.OVERALL,
+    val rankingViewMode: RankingViewMode = RankingViewMode.PERFORMANCE,
+    val selectedBenchmarkIds: Set<String> = DomainSection.OVERALL.benchmarkIds,
     val benchmarkWeights: Map<String, Float> = emptyMap(),
-    val qualityWeight: Float = PresetProfile.BALANCED.qualityWeight,
-    val valueWeight: Float = PresetProfile.BALANCED.valueWeight,
-    val speedWeight: Float = PresetProfile.BALANCED.speedWeight,
     val antiDoubleCountingEnabled: Boolean = true,
-    val activePreset: PresetProfile? = PresetProfile.BALANCED,
     val openWeightsOnly: Boolean = false,
     val selectedCreators: Set<String> = emptySet(),
     val maxBlendedPrice: Double? = null,
     val minTokensPerSec: Double? = null,
     val searchQuery: String = "",
-    val sortOption: SortOption = SortOption.COMPOSITE
-)
+    val sortOption: SortOption? = null // null = automatically follow rankingViewMode
+) {
+    val effectiveSortOption: SortOption
+        get() = sortOption ?: when (rankingViewMode) {
+            RankingViewMode.PERFORMANCE -> SortOption.PERFORMANCE
+            RankingViewMode.VALUE -> SortOption.VALUE
+            RankingViewMode.SPEED -> SortOption.SPEED
+        }
+}
 
 data class RankedModel(
     val rank: Int,
+    val performanceRank: Int,        // Pure benchmark rank (1..N) independent of price/speed
+    val valueRank: Int,              // Value/efficiency rank (1..N)
     val model: AiModel,
-    val compositeScore: Double,      // 0..100 overall ModelCheck verdict
-    val benchmarkScore: Double,      // 0..100 pure selected benchmark normalized score
-    val valueScore: Double,          // 0..100 cost-efficiency normalized score
+    val performanceScore: Double,    // 0..100 PURE calibrated benchmark capability score
+    val valueScore: Double,          // 0..100 cost-efficiency score (performance vs log price)
     val speedScore: Double,          // 0..100 throughput + low TTFT score
-    val isParetoOptimal: Boolean,    // On Intelligence vs Cost Pareto frontier
+    val isParetoOptimal: Boolean,    // On Performance vs Cost Pareto frontier
     val normalizedScores: Map<String, Double>,
     val coveredBenchmarks: Int,
     val totalSelectedBenchmarks: Int
-)
+) {
+    // Primary displayed score matches the active RankingViewMode
+    fun scoreFor(mode: RankingViewMode): Double = when (mode) {
+        RankingViewMode.PERFORMANCE -> performanceScore
+        RankingViewMode.VALUE -> valueScore
+        RankingViewMode.SPEED -> speedScore
+    }
+}
 
 data class MetricDuel(
     val id: String,
@@ -55,7 +67,7 @@ data class MetricDuel(
     val normalizedA: Double,
     val normalizedB: Double,
     val higherIsBetter: Boolean = true,
-    val winnerSide: Int // -1 = A wins, 1 = B wins, 0 = tie
+    val winnerSide: Int // -1 = A wins, 1 = B wins, 0 = tie / N/D
 )
 
 data class ComparisonResult(
@@ -63,12 +75,15 @@ data class ComparisonResult(
     val rankedB: RankedModel,
     val benchmarkDuels: List<MetricDuel>,
     val operationalDuels: List<MetricDuel>,
-    val roundsWonA: Int,
-    val roundsWonB: Int,
-    val ties: Int,
+    val benchmarkWinsA: Int,
+    val benchmarkWinsB: Int,
+    val benchmarkTies: Int,
+    val operationalWinsA: Int,
+    val operationalWinsB: Int,
     val costRatioText: String,
     val speedRatioText: String,
-    val overallWinnerSide: Int // -1 = A, 1 = B, 0 = tie
+    val performanceWinnerSide: Int, // -1 = A, 1 = B, 0 = tie (PURE benchmarks)
+    val valueWinnerSide: Int        // -1 = A, 1 = B, 0 = tie (Qualità / Prezzo)
 )
 
 enum class AiProviderType(
@@ -159,7 +174,7 @@ data class UserSettings(
 
 data class DataSyncState(
     val isSyncing: Boolean = false,
-    val lastSyncLabel: String = "Snapshot curato · Dic 2026",
+    val lastSyncLabel: String = "Snapshot verificato · 15 Dic 2026",
     val syncedOpenRouterCount: Int = 0,
     val syncedAaCount: Int = 0,
     val errorMessage: String? = null

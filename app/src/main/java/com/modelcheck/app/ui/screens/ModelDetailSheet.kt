@@ -15,8 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.CompareArrows
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.CompareArrows
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -103,12 +103,61 @@ fun ModelDetailSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                AnimatedScoreGauge(
-                    score = ranked.compositeScore,
-                    size = 76.dp,
-                    strokeWidth = 7.dp,
-                    label = "#${ranked.rank}"
-                )
+            }
+
+            // Dual Gauges: Pure Performance vs Qualità / Prezzo
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Prestazioni", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Text("#${ranked.performanceRank}", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold))
+                            Text("${ranked.coveredBenchmarks}/${ranked.totalSelectedBenchmarks} bench", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        AnimatedScoreGauge(
+                            score = ranked.performanceScore,
+                            size = 64.dp,
+                            strokeWidth = 6.dp,
+                            label = "PURA",
+                            accentColor = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Qualità/Prezzo", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                            Text("#${ranked.valueRank}", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold))
+                            Text(ScoringEngine.formatPrice(model.blendedPricePer1M), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        AnimatedScoreGauge(
+                            score = ranked.valueScore,
+                            size = 64.dp,
+                            strokeWidth = 6.dp,
+                            label = "VALORE",
+                            accentColor = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                }
             }
 
             // Badges
@@ -391,7 +440,7 @@ fun ModelDetailSheet(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Icon(Icons.Rounded.CompareArrows, contentDescription = null)
+                Icon(Icons.AutoMirrored.Rounded.CompareArrows, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Confronta ${model.name} in 1v1", fontWeight = FontWeight.Bold)
             }

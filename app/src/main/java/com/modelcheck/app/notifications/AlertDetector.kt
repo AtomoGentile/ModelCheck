@@ -158,7 +158,7 @@ object AlertDetector {
                             } else {
                                 "$matchedProvider sul podio: ${item.model.name} (#${item.rank})"
                             },
-                            message = "${item.model.name} sale dal #$oldRank al #${item.rank} con ${String.format(Locale.US, "%.1f", item.compositeScore)}/100 nei tuoi benchmark attivi.",
+                            message = "${item.model.name} sale dal #$oldRank al #${item.rank} con ${String.format(Locale.US, "%.1f", item.performanceScore)}/100 nelle prestazioni pure.",
                             type = NotificationAlertType.RANK_CHANGE,
                             timestampMillis = nowMillis
                         )

@@ -27,7 +27,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -38,9 +37,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.modelcheck.app.model.BenchmarkCategory
 import com.modelcheck.app.model.BenchmarkSource
+import com.modelcheck.app.model.DomainSection
 import com.modelcheck.app.model.OverlapWarning
-import com.modelcheck.app.model.PresetProfile
 import com.modelcheck.app.model.ScoringConfig
 import java.util.Locale
 
@@ -52,11 +52,10 @@ fun BenchmarkFilterSheet(
     config: ScoringConfig,
     activeOverlaps: List<OverlapWarning>,
     onDismiss: () -> Unit,
-    onApplyPreset: (PresetProfile) -> Unit,
+    onSelectDomain: (DomainSection) -> Unit,
     onToggleBenchmark: (String) -> Unit,
     onSelectIndependentBenchmarks: () -> Unit,
     onToggleAntiDoubleCounting: () -> Unit,
-    onUpdateWeights: (Float, Float, Float) -> Unit,
     onToggleOpenWeights: () -> Unit,
     onToggleCreator: (String) -> Unit,
     onUpdateMaxPrice: (Double?) -> Unit,
@@ -67,6 +66,7 @@ fun BenchmarkFilterSheet(
     val overlappingIds = activeOverlaps.flatMap {
         listOf(it.primaryBenchmark.id, it.overlappingBenchmark.id)
     }.toSet()
+    val grouped = benchmarks.groupBy { it.category }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -87,21 +87,20 @@ fun BenchmarkFilterSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Valutatori & Pesi",
+                        text = "Sezioni & Valutatori",
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Text(
-                        text = "${config.selectedBenchmarkIds.size} attivi · Normalizzazione Z-score",
+                        text = "${config.selectedBenchmarkIds.size} benchmark attivi · Calibrazione ad ancora comune",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 TextButton(onClick = onSelectIndependentBenchmarks) {
-                    Text("Solo indipendenti")
+                    Text("5 Indipendenti")
                 }
             }
 
-            // Explicit Overlap Warning Banner if user selected overlapping composite + sub-benchmark
             if (activeOverlaps.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Card(
@@ -123,7 +122,7 @@ fun BenchmarkFilterSheet(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Sovrapposizione benchmark rilevata (${activeOverlaps.size})",
+                                text = "Sovrapposizione rilevata (${activeOverlaps.size})",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
@@ -137,9 +136,9 @@ fun BenchmarkFilterSheet(
                         }
                         Text(
                             text = if (config.antiDoubleCountingEnabled) {
-                                "Protezione attiva: il sotto-benchmark sovrapposto pesa automaticamente 0.5x per non falsare la classifica."
+                                "Protezione attiva: il sotto-benchmark pesa 0.5x per evitare doppie conte."
                             } else {
-                                "Protezione disattivata: i test in comune vengono contati due volte."
+                                "Protezione disattivata: i test condivisi vengono contati due volte."
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -150,9 +149,9 @@ fun BenchmarkFilterSheet(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Preset Profiles
+            // Domain Sections matching benchmark websites
             Text(
-                text = "Profili Rapidi (zero sovrapposizioni)",
+                text = "Sezioni Ufficiali dei Valutatori",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -161,24 +160,27 @@ fun BenchmarkFilterSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                PresetProfile.entries.forEach { preset ->
-                    val selected = config.activePreset == preset
+                DomainSection.entries.forEach { domain ->
+                    val selected = config.activeDomain == domain && config.selectedBenchmarkIds == domain.benchmarkIds
                     FilterChip(
                         selected = selected,
-                        onClick = { onApplyPreset(preset) },
-                        label = { Text(preset.titleIt) },
-                        leadingIcon = if (selected) {
-                            { Icon(Icons.Rounded.Check, contentDescription = null) }
-                        } else null
+                        onClick = { onSelectDomain(domain) },
+                        label = { Text(domain.titleIt) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = if (selected) Icons.Rounded.Check else domainIcon(domain),
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider()
             Spacer(modifier = Modifier.height(14.dp))
+            HorizontalDivider()
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Anti-Double-Counting Protection Switch
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -192,7 +194,7 @@ fun BenchmarkFilterSheet(
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(
-                        text = "Attenua automaticamente i sotto-benchmark se il loro indice composito è già attivo",
+                        text = "Attenua automaticamente i sotto-benchmark se l'indice composito è attivo",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -204,117 +206,86 @@ fun BenchmarkFilterSheet(
                 )
             }
 
-            // Individual Benchmark toggles
-            Text(
-                text = "Valutatori Disponibili",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            benchmarks.forEach { source ->
-                val checked = source.id in config.selectedBenchmarkIds
-                val isOverlapping = checked && source.id in overlappingIds
-                Surface(
-                    onClick = { onToggleBenchmark(source.id) },
-                    shape = RoundedCornerShape(16.dp),
-                    color = when {
-                        isOverlapping -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f)
-                        checked -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                        else -> MaterialTheme.colorScheme.surfaceContainerLow
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = checked,
-                            onCheckedChange = { onToggleBenchmark(source.id) }
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+            // Benchmarks grouped by Domain Category
+            BenchmarkCategory.entries.forEach { category ->
+                val list = grouped[category].orEmpty()
+                if (list.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = category.labelIt,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    list.forEach { source ->
+                        val checked = source.id in config.selectedBenchmarkIds
+                        val isOverlapping = checked && source.id in overlappingIds
+                        Surface(
+                            onClick = { onToggleBenchmark(source.id) },
+                            shape = RoundedCornerShape(16.dp),
+                            color = when {
+                                isOverlapping -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.4f)
+                                checked -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                else -> MaterialTheme.colorScheme.surfaceContainerLow
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 3.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = source.name,
-                                    style = MaterialTheme.typography.titleSmall
+                                Checkbox(
+                                    checked = checked,
+                                    onCheckedChange = { onToggleBenchmark(source.id) }
                                 )
-                                MiniBadge(
-                                    text = source.evaluator,
-                                    bg = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    fg = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                if (isOverlapping) {
-                                    MiniBadge(
-                                        text = if (config.antiDoubleCountingEnabled) "0.5x" else "Duplicato",
-                                        bg = MaterialTheme.colorScheme.tertiaryContainer,
-                                        fg = MaterialTheme.colorScheme.onTertiaryContainer
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(text = source.name, style = MaterialTheme.typography.titleSmall)
+                                        MiniBadge(
+                                            text = source.evaluator,
+                                            bg = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                            fg = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        if (isOverlapping) {
+                                            MiniBadge(
+                                                text = if (config.antiDoubleCountingEnabled) "0.5x" else "Duplicato",
+                                                bg = MaterialTheme.colorScheme.tertiaryContainer,
+                                                fg = MaterialTheme.colorScheme.onTertiaryContainer
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = source.descriptionIt,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = source.descriptionIt,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
-            HorizontalDivider()
             Spacer(modifier = Modifier.height(16.dp))
-
-            // Macro Weight Sliders
-            val sumW = (config.qualityWeight + config.valueWeight + config.speedWeight).coerceAtLeast(0.01f)
-            Text(
-                text = "Bilanciamento Verdetto Finale",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-
-            WeightSliderRow(
-                label = "Intelligenza Benchmark",
-                pct = ((config.qualityWeight / sumW) * 100).toInt(),
-                value = config.qualityWeight,
-                onChange = { onUpdateWeights(it, config.valueWeight, config.speedWeight) }
-            )
-            WeightSliderRow(
-                label = "Qualità / Prezzo ($/1M)",
-                pct = ((config.valueWeight / sumW) * 100).toInt(),
-                value = config.valueWeight,
-                onChange = { onUpdateWeights(config.qualityWeight, it, config.speedWeight) }
-            )
-            WeightSliderRow(
-                label = "Velocità & Reattività (tok/s)",
-                pct = ((config.speedWeight / sumW) * 100).toInt(),
-                value = config.speedWeight,
-                onChange = { onUpdateWeights(config.qualityWeight, config.valueWeight, it) }
-            )
-
-            Spacer(modifier = Modifier.height(18.dp))
             HorizontalDivider()
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
-            // Operational Filters
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Filtri Costo, Velocità & Fornitori",
+                    text = "Filtri Costo, Velocità & Laboratori",
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -406,32 +377,5 @@ fun BenchmarkFilterSheet(
                 Text("Applica alla Classifica", fontWeight = FontWeight.Bold)
             }
         }
-    }
-}
-
-@Composable
-private fun WeightSliderRow(
-    label: String,
-    pct: Int,
-    value: Float,
-    onChange: (Float) -> Unit
-) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(text = label, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = "$pct%",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-        Slider(
-            value = value,
-            onValueChange = onChange,
-            valueRange = 0f..1f
-        )
     }
 }

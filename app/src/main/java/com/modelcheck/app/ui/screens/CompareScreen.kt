@@ -1,8 +1,14 @@
 package com.modelcheck.app.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -24,8 +30,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AssistChip
@@ -34,6 +43,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +53,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,8 +69,11 @@ import androidx.compose.ui.unit.dp
 import com.modelcheck.app.data.ModelDataset
 import com.modelcheck.app.data.ScoringEngine
 import com.modelcheck.app.model.AiModel
+import com.modelcheck.app.model.DomainSection
 import com.modelcheck.app.ui.components.CreatorAvatar
-import com.modelcheck.app.ui.components.DuelRadarChart
+import com.modelcheck.app.ui.components.DomainSectionBar
+import com.modelcheck.app.ui.components.DuelCapabilityRadarChart
+import com.modelcheck.app.ui.components.DuelValueSpeedChart
 import com.modelcheck.app.ui.components.EditorialVerdictCard
 import com.modelcheck.app.ui.components.MiniBadge
 import com.modelcheck.app.ui.components.TugOfWarMetricRow
@@ -69,6 +83,7 @@ import java.util.Locale
 @Composable
 fun CompareScreen(
     state: ModelCheckUiState,
+    onSelectDomain: (DomainSection) -> Unit,
     onSelectModelA: (String) -> Unit,
     onSelectModelB: (String) -> Unit,
     onSwap: () -> Unit,
@@ -81,12 +96,36 @@ fun CompareScreen(
     val comparison = state.comparison ?: return
     val modelA = comparison.rankedA.model
     val modelB = comparison.rankedB.model
+    val activeDomain = state.scoringConfig.activeDomain
 
     var swapRotationTarget by remember { mutableFloatStateOf(0f) }
     val swapRotation by animateFloatAsState(
         targetValue = swapRotationTarget,
         animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow),
         label = "swap_rot"
+    )
+    // 0 = Pure Capability Radar (6 domains), 1 = Value & Speed Efficiency Chart
+    var duelChartTab by remember { mutableIntStateOf(0) }
+
+    val animPerfA by animateFloatAsState(
+        targetValue = comparison.rankedA.performanceScore.toFloat(),
+        animationSpec = tween(480, easing = FastOutSlowInEasing),
+        label = "perfA"
+    )
+    val animPerfB by animateFloatAsState(
+        targetValue = comparison.rankedB.performanceScore.toFloat(),
+        animationSpec = tween(480, easing = FastOutSlowInEasing),
+        label = "perfB"
+    )
+    val animValA by animateFloatAsState(
+        targetValue = comparison.rankedA.valueScore.toFloat(),
+        animationSpec = tween(480, easing = FastOutSlowInEasing),
+        label = "valA"
+    )
+    val animValB by animateFloatAsState(
+        targetValue = comparison.rankedB.valueScore.toFloat(),
+        animationSpec = tween(480, easing = FastOutSlowInEasing),
+        label = "valB"
     )
 
     LazyColumn(
@@ -107,7 +146,7 @@ fun CompareScreen(
                         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
                     )
                     Text(
-                        text = "Testa a testa su ${state.scoringConfig.selectedBenchmarkIds.size} benchmark + costi e velocità",
+                        text = "Prestazioni pure separate da Qualità/Prezzo · ${activeDomain.titleIt}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -115,9 +154,17 @@ fun CompareScreen(
                 TextButton(onClick = onOpenBenchmarkSheet) {
                     Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Benchmark")
+                    Text("Filtri")
                 }
             }
+        }
+
+        // Domain Section Bar directly in 1v1
+        item(key = "duel_domains") {
+            DomainSectionBar(
+                activeDomain = activeDomain,
+                onSelectDomain = onSelectDomain
+            )
         }
 
         // Popular matchups strip
@@ -184,126 +231,213 @@ fun CompareScreen(
             }
         }
 
-        // Scoreboard Verdict Banner
-        item(key = "scoreboard") {
-            Card(
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                )
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            horizontalAlignment = Alignment.Start
+        // SPLIT DUAL VERDICT SCOREBOARD: 1) Pure Performance vs 2) Qualità / Prezzo
+        item(key = "split_scoreboards") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // Card A: Verdetto Prestazioni Pure
+                Card(
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.40f)
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = String.format(Locale.US, "%.1f", comparison.rankedA.compositeScore),
-                                style = MaterialTheme.typography.displaySmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                text = "${comparison.roundsWonA} round vinti",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            val badgeText = when (comparison.overallWinnerSide) {
-                                -1 -> "Vince A"
-                                1 -> "Vince B"
-                                else -> "Pareggio"
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Rounded.EmojiEvents,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "PRESTAZIONI PURE (${activeDomain.titleIt.uppercase()})",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
                             }
                             MiniBadge(
-                                text = badgeText,
+                                text = when (comparison.performanceWinnerSide) {
+                                    -1 -> "Vince A"
+                                    1 -> "Vince B"
+                                    else -> "Parità"
+                                },
                                 bg = MaterialTheme.colorScheme.primaryContainer,
                                 fg = MaterialTheme.colorScheme.onPrimaryContainer
                             )
-                            Spacer(modifier = Modifier.height(4.dp))
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    text = String.format(Locale.US, "%.1f", animPerfA),
+                                    style = MaterialTheme.typography.displaySmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = "${comparison.benchmarkWinsA} benchmark vinti",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
                             Text(
-                                text = "${comparison.roundsWonA} — ${comparison.roundsWonB}",
+                                text = "${comparison.benchmarkWinsA} — ${comparison.benchmarkWinsB}",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold)
                             )
-                        }
 
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            horizontalAlignment = Alignment.End
-                        ) {
-                            Text(
-                                text = String.format(Locale.US, "%.1f", comparison.rankedB.compositeScore),
-                                style = MaterialTheme.typography.displaySmall,
-                                color = MaterialTheme.colorScheme.tertiary
-                            )
-                            Text(
-                                text = "${comparison.roundsWonB} round vinti",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = String.format(Locale.US, "%.1f", animPerfB),
+                                    style = MaterialTheme.typography.displaySmall,
+                                    color = MaterialTheme.colorScheme.tertiary
+                                )
+                                Text(
+                                    text = "${comparison.benchmarkWinsB} benchmark vinti",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(12.dp))
-                    HorizontalDivider()
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                // Card B: Verdetto Qualità / Prezzo & Velocità (completely separate!)
+                Card(
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.40f)
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Payments,
+                                    imageVector = Icons.Rounded.Savings,
                                     contentDescription = null,
-                                    modifier = Modifier.size(15.dp),
-                                    tint = MaterialTheme.colorScheme.secondary
+                                    tint = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = comparison.costRatioText,
+                                    text = "QUALITÀ / PREZZO & VELOCITÀ",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            }
+                            MiniBadge(
+                                text = when (comparison.valueWinnerSide) {
+                                    -1 -> "Più conveniente A"
+                                    1 -> "Più conveniente B"
+                                    else -> "Valore simile"
+                                },
+                                bg = MaterialTheme.colorScheme.secondaryContainer,
+                                fg = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    text = "${animValA.toInt()}/100",
+                                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = "${ScoringEngine.formatPrice(modelA.blendedPricePer1M)}/1M · ${modelA.outputTokensPerSec.toInt()} tok/s",
                                     style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = "${animValB.toInt()}/100",
+                                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                    color = MaterialTheme.colorScheme.tertiary
+                                )
+                                Text(
+                                    text = "${ScoringEngine.formatPrice(modelB.blendedPricePer1M)}/1M · ${modelB.outputTokensPerSec.toInt()} tok/s",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
 
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                            Surface(
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Bolt,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp),
-                                    tint = MaterialTheme.colorScheme.tertiary
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = comparison.speedRatioText,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Payments,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(15.dp),
+                                        tint = MaterialTheme.colorScheme.secondary
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = comparison.costRatioText,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            Surface(
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Bolt,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(15.dp),
+                                        tint = MaterialTheme.colorScheme.tertiary
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = comparison.speedRatioText,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                         }
                     }
@@ -314,34 +448,74 @@ fun CompareScreen(
         // Editorial AI Verdict for 1v1
         item(key = "duel_editorial") {
             EditorialVerdictCard(
-                title = "Verdetto 1v1",
+                title = "Sintesi 1v1 · Prestazioni vs Valore",
                 commentary = state.duelCommentary,
                 configuredProvider = state.settings.aiProviderType,
                 onRequestAiDeepDive = onRefreshDuelNarrative
             )
         }
 
-        // 6-Axis Radar Chart
-        item(key = "radar_card") {
+        // Dual Visual Charts in 1v1: Chart 1 (6-Domain Pure Capability Radar) + Chart 2 (Value & Speed)
+        item(key = "duel_charts_card") {
             Card(
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Profilo Multidimensionale",
+                        text = if (duelChartTab == 0) {
+                            "Grafico 1 · Prestazioni per Dominio"
+                        } else {
+                            "Grafico 2 · Qualità/Prezzo & Velocità"
+                        },
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        text = "Confronto visivo tra intelligenza, lavoro reale, coding, velocità e convenienza",
+                        text = if (duelChartTab == 0) {
+                            "6 domini puri (Generale, Enterprise, Chat, Coding, Scienza, Ragionamento)"
+                        } else {
+                            "Confronto dedicato di convenienza API, indice valore e throughput"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-                    DuelRadarChart(
-                        rankedA = comparison.rankedA,
-                        rankedB = comparison.rankedB
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = duelChartTab == 0,
+                            onClick = { duelChartTab = 0 },
+                            label = { Text("Radar Prestazioni") },
+                            leadingIcon = {
+                                Icon(Icons.Rounded.Radar, contentDescription = null, modifier = Modifier.size(16.dp))
+                            }
+                        )
+                        FilterChip(
+                            selected = duelChartTab == 1,
+                            onClick = { duelChartTab = 1 },
+                            label = { Text("Qualità / Prezzo") },
+                            leadingIcon = {
+                                Icon(Icons.Rounded.Savings, contentDescription = null, modifier = Modifier.size(16.dp))
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    AnimatedContent(
+                        targetState = duelChartTab,
+                        transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(160)) },
+                        label = "duel_chart_switch"
+                    ) { tab ->
+                        if (tab == 0) {
+                            DuelCapabilityRadarChart(
+                                rankedA = comparison.rankedA,
+                                rankedB = comparison.rankedB
+                            )
+                        } else {
+                            DuelValueSpeedChart(
+                                rankedA = comparison.rankedA,
+                                rankedB = comparison.rankedB
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -359,7 +533,7 @@ fun CompareScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Benchmark Selezionati",
+                            text = "Benchmark · ${activeDomain.titleIt}",
                             style = MaterialTheme.typography.titleMedium
                         )
                         MiniBadge(

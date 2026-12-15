@@ -3,9 +3,11 @@ package com.modelcheck.app.data
 import com.modelcheck.app.model.AiModel
 import com.modelcheck.app.model.BenchmarkSource
 import com.modelcheck.app.model.ComparisonResult
+import com.modelcheck.app.model.DomainSection
 import com.modelcheck.app.model.MetricDuel
 import com.modelcheck.app.model.OverlapWarning
 import com.modelcheck.app.model.RankedModel
+import com.modelcheck.app.model.RankingViewMode
 import com.modelcheck.app.model.ScoringConfig
 import com.modelcheck.app.model.SortOption
 import java.util.Locale
@@ -16,24 +18,27 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * Pure, deterministic multi-benchmark scoring engine featuring:
- * 1. Statistical Z-score standardization per benchmark (every evaluator has equal real variance,
- *    preventing wide-scale benchmarks from silently overpowering tight-scale ones).
- * 2. Anti-double-counting overlap detection & automatic dampening when composite indexes and their
- *    component sub-benchmarks are selected simultaneously.
- * 3. Coverage-aware Bayesian shrinkage for missing ("N/D") benchmarks so models evaluated on fewer
- *    benchmarks cannot artificially jump ahead of fully-tested models.
+ * Pure, deterministic scoring engine built to eliminate two classic leaderboard distortions:
+ *
+ * 1. **Pure Performance vs. Cost/Speed Separation**:
+ *    `performanceScore` is 100% pure benchmark capability (zero price/speed contamination).
+ *    `valueScore` (Qualità / Prezzo) and `speedScore` (Velocità) are computed and ranked separately.
+ *
+ * 2. **Common-Anchor Linear Calibration**:
+ *    Instead of computing raw Z-scores on different subsets of models per benchmark (which unfairly
+ *    penalizes mid-tier models tested on hard/elite boards like Vals Index compared to weaker models
+ *    that were never tested there), every benchmark is linearly aligned to the universal reference
+ *    anchor (`aa_intel` normalized onto 0..100) using ONLY the overlapping models present on both!
+ *    Result: a model that skips a benchmark gets neither an unfair bonus nor an unfair penalty,
+ *    and every benchmark lives on the exact same capability scale.
  */
 object ScoringEngine {
 
-    private data class BenchmarkStats(
-        val mean: Double,
-        val stdDev: Double
+    private data class LinearCalibration(
+        val slope: Double,
+        val intercept: Double
     )
 
-    /**
-     * Detects pairs of currently selected benchmarks that share underlying sub-tests.
-     */
     fun detectOverlaps(
         selectedBenchmarkIds: Set<String>,
         benchmarks: List<BenchmarkSource>
@@ -67,65 +72,94 @@ object ScoringEngine {
     }
 
     /**
-     * Fallback min-max normalization used only when rendering a single-benchmark progress bar
-     * without peer statistics.
+     * Direct scale mapping (0..100) for single-benchmark visual progress bars.
      */
     fun normalizeBenchmarkScore(raw: Double, source: BenchmarkSource): Double {
         val span = max(0.0001, source.maxScale - source.minScale)
-        val normalized = ((raw - source.minScale) / span) * 100.0
-        return normalized.coerceIn(0.0, 100.0)
+        return (((raw - source.minScale) / span) * 100.0).coerceIn(0.0, 100.0)
     }
 
     /**
-     * Computes empirical mean & standard deviation across all models that have a published score
-     * on each benchmark so every benchmark contributes equal statistical spread.
+     * Aligns every benchmark linearly onto a common 0..100 capability scale anchored by the
+     * universal `aa_intel` coverage across the dataset (using shared-model mean & SD matching).
+     *
+     * Because calibration uses ONLY the models shared between benchmark B and the anchor,
+     * a benchmark that only tests top models (like Vals Index or Terminal-Bench) maps its
+     * mean/spread accurately into the top band (e.g. 70..95) instead of squashing good models
+     * down to 40!
      */
-    private fun computeBenchmarkStats(
+    private fun calibrateBenchmarksToCommonAnchor(
         models: List<AiModel>,
         benchmarks: List<BenchmarkSource>
-    ): Map<String, BenchmarkStats> {
+    ): Map<String, LinearCalibration> {
+        val anchorSource = benchmarks.firstOrNull { it.id == "aa_intel" }
+        // Reference anchor scale: maps aa_intel 40..66 -> ~42..96 smoothly
+        fun anchorScaled(m: AiModel): Double? {
+            val v = m.scores["aa_intel"] ?: return null
+            val minA = anchorSource?.minScale ?: 30.0
+            val maxA = anchorSource?.maxScale ?: 68.0
+            return (((v - minA) / max(1.0, maxA - minA)) * 100.0).coerceIn(5.0, 100.0)
+        }
+
         return benchmarks.associate { source ->
-            val values = models.mapNotNull { it.scores[source.id] }
-            if (values.size >= 2) {
-                val mean = values.average()
-                val variance = values.sumOf { (it - mean) * (it - mean) } / values.size
-                val sd = sqrt(variance).coerceAtLeast(0.5)
-                source.id to BenchmarkStats(mean = mean, stdDev = sd)
+            if (source.id == "aa_intel") {
+                val span = max(1.0, source.maxScale - source.minScale)
+                val slope = 100.0 / span
+                val intercept = -source.minScale * slope
+                source.id to LinearCalibration(slope, intercept)
             } else {
-                val mid = (source.minScale + source.maxScale) / 2.0
-                val sd = ((source.maxScale - source.minScale) / 4.0).coerceAtLeast(1.0)
-                source.id to BenchmarkStats(mean = mid, stdDev = sd)
+                val paired = models.mapNotNull { m ->
+                    val bVal = m.scores[source.id]
+                    val aVal = anchorScaled(m)
+                    if (bVal != null && aVal != null) bVal to aVal else null
+                }
+                if (paired.size >= 3) {
+                    val meanB = paired.map { it.first }.average()
+                    val meanA = paired.map { it.second }.average()
+                    val sdB = sqrt(paired.sumOf { (it.first - meanB) * (it.first - meanB) } / paired.size)
+                    val sdA = sqrt(paired.sumOf { (it.second - meanA) * (it.second - meanA) } / paired.size)
+                    if (sdB > 0.05 && sdA > 0.05) {
+                        val slope = sdA / sdB
+                        val intercept = meanA - slope * meanB
+                        source.id to LinearCalibration(slope, intercept)
+                    } else {
+                        val span = max(1.0, source.maxScale - source.minScale)
+                        val slope = 100.0 / span
+                        source.id to LinearCalibration(slope, -source.minScale * slope)
+                    }
+                } else {
+                    val span = max(1.0, source.maxScale - source.minScale)
+                    val slope = 100.0 / span
+                    source.id to LinearCalibration(slope, -source.minScale * slope)
+                }
             }
         }
     }
 
-    /**
-     * Maps a raw score to 0..100 via standardized Z-score (mean = 65, SD = 16).
-     * Guarantees a +1 SD lead on AA Intelligence Index counts identically to a +1 SD lead on
-     * Vals Index, LMArena Elo, LiveBench 2.0, or SWE-bench Pro.
-     */
-    private fun standardizeScore(
+    private fun calibratedScore(
         raw: Double,
         source: BenchmarkSource,
-        stats: BenchmarkStats?
+        calibration: LinearCalibration?
     ): Double {
-        if (stats == null) return normalizeBenchmarkScore(raw, source)
-        val z = (raw - stats.mean) / stats.stdDev
-        return (65.0 + z * 16.0).coerceIn(5.0, 100.0)
+        if (calibration == null) return normalizeBenchmarkScore(raw, source)
+        return (raw * calibration.slope + calibration.intercept).coerceIn(5.0, 100.0)
     }
 
     /**
-     * Log-scaled cost efficiency: compares benchmark quality against blended price per 1M tokens.
+     * Separate Cost-Efficiency (Qualità / Prezzo) score:
+     * Rewards models that achieve high capability in the active domain at low blended $/1M.
      */
-    fun computeValueScore(benchmarkScore: Double, blendedPrice: Double): Double {
+    fun computeValueScore(performanceScore: Double, blendedPrice: Double): Double {
+        if (performanceScore <= 0.0) return 0.0
         val safePrice = max(0.05, blendedPrice)
         val logPrice = ln(safePrice / 0.08 + 1.0)
-        val raw = (benchmarkScore * 1.15) - (logPrice * 11.5) + 18.0
-        return raw.coerceIn(0.0, 100.0)
+        // High quality + low log price = top value; weak models still stay below strong cheap models
+        val raw = (performanceScore * 1.10) - (logPrice * 11.2) + 22.0
+        return raw.coerceIn(5.0, 100.0)
     }
 
     /**
-     * Speed score combining output throughput (tok/s, 75%) and low Time-To-First-Token (25%).
+     * Separate Speed score combining output throughput (75%) and low TTFT latency (25%).
      */
     fun computeSpeedScore(tokensPerSec: Double, ttftSeconds: Double): Double {
         val tpsNorm = (ln(max(10.0, tokensPerSec) / 30.0) / ln(450.0 / 30.0) * 100.0).coerceIn(0.0, 100.0)
@@ -133,10 +167,6 @@ object ScoringEngine {
         return (tpsNorm * 0.75 + ttftNorm * 0.25).coerceIn(0.0, 100.0)
     }
 
-    /**
-     * Computes effective weight per benchmark, dampening overlapping sub-benchmarks by 0.5x
-     * whenever antiDoubleCountingEnabled is active so no underlying test gets counted twice.
-     */
     fun computeEffectiveWeights(
         activeBenchmarks: List<BenchmarkSource>,
         config: ScoringConfig
@@ -164,13 +194,10 @@ object ScoringEngine {
         config: ScoringConfig
     ): List<RankedModel> {
         val activeBenchmarks = benchmarks.filter { it.id in config.selectedBenchmarkIds }
-            .ifEmpty { benchmarks.filter { it.id in com.modelcheck.app.model.PresetProfile.BALANCED.selectedBenchmarkIds } }
+            .ifEmpty { benchmarks.filter { it.id in DomainSection.OVERALL.benchmarkIds } }
 
-        // Always compute peer stats across the FULL dataset so filtering by creator/price
-        // doesn't distort relative standardized scores.
-        val peerStats = computeBenchmarkStats(models, activeBenchmarks)
+        val calibrations = calibrateBenchmarksToCommonAnchor(models, benchmarks)
         val effectiveWeights = computeEffectiveWeights(activeBenchmarks, config)
-        val totalPossibleWeight = effectiveWeights.values.sum().coerceAtLeast(0.001)
 
         // Step 1: Filter models
         val query = config.searchQuery.trim().lowercase(Locale.getDefault())
@@ -187,13 +214,8 @@ object ScoringEngine {
             true
         }
 
-        // Step 2: Score every model with coverage-aware shrinkage
-        val totalAxisWeight = max(0.001f, config.qualityWeight + config.valueWeight + config.speedWeight)
-        val qW = config.qualityWeight / totalAxisWeight
-        val vW = config.valueWeight / totalAxisWeight
-        val sW = config.speedWeight / totalAxisWeight
-
-        val rawRanked = filtered.map { model ->
+        // Step 2: Score every model purely on calibrated benchmarks, plus separate Value & Speed
+        val scored = filtered.mapNotNull { model ->
             val normMap = mutableMapOf<String, Double>()
             var weightedSum = 0.0
             var coveredWeight = 0.0
@@ -202,37 +224,29 @@ object ScoringEngine {
             for (source in activeBenchmarks) {
                 val rawVal = model.scores[source.id]
                 if (rawVal != null) {
-                    val std = standardizeScore(rawVal, source, peerStats[source.id])
-                    normMap[source.id] = std
+                    val cal = calibratedScore(rawVal, source, calibrations[source.id])
+                    normMap[source.id] = cal
                     val w = effectiveWeights[source.id] ?: 1.0
-                    weightedSum += std * w
+                    weightedSum += cal * w
                     coveredWeight += w
                     covered++
                 }
             }
 
-            // Coverage-aware shrinkage: if a model lacks scores on some selected benchmarks,
-            // missing weight shrinks gently toward neutral baseline (52.0) rather than letting
-            // a 1-benchmark partial model outrank fully-tested models.
-            val benchmarkScore = if (coveredWeight > 0.0) {
-                val missingWeight = (totalPossibleWeight - coveredWeight).coerceAtLeast(0.0)
-                val observedAvg = weightedSum / coveredWeight
-                val shrinkagePrior = min(observedAvg, 52.0)
-                ((weightedSum + (missingWeight * 0.35) * shrinkagePrior) /
-                    (coveredWeight + missingWeight * 0.35)).coerceIn(0.0, 100.0)
-            } else {
-                0.0
-            }
+            // In specialized domain sections (e.g. Science), hide models with 0 evaluated benchmarks
+            // so the section leaderboard only ranks models actually tested in that domain!
+            if (covered == 0) return@mapNotNull null
 
-            val valueScore = computeValueScore(benchmarkScore, model.blendedPricePer1M)
+            val performanceScore = (weightedSum / coveredWeight).coerceIn(0.0, 100.0)
+            val valueScore = computeValueScore(performanceScore, model.blendedPricePer1M)
             val speedScore = computeSpeedScore(model.outputTokensPerSec, model.ttftSeconds)
-            val composite = (benchmarkScore * qW + valueScore * vW + speedScore * sW).coerceIn(0.0, 100.0)
 
             RankedModel(
                 rank = 0,
+                performanceRank = 0,
+                valueRank = 0,
                 model = model,
-                compositeScore = composite,
-                benchmarkScore = benchmarkScore,
+                performanceScore = performanceScore,
                 valueScore = valueScore,
                 speedScore = speedScore,
                 isParetoOptimal = false,
@@ -242,44 +256,43 @@ object ScoringEngine {
             )
         }
 
-        // Step 3: Detect Pareto frontier (Intelligence vs Blended Price) among models with >= 1 score
-        val paretoIds = computeParetoFrontierIds(rawRanked.filter { it.coveredBenchmarks > 0 })
+        // Compute pure performance ranks & pure value ranks separately
+        val perfRankById = scored.sortedByDescending { it.performanceScore }
+            .mapIndexed { idx, rm -> rm.model.id to (idx + 1) }.toMap()
+        val valRankById = scored.sortedByDescending { it.valueScore }
+            .mapIndexed { idx, rm -> rm.model.id to (idx + 1) }.toMap()
+        val paretoIds = computeParetoFrontierIds(scored)
 
-        // Step 4: Sort according to SortOption
-        val sorted = when (config.sortOption) {
-            SortOption.COMPOSITE -> rawRanked.sortedByDescending { it.compositeScore }
-            SortOption.INTELLIGENCE -> rawRanked.sortedByDescending { it.benchmarkScore }
-            SortOption.VALUE -> rawRanked.sortedByDescending { it.valueScore }
-            SortOption.SPEED -> rawRanked.sortedByDescending { it.model.outputTokensPerSec }
-            SortOption.CHEAPEST -> rawRanked.sortedBy { it.model.blendedPricePer1M }
-            SortOption.CONTEXT -> rawRanked.sortedByDescending { it.model.contextWindowTokens }
-        }
-
-        return sorted.mapIndexed { index, item ->
-            item.copy(
-                rank = index + 1,
-                isParetoOptimal = item.model.id in paretoIds
+        val enriched = scored.map { rm ->
+            rm.copy(
+                performanceRank = perfRankById[rm.model.id] ?: 0,
+                valueRank = valRankById[rm.model.id] ?: 0,
+                isParetoOptimal = rm.model.id in paretoIds
             )
         }
+
+        val sorted = when (config.effectiveSortOption) {
+            SortOption.PERFORMANCE -> enriched.sortedByDescending { it.performanceScore }
+            SortOption.VALUE -> enriched.sortedByDescending { it.valueScore }
+            SortOption.SPEED -> enriched.sortedByDescending { it.model.outputTokensPerSec }
+            SortOption.CHEAPEST -> enriched.sortedBy { it.model.blendedPricePer1M }
+            SortOption.CONTEXT -> enriched.sortedByDescending { it.model.contextWindowTokens }
+        }
+
+        return sorted.mapIndexed { index, item -> item.copy(rank = index + 1) }
     }
 
-    /**
-     * A model is Pareto-optimal if no other model is simultaneously smarter (benchmarkScore)
-     * AND cheaper (blendedPricePer1M).
-     */
     fun computeParetoFrontierIds(items: List<RankedModel>): Set<String> {
         val pareto = mutableSetOf<String>()
         for (candidate in items) {
             val dominated = items.any { other ->
                 other.model.id != candidate.model.id &&
-                    other.benchmarkScore >= candidate.benchmarkScore &&
+                    other.performanceScore >= candidate.performanceScore &&
                     other.model.blendedPricePer1M <= candidate.model.blendedPricePer1M &&
-                    (other.benchmarkScore > candidate.benchmarkScore ||
+                    (other.performanceScore > candidate.performanceScore ||
                         other.model.blendedPricePer1M < candidate.model.blendedPricePer1M)
             }
-            if (!dominated) {
-                pareto += candidate.model.id
-            }
+            if (!dominated) pareto += candidate.model.id
         }
         return pareto
     }
@@ -292,7 +305,7 @@ object ScoringEngine {
         config: ScoringConfig
     ): ComparisonResult {
         val rankedById = allRanked.associateBy { it.model.id }
-        val fullRankedIfMissing = if (modelA.id !in rankedById || modelB.id !in rankedById) {
+        val fallbackRanked = if (modelA.id !in rankedById || modelB.id !in rankedById) {
             rankModels(
                 models = ModelDataset.models,
                 benchmarks = benchmarks,
@@ -304,27 +317,35 @@ object ScoringEngine {
                     searchQuery = ""
                 )
             ).associateBy { it.model.id }
-        } else {
-            emptyMap()
+        } else emptyMap()
+
+        fun ensureRanked(model: AiModel): RankedModel {
+            return rankedById[model.id] ?: fallbackRanked[model.id] ?: RankedModel(
+                rank = 0,
+                performanceRank = 0,
+                valueRank = 0,
+                model = model,
+                performanceScore = 0.0,
+                valueScore = 0.0,
+                speedScore = computeSpeedScore(model.outputTokensPerSec, model.ttftSeconds),
+                isParetoOptimal = false,
+                normalizedScores = emptyMap(),
+                coveredBenchmarks = 0,
+                totalSelectedBenchmarks = config.selectedBenchmarkIds.size
+            )
         }
 
-        val rankedA = rankedById[modelA.id] ?: fullRankedIfMissing[modelA.id] ?: rankModels(
-            listOf(modelA, modelB), benchmarks, config
-        ).first { it.model.id == modelA.id }
-        val rankedB = rankedById[modelB.id] ?: fullRankedIfMissing[modelB.id] ?: rankModels(
-            listOf(modelA, modelB), benchmarks, config
-        ).first { it.model.id == modelB.id }
+        val rankedA = ensureRanked(modelA)
+        val rankedB = ensureRanked(modelB)
 
         val activeBenchmarks = benchmarks.filter { it.id in config.selectedBenchmarkIds }
-            .ifEmpty { benchmarks }
+            .ifEmpty { benchmarks.filter { it.id in DomainSection.OVERALL.benchmarkIds } }
 
         val benchmarkDuels = activeBenchmarks.map { source ->
             val valA = modelA.scores[source.id]
             val valB = modelB.scores[source.id]
             val normA = rankedA.normalizedScores[source.id] ?: valA?.let { normalizeBenchmarkScore(it, source) } ?: 0.0
             val normB = rankedB.normalizedScores[source.id] ?: valB?.let { normalizeBenchmarkScore(it, source) } ?: 0.0
-            // Only award a head-to-head round when BOTH models have a published score!
-            // Missing data ("N/D") never awards an unfair default win.
             val winner = when {
                 valA == null || valB == null -> 0
                 abs(valA - valB) < 0.05 -> 0
@@ -346,7 +367,6 @@ object ScoringEngine {
             )
         }
 
-        // Operational duels: Blended Price, Speed, TTFT, Context Window
         val maxPrice = max(modelA.blendedPricePer1M, modelB.blendedPricePer1M).coerceAtLeast(0.01)
         val maxTps = max(modelA.outputTokensPerSec, modelB.outputTokensPerSec).coerceAtLeast(1.0)
         val maxTtft = max(modelA.ttftSeconds, modelB.ttftSeconds).coerceAtLeast(0.1)
@@ -411,10 +431,11 @@ object ScoringEngine {
             )
         )
 
-        val allDuels = benchmarkDuels + operationalDuels
-        val roundsA = allDuels.count { it.winnerSide == -1 }
-        val roundsB = allDuels.count { it.winnerSide == 1 }
-        val ties = allDuels.count { it.winnerSide == 0 }
+        val benchWinsA = benchmarkDuels.count { it.winnerSide == -1 }
+        val benchWinsB = benchmarkDuels.count { it.winnerSide == 1 }
+        val benchTies = benchmarkDuels.count { it.winnerSide == 0 }
+        val opWinsA = operationalDuels.count { it.winnerSide == -1 }
+        val opWinsB = operationalDuels.count { it.winnerSide == 1 }
 
         val priceRatio = if (modelA.blendedPricePer1M > 0.0 && modelB.blendedPricePer1M > 0.0) {
             val minP = min(modelA.blendedPricePer1M, modelB.blendedPricePer1M)
@@ -427,9 +448,7 @@ object ScoringEngine {
             } else {
                 "${modelB.name} costa ${String.format(Locale.US, "%.1fx", ratio)} in meno"
             }
-        } else {
-            "N/D"
-        }
+        } else "N/D"
 
         val speedRatio = run {
             val minS = min(modelA.outputTokensPerSec, modelB.outputTokensPerSec).coerceAtLeast(1.0)
@@ -444,9 +463,14 @@ object ScoringEngine {
             }
         }
 
-        val overallWinner = when {
-            abs(rankedA.compositeScore - rankedB.compositeScore) < 0.3 -> 0
-            rankedA.compositeScore > rankedB.compositeScore -> -1
+        val perfWinner = when {
+            abs(rankedA.performanceScore - rankedB.performanceScore) < 0.35 -> 0
+            rankedA.performanceScore > rankedB.performanceScore -> -1
+            else -> 1
+        }
+        val valueWinner = when {
+            abs(rankedA.valueScore - rankedB.valueScore) < 0.5 -> 0
+            rankedA.valueScore > rankedB.valueScore -> -1
             else -> 1
         }
 
@@ -455,12 +479,15 @@ object ScoringEngine {
             rankedB = rankedB,
             benchmarkDuels = benchmarkDuels,
             operationalDuels = operationalDuels,
-            roundsWonA = roundsA,
-            roundsWonB = roundsB,
-            ties = ties,
+            benchmarkWinsA = benchWinsA,
+            benchmarkWinsB = benchWinsB,
+            benchmarkTies = benchTies,
+            operationalWinsA = opWinsA,
+            operationalWinsB = opWinsB,
             costRatioText = priceRatio,
             speedRatioText = speedRatio,
-            overallWinnerSide = overallWinner
+            performanceWinnerSide = perfWinner,
+            valueWinnerSide = valueWinner
         )
     }
 

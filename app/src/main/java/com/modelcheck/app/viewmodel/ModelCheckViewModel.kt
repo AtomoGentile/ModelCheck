@@ -14,12 +14,13 @@ import com.modelcheck.app.model.AiProviderType
 import com.modelcheck.app.model.BenchmarkSource
 import com.modelcheck.app.model.ComparisonResult
 import com.modelcheck.app.model.DataSyncState
+import com.modelcheck.app.model.DomainSection
 import com.modelcheck.app.model.NotificationAlert
 import com.modelcheck.app.model.NotificationAlertType
 import com.modelcheck.app.model.NotificationSettings
 import com.modelcheck.app.model.OverlapWarning
-import com.modelcheck.app.model.PresetProfile
 import com.modelcheck.app.model.RankedModel
+import com.modelcheck.app.model.RankingViewMode
 import com.modelcheck.app.model.ScoringConfig
 import com.modelcheck.app.model.SortOption
 import com.modelcheck.app.model.ThemeMode
@@ -51,7 +52,7 @@ data class ModelCheckUiState(
     val comparison: ComparisonResult? = null,
     val detailModelId: String? = null,
     val showBenchmarkSheet: Boolean = false,
-    val showParetoChart: Boolean = true,
+    val showCharts: Boolean = true,
     val leaderboardCommentary: AiCommentaryState = AiCommentaryState(),
     val duelCommentary: AiCommentaryState = AiCommentaryState(),
     val syncState: DataSyncState = DataSyncState(),
@@ -66,7 +67,7 @@ data class ModelCheckUiState(
             rankedModels.firstOrNull { it.model.id == id }
                 ?: allModels.firstOrNull { it.id == id }?.let { model ->
                     ScoringEngine.rankModels(
-                        listOf(model),
+                        allModels,
                         benchmarks,
                         scoringConfig.copy(
                             openWeightsOnly = false,
@@ -75,7 +76,7 @@ data class ModelCheckUiState(
                             minTokensPerSec = null,
                             searchQuery = ""
                         )
-                    ).firstOrNull()
+                    ).firstOrNull { it.model.id == model.id }
                 }
         }
 
@@ -95,7 +96,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
     private val _modelBId = MutableStateFlow("claude-fable-5-2")
     private val _detailModelId = MutableStateFlow<String?>(null)
     private val _showBenchmarkSheet = MutableStateFlow(false)
-    private val _showParetoChart = MutableStateFlow(true)
+    private val _showCharts = MutableStateFlow(true)
     private val _syncState = MutableStateFlow(DataSyncState())
     private val _leaderboardAiOverride = MutableStateFlow<AiCommentaryState?>(null)
     private val _duelAiOverride = MutableStateFlow<AiCommentaryState?>(null)
@@ -123,7 +124,14 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
 
         viewModelScope.launch {
             val savedBenchmarks = settingsStore.selectedBenchmarks.first()
-            _scoringConfig.update { it.copy(selectedBenchmarkIds = savedBenchmarks) }
+            val matchedDomain = DomainSection.entries.firstOrNull { it.benchmarkIds == savedBenchmarks }
+                ?: DomainSection.OVERALL
+            _scoringConfig.update {
+                it.copy(
+                    activeDomain = matchedDomain,
+                    selectedBenchmarkIds = savedBenchmarks
+                )
+            }
             val initialSettings = settingsStore.userSettings.first()
             SyncScheduler.applySchedule(application, initialSettings.notifications)
         }
@@ -133,8 +141,8 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                 combine(_models, _scoringConfig, _modelAId, _modelBId) { m, cfg, aId, bId ->
                     Quad(m, cfg, aId, bId)
                 },
-                combine(_detailModelId, _showBenchmarkSheet, _showParetoChart, _syncState) { det, sheet, pareto, sync ->
-                    Quad(det, sheet, pareto, sync)
+                combine(_detailModelId, _showBenchmarkSheet, _showCharts, _syncState) { det, sheet, charts, sync ->
+                    Quad(det, sheet, charts, sync)
                 },
                 combine(_leaderboardAiOverride, _duelAiOverride, _settings, _alertHistory) { lbAi, duelAi, set, hist ->
                     Quad(lbAi, duelAi, set, hist)
@@ -180,7 +188,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                     comparison = comparison,
                     detailModelId = uiFlags.first,
                     showBenchmarkSheet = uiFlags.second,
-                    showParetoChart = uiFlags.third,
+                    showCharts = uiFlags.third,
                     syncState = uiFlags.fourth,
                     leaderboardCommentary = aiAndSettings.first ?: localLb,
                     duelCommentary = aiAndSettings.second ?: localDuel,
@@ -196,20 +204,26 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun applyPreset(preset: PresetProfile) {
+    fun selectDomain(domain: DomainSection) {
         _leaderboardAiOverride.value = null
         _duelAiOverride.value = null
-        _scoringConfig.update { current ->
-            current.copy(
-                selectedBenchmarkIds = preset.selectedBenchmarkIds,
-                qualityWeight = preset.qualityWeight,
-                valueWeight = preset.valueWeight,
-                speedWeight = preset.speedWeight,
-                openWeightsOnly = preset.openWeightsOnly,
-                activePreset = preset
+        _scoringConfig.update {
+            it.copy(
+                activeDomain = domain,
+                selectedBenchmarkIds = domain.benchmarkIds
             )
         }
-        viewModelScope.launch { settingsStore.saveSelectedBenchmarks(preset.selectedBenchmarkIds) }
+        viewModelScope.launch { settingsStore.saveSelectedBenchmarks(domain.benchmarkIds) }
+    }
+
+    fun selectRankingViewMode(mode: RankingViewMode) {
+        _leaderboardAiOverride.value = null
+        _scoringConfig.update {
+            it.copy(
+                rankingViewMode = mode,
+                sortOption = null // automatically align sort with selected view mode
+            )
+        }
     }
 
     fun toggleBenchmark(benchmarkId: String) {
@@ -228,19 +242,19 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                 nextSet.add(benchmarkId)
             }
             viewModelScope.launch { settingsStore.saveSelectedBenchmarks(nextSet) }
-            current.copy(
-                selectedBenchmarkIds = nextSet,
-                activePreset = null
-            )
+            current.copy(selectedBenchmarkIds = nextSet)
         }
     }
 
     fun selectIndependentBenchmarks() {
-        val independentIds = PresetProfile.PURE_INTELLIGENCE.selectedBenchmarkIds
+        val independentIds = DomainSection.OVERALL.benchmarkIds
         _leaderboardAiOverride.value = null
         _duelAiOverride.value = null
         _scoringConfig.update {
-            it.copy(selectedBenchmarkIds = independentIds, activePreset = null)
+            it.copy(
+                activeDomain = DomainSection.OVERALL,
+                selectedBenchmarkIds = independentIds
+            )
         }
         viewModelScope.launch { settingsStore.saveSelectedBenchmarks(independentIds) }
     }
@@ -253,30 +267,28 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun updateAxisWeights(quality: Float, value: Float, speed: Float) {
-        _leaderboardAiOverride.value = null
-        _duelAiOverride.value = null
-        _scoringConfig.update {
-            it.copy(
-                qualityWeight = quality.coerceIn(0f, 1f),
-                valueWeight = value.coerceIn(0f, 1f),
-                speedWeight = speed.coerceIn(0f, 1f),
-                activePreset = null
-            )
-        }
-    }
-
     fun updateSearchQuery(query: String) {
         _scoringConfig.update { it.copy(searchQuery = query) }
     }
 
     fun updateSortOption(option: SortOption) {
-        _scoringConfig.update { it.copy(sortOption = option) }
+        val mappedMode = when (option) {
+            SortOption.PERFORMANCE -> RankingViewMode.PERFORMANCE
+            SortOption.VALUE -> RankingViewMode.VALUE
+            SortOption.SPEED -> RankingViewMode.SPEED
+            else -> _scoringConfig.value.rankingViewMode
+        }
+        _scoringConfig.update {
+            it.copy(
+                rankingViewMode = mappedMode,
+                sortOption = option
+            )
+        }
     }
 
     fun toggleOpenWeightsOnly() {
         _leaderboardAiOverride.value = null
-        _scoringConfig.update { it.copy(openWeightsOnly = !it.openWeightsOnly, activePreset = null) }
+        _scoringConfig.update { it.copy(openWeightsOnly = !it.openWeightsOnly) }
     }
 
     fun toggleCreatorFilter(creator: String) {
@@ -307,8 +319,8 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun toggleParetoChart() {
-        _showParetoChart.update { !it }
+    fun toggleCharts() {
+        _showCharts.update { !it }
     }
 
     fun openBenchmarkSheet(show: Boolean) {
@@ -374,7 +386,6 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
             _leaderboardAiOverride.value = null
             _duelAiOverride.value = null
 
-            // Check for personalized provider notifications
             val notifSettings = currentSettings.notifications
             var firedCount = 0
             if (notifSettings.enabled && notifSettings.watchedProviders.isNotEmpty()) {
@@ -390,9 +401,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                 )
                 if (alerts.isNotEmpty()) {
                     alerts.take(3).forEach { alert ->
-                        if (ModelCheckNotifier.showAlert(getApplication(), alert)) {
-                            firedCount++
-                        }
+                        if (ModelCheckNotifier.showAlert(getApplication(), alert)) firedCount++
                     }
                     settingsStore.appendAlertHistory(alerts)
                 }
@@ -412,10 +421,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
             return
         }
         viewModelScope.launch {
-            _leaderboardAiOverride.value = state.leaderboardCommentary.copy(
-                isGenerating = true,
-                error = null
-            )
+            _leaderboardAiOverride.value = state.leaderboardCommentary.copy(isGenerating = true, error = null)
             val res = analystEngine.generateExternalLeaderboardNarrative(
                 ranked = state.rankedModels,
                 benchmarks = state.benchmarks,
@@ -453,10 +459,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
             return
         }
         viewModelScope.launch {
-            _duelAiOverride.value = state.duelCommentary.copy(
-                isGenerating = true,
-                error = null
-            )
+            _duelAiOverride.value = state.duelCommentary.copy(isGenerating = true, error = null)
             val res = analystEngine.generateExternalComparisonNarrative(
                 result = comparison,
                 settings = settings
@@ -495,9 +498,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                     aiModelName = provider.defaultModel,
                     aiBaseUrl = if (provider == AiProviderType.LOCAL_OLLAMA && it.aiBaseUrl.isBlank()) {
                         provider.defaultBaseUrl
-                    } else {
-                        it.aiBaseUrl
-                    }
+                    } else it.aiBaseUrl
                 )
             }
         }
@@ -506,11 +507,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
     fun updateAiCredentials(apiKey: String, baseUrl: String, modelName: String) {
         viewModelScope.launch {
             settingsStore.updateSettings {
-                it.copy(
-                    aiApiKey = apiKey,
-                    aiBaseUrl = baseUrl,
-                    aiModelName = modelName
-                )
+                it.copy(aiApiKey = apiKey, aiBaseUrl = baseUrl, aiModelName = modelName)
             }
         }
     }
@@ -518,15 +515,10 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
     fun updateDataKeys(aaApiKey: String, customFeedUrl: String) {
         viewModelScope.launch {
             settingsStore.updateSettings {
-                it.copy(
-                    artificialAnalysisApiKey = aaApiKey,
-                    customFeedUrl = customFeedUrl
-                )
+                it.copy(artificialAnalysisApiKey = aaApiKey, customFeedUrl = customFeedUrl)
             }
         }
     }
-
-    // --- Personalized Provider Notifications ---
 
     fun updateNotificationSettings(transform: (NotificationSettings) -> NotificationSettings) {
         viewModelScope.launch {
@@ -576,9 +568,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
         )
 
         val shown = ModelCheckNotifier.showAlert(getApplication(), testAlert)
-        viewModelScope.launch {
-            settingsStore.appendAlertHistory(listOf(testAlert))
-        }
+        viewModelScope.launch { settingsStore.appendAlertHistory(listOf(testAlert)) }
         _snackbarMessage.value = if (shown) {
             "Notifica di prova inviata per $sampleProvider!"
         } else {
