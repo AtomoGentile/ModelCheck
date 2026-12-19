@@ -70,10 +70,12 @@ object ScoringEngine {
      * Direct natural 0..100 mapping for single-benchmark progress bars and offset calibration.
      */
     fun naturalScale(benchmarkId: String, raw: Double): Double {
-        return if (benchmarkId == "lmarena") {
-            (20.0 + (raw - 1200.0) * 0.30).coerceIn(0.0, 100.0)
-        } else {
-            raw.coerceIn(0.0, 100.0)
+        return when (benchmarkId) {
+            // Dec 2026 LMArena Text Elo (style control) spans ~1445..1535.
+            "lmarena" -> (48.0 + (raw - 1440.0) * (40.0 / 95.0)).coerceIn(10.0, 96.0)
+            // AA Intelligence Index v5.1 spans ~15..65 (unit slope preserved with additive offset).
+            "aa_intel" -> raw.coerceIn(0.0, 100.0)
+            else -> raw.coerceIn(0.0, 100.0)
         }
     }
 
@@ -83,16 +85,16 @@ object ScoringEngine {
     }
 
     /**
-     * Universal reference capability anchor for each model on a natural 0..100 scale
-     * (maps AA Intelligence Index 64.8 -> 86.8, 54.0 -> 76.0, 42.0 -> 64.0).
+     * Universal reference capability anchor on a natural 0..100 scale.
+     * Prefers the verified BenchLeader Index v1.9 (78 independent benchmarks,Dec 19 2026)
+     * when available; otherwise aligns AA Intelligence Index v5.1 (+24 offset).
      */
     private fun referenceAnchor(model: AiModel): Double {
+        val bl = model.scores["benchleader"]
+        if (bl != null) return bl.coerceIn(20.0, 98.0)
         val aa = model.scores["aa_intel"]
-        return if (aa != null) {
-            (naturalScale("aa_intel", aa) + 22.0).coerceIn(10.0, 98.0)
-        } else {
-            65.0
-        }
+        if (aa != null) return (naturalScale("aa_intel", aa) + 24.0).coerceIn(20.0, 98.0)
+        return 60.0
     }
 
     /**
@@ -106,7 +108,7 @@ object ScoringEngine {
         return benchmarks.associate { source ->
             val diffs = models.mapNotNull { m ->
                 val raw = m.scores[source.id] ?: return@mapNotNull null
-                if (m.scores["aa_intel"] == null) return@mapNotNull null
+                if (m.scores["benchleader"] == null && m.scores["aa_intel"] == null) return@mapNotNull null
                 referenceAnchor(m) - naturalScale(source.id, raw)
             }
             val offset = if (diffs.isNotEmpty()) diffs.average() else 0.0
@@ -129,15 +131,15 @@ object ScoringEngine {
 
     /**
      * Dedicated Qualità / Prezzo (Value) score:
-     * Measures surplus capability above baseline (45 pts) divided by smooth API cost factor.
-     * Rewards genuinely strong low-cost models (DeepSeek, Kimi, Gemini Neon/Argon, GPT Sol)
-     * without letting $16/1M flagships outrank $1/1M models in Value.
+     * Measures surplus capability above baseline (48 pts) divided by smooth API cost factor.
+     * Rewards genuinely affordable high-capability models (Mistral 5 Flash, Muse Ember 1.1,
+     * GLM-5.3 Flash, DeepSeek V4.1 Flash, Gemini 3.8 Flash) over $16/1M flagships.
      */
     fun computeValueScore(performanceScore: Double, blendedPrice: Double): Double {
         if (performanceScore <= 0.0) return 0.0
-        val surplus = max(1.0, performanceScore - 45.0)
-        val costFactor = (max(0.05, blendedPrice) + 0.45).pow(0.32)
-        return ((surplus / costFactor) * 3.25).coerceIn(5.0, 100.0)
+        val surplus = max(1.0, performanceScore - 48.0)
+        val costFactor = (max(0.05, blendedPrice) + 0.35).pow(0.36)
+        return ((surplus / costFactor) * 3.10).coerceIn(5.0, 100.0)
     }
 
     /**
@@ -160,22 +162,27 @@ object ScoringEngine {
         val offsets = computeDifficultyOffsets(models, benchmarks)
         val effectiveWeights = computeEffectiveWeights(activeBenchmarks, config)
         val totalPossibleWeight = effectiveWeights.values.sum().coerceAtLeast(0.001)
+        val isOverallDomain = config.activeDomain == DomainSection.OVERALL
 
         val query = config.searchQuery.trim().lowercase(Locale.getDefault())
         val filtered = models.filter { m ->
             if (config.openWeightsOnly && !m.openWeights) return@filter false
+            if (config.flashOnly && !m.isFlashTier) return@filter false
             if (config.selectedCreators.isNotEmpty() && m.creator !in config.selectedCreators) return@filter false
             if (config.maxBlendedPrice != null && m.blendedPricePer1M > config.maxBlendedPrice) return@filter false
             if (config.minTokensPerSec != null && m.outputTokensPerSec < config.minTokensPerSec) return@filter false
             if (query.isNotEmpty()) {
-                val hay = "${m.name} ${m.creator} ${m.family} ${m.bestForTag} ${m.providers.joinToString(" ") { it.providerName }}"
+                val hay = "${m.name} ${m.creator} ${m.family} ${m.tier} ${m.bestForTag} ${m.providers.joinToString(" ") { it.providerName }}"
                     .lowercase(Locale.getDefault())
                 if (query !in hay) return@filter false
             }
             true
         }
 
-        val scored = filtered.mapNotNull { model ->
+        val aaOffset = offsets["aa_intel"] ?: 24.0
+        val blOffset = offsets["benchleader"] ?: 0.0
+
+        val scored = filtered.flatMap { model ->
             val normMap = mutableMapOf<String, Double>()
             var weightedSum = 0.0
             var coveredWeight = 0.0
@@ -193,47 +200,114 @@ object ScoringEngine {
                 }
             }
 
-            if (covered == 0) return@mapNotNull null
-
-            val observedAvg = weightedSum / coveredWeight
-            val missingWeight = (totalPossibleWeight - coveredWeight).coerceAtLeast(0.0)
-            // Conservative anchor prior for missing ("N/D") benchmarks prevents cherry-picking
-            // high scores on 2/3 benchmarks from jumping ahead of stronger 3/3 models.
-            val performanceScore = if (missingWeight > 0.0) {
-                val conservativePrior = min(observedAvg, referenceAnchor(model))
-                ((weightedSum + missingWeight * conservativePrior) / totalPossibleWeight).coerceIn(5.0, 100.0)
-            } else {
-                observedAvg.coerceIn(5.0, 100.0)
+            // In OVERALL mode, keep models that only have a verified BenchLeader Index (e.g. Gemini 3.5 Flash-Lite)
+            // OR newly auto-discovered live models/checkpoints awaiting benchmark scores (displayed honestly as "N/D").
+            val fallbackBenchLeader = if (covered == 0 && isOverallDomain) model.scores["benchleader"] else null
+            if (covered == 0 && fallbackBenchLeader == null) {
+                if (isOverallDomain && model.isAutoDiscovered) {
+                    val speedScore = if (model.outputTokensPerSec > 0.0) {
+                        computeSpeedScore(model.outputTokensPerSec, model.ttftSeconds.coerceAtLeast(0.15))
+                    } else 0.0
+                    return@flatMap listOf(
+                        RankedModel(
+                            rank = 0,
+                            performanceRank = 0,
+                            valueRank = 0,
+                            model = model,
+                            performanceScore = 0.0,
+                            valueScore = 0.0,
+                            speedScore = speedScore,
+                            isParetoOptimal = false,
+                            normalizedScores = emptyMap(),
+                            coveredBenchmarks = 0,
+                            totalSelectedBenchmarks = activeBenchmarks.size,
+                            effortProfile = null
+                        )
+                    )
+                }
+                return@flatMap emptyList()
             }
 
-            val valueScore = computeValueScore(performanceScore, model.blendedPricePer1M)
+            val basePerformanceScore = if (covered > 0) {
+                val observedAvg = weightedSum / coveredWeight
+                val missingWeight = (totalPossibleWeight - coveredWeight).coerceAtLeast(0.0)
+                // Anchor missing ("N/D") benchmarks conservatively so partial coverage cannot jump ahead
+                // of stronger fully-evaluated models.
+                if (missingWeight > 0.0) {
+                    val prior = referenceAnchor(model)
+                    ((weightedSum + missingWeight * min(observedAvg, prior)) / totalPossibleWeight).coerceIn(5.0, 100.0)
+                } else {
+                    observedAvg.coerceIn(5.0, 100.0)
+                }
+            } else {
+                (fallbackBenchLeader!! + blOffset).coerceIn(5.0, 100.0)
+            }
+
             val speedScore = computeSpeedScore(model.outputTokensPerSec, model.ttftSeconds)
 
-            RankedModel(
-                rank = 0,
-                performanceRank = 0,
-                valueRank = 0,
-                model = model,
-                performanceScore = performanceScore,
-                valueScore = valueScore,
-                speedScore = speedScore,
-                isParetoOptimal = false,
-                normalizedScores = normMap,
-                coveredBenchmarks = covered,
-                totalSelectedBenchmarks = activeBenchmarks.size
-            )
+            // Expand individual measured reasoning levels when enabled in OVERALL view
+            val measuredLevels = model.reasoningLevels.filter { it.benchLeaderIndex != null || it.aaIndexV51 != null }
+            if (config.expandReasoningLevels && isOverallDomain && measuredLevels.size >= 2) {
+                val bestAnchor = measuredLevels.maxOfOrNull {
+                    it.benchLeaderIndex ?: (it.aaIndexV51!! + aaOffset)
+                } ?: basePerformanceScore
+                measuredLevels.map { lvl ->
+                    val lvlAnchor = lvl.benchLeaderIndex ?: (lvl.aaIndexV51!! + aaOffset)
+                    val delta = lvlAnchor - bestAnchor
+                    val lvlPerf = (basePerformanceScore + delta).coerceIn(5.0, 100.0)
+                    val effectiveCost = lvl.costPerTaskUsd?.takeIf { it > 0.0 }
+                    val lvlValue = if (effectiveCost != null) {
+                        val surplus = max(1.0, lvlPerf - 48.0)
+                        val costFactor = (effectiveCost + 0.12).pow(0.42)
+                        ((surplus / costFactor) * 1.45).coerceIn(5.0, 100.0)
+                    } else {
+                        computeValueScore(lvlPerf, model.blendedPricePer1M)
+                    }
+                    RankedModel(
+                        rank = 0,
+                        performanceRank = 0,
+                        valueRank = 0,
+                        model = model,
+                        performanceScore = lvlPerf,
+                        valueScore = lvlValue,
+                        speedScore = speedScore,
+                        isParetoOptimal = false,
+                        normalizedScores = normMap,
+                        coveredBenchmarks = covered,
+                        totalSelectedBenchmarks = activeBenchmarks.size,
+                        effortProfile = lvl
+                    )
+                }
+            } else {
+                listOf(
+                    RankedModel(
+                        rank = 0,
+                        performanceRank = 0,
+                        valueRank = 0,
+                        model = model,
+                        performanceScore = basePerformanceScore,
+                        valueScore = computeValueScore(basePerformanceScore, model.blendedPricePer1M),
+                        speedScore = speedScore,
+                        isParetoOptimal = false,
+                        normalizedScores = normMap,
+                        coveredBenchmarks = covered,
+                        totalSelectedBenchmarks = activeBenchmarks.size,
+                        effortProfile = model.bestReasoningProfile
+                    )
+                )
+            }
         }
 
-        val perfRankById = scored.sortedByDescending { it.performanceScore }
-            .mapIndexed { idx, rm -> rm.model.id to (idx + 1) }.toMap()
-        val valRankById = scored.sortedByDescending { it.valueScore }
-            .mapIndexed { idx, rm -> rm.model.id to (idx + 1) }.toMap()
+        val perfRankByKey = scored.sortedByDescending { it.performanceScore }
+            .mapIndexed { idx, rm -> rm.entryKey to (idx + 1) }.toMap()
+        val valRankByKey = scored.sortedByDescending { it.valueScore }
+            .mapIndexed { idx, rm -> rm.entryKey to (idx + 1) }.toMap()
         val paretoIds = computeParetoFrontierIds(scored)
 
         val enriched = scored.map { rm ->
             rm.copy(
-                performanceRank = perfRankById[rm.model.id] ?: 0,
-                valueRank = valRankById[rm.model.id] ?: 0,
+                performanceRank = perfRankByKey[rm.entryKey] ?: 0,
+                valueRank = valRankByKey[rm.entryKey] ?: 0,
                 isParetoOptimal = rm.model.id in paretoIds
             )
         }

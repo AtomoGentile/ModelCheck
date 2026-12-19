@@ -79,12 +79,13 @@ jobs:
 
           App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) firmata con chiave persistente e aggiornamenti automatici in-app.
 
-          ### Novità in questa Beta (v1.2.0-beta.3)
-          - **Eliminati tutti i moltiplicatori `0.5x`**: ogni benchmark selezionato pesa ora sempre esattamente **`1x`** in modo trasparente. Con **Esclusione automatica duplicati** attiva, selezionare un indice composito (es. *AA Coding Agent*) deseleziona automaticamente il sotto-benchmark già incluso (*Terminal-Bench 4.1*) con avviso immediato.
-          - **Calibrazione additiva trasparente (pendenza 1:1)**: rimossa la distorsione sulle pendenze; punteggi coerenti e proporzionati in tutte le 6 sezioni di dominio (*Generale, Coding, Ragionamento puro senza AA Index, Scienza, Enterprise, Chat*).
-          - **Anti-cherry-picking sui campi `N/D`**: in *Coding* e *Scienza* i modelli con copertura parziale (`2/3` o `1/2`) non possono più scavalcare modelli più forti testati su tutti i benchmark.
-          - **Formula Qualità / Prezzo ricalibrata**: premia realmente i campioni di efficienza (*Kimi K3.1 Pro, DeepSeek V4 Pro, DeepSeek V4.1 Flash*) invece dei flagship da `$16/1M`.
-          - **Aggiornamento diretto in-place** da `v1.2.0-beta.2` tramite l'updater in-app (stessa firma persistente `SHA-256: E8:E1:20:7A:...`).
+          ### Novità in questa Beta (v1.3.0-beta.1)
+          - **33 modelli verificati (snapshot 19 Dic 2026)**: aggiunta l'intera gamma Google mancante (**Gemini Helium**, **Gemini 4 Hydrogen**, **Gemini 3.8 / 3.6 / 3.5 Flash**, **Gemini 3.5 Flash-Lite**, **Gemini 3.1 Pro**, **Gemma 4 31B**) oltre a **GPT-6.2 Astra**, **GPT-6.1 Sol/Terra**, **Qwen4 Max**, **Mistral 5 Flash**, **Mistral Large 4**, **GLM-5.3 Flash** e il checkpoint **DeepSeek V4.1 Flash 1017**.
+          - **Auto-inserimento nuovi modelli e checkpoint**: all'avvio dell'app e ad ogni sync live, i nuovi modelli e i checkpoint datati (es. `1214`, `1017`, `1029`) rilevati su **OpenRouter** e **Artificial Analysis API** entrano automaticamente in classifica con badge **`NUOVO` / `CKPT`**, senza sovrascrivere i checkpoint precedenti (`N/D` onesto se in attesa di benchmark).
+          - **Punteggi & Prezzi corretti dalle fonti ufficiali**: aggiornati **AA Intelligence Index v5.1** (18 Dic 2026), **Vals Index v2.3** (17 Dic 2026), **LMArena Text Elo** (scala reale 1445–1535 senza saturazione a 100), **LiveBench 2.0** (16 Dic 2026), **Terminal-Bench 4.1 AA** e **BenchLeader Index v1.9** (19 Dic 2026).
+          - **Livelli di Ragionamento**: nuova scheda dedicata nel dettaglio modello con punteggio, costo/task, token/task e tempo per ogni livello (`none` / `minimal` / `low` / `medium` / `high` / `xhigh` / `max`), più il toggle **Livelli** per espandere ogni configurazione direttamente in classifica.
+          - **UI ripulita e leggibile**: classifica subito visibile in apertura, righe minimali a 2 linee, chip rapidi (*Livelli, Flash & Lite, Google, Open, Grafici*) e grafici/sintesi richiamabili con un tap.
+          - **Aggiornamento diretto in-place** da `v1.2.x` tramite l'updater in-app (stessa firma persistente).
           EOF
 
           gh release create "$TAG" "$APK_FILE" \

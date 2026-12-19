@@ -28,7 +28,7 @@ enum class DomainSection(
         titleIt = "Generale",
         subtitleIt = "5 valutatori indipendenti senza sovrapposizioni",
         benchmarkIds = setOf("aa_intel", "vals_index", "lmarena", "livebench", "swe_pro"),
-        siteMappingIt = "AA Index v5 · Vals Index v2.3 · LMArena · LiveBench 2.0 · SWE-bench Pro"
+        siteMappingIt = "AA Index v5.1 · Vals v2.3 · LMArena · LiveBench 2.0 · SWE-bench Pro"
     ),
     CODING(
         id = "coding",
@@ -97,6 +97,19 @@ enum class RankingViewMode(
 }
 
 @Serializable
+data class ReasoningEffortProfile(
+    val level: String,                  // "none", "minimal", "low", "medium", "high", "xhigh", "max"
+    val labelIt: String,                // Italian display label
+    val isDefault: Boolean = false,
+    val isBest: Boolean = false,
+    val aaIndexV51: Double? = null,     // Artificial Analysis Intelligence Index v5.1 at this level
+    val benchLeaderIndex: Double? = null, // BenchLeader Index v1.9 at this level
+    val costPerTaskUsd: Double? = null, // Average cost per task ($) at this level
+    val tokensPerTaskK: Double? = null, // Average output tokens (thousands) per task
+    val timePerTaskMinutes: Double? = null // Average time per task (minutes)
+)
+
+@Serializable
 data class BenchmarkSource(
     val id: String,
     val name: String,
@@ -154,7 +167,12 @@ data class AiModel(
     val caveatsIt: List<String>,
     val openRouterId: String? = null,
     val aaSlug: String? = null,
-    val accentHex: Long = 0xFF4F46E5
+    val accentHex: Long = 0xFF4F46E5,
+    val tier: String = "Frontier",
+    val reasoningLevels: List<ReasoningEffortProfile> = emptyList(),
+    val statusNoteIt: String? = null,
+    val isAutoDiscovered: Boolean = false,
+    val isCheckpoint: Boolean = false
 ) {
     val blendedPricePer1M: Double
         get() = (3.0 * inputPricePer1M + outputPricePer1M) / 4.0
@@ -164,6 +182,22 @@ data class AiModel(
 
     val cheapestProvider: ProviderEndpoint?
         get() = providers.minByOrNull { it.blendedPricePer1M }
+
+    val bestReasoningProfile: ReasoningEffortProfile?
+        get() = reasoningLevels.firstOrNull { it.isBest }
+            ?: reasoningLevels.maxByOrNull { it.benchLeaderIndex ?: it.aaIndexV51 ?: Double.NEGATIVE_INFINITY }
+
+    val isFlashTier: Boolean
+        get() = tier.equals("Flash", ignoreCase = true) ||
+            tier.equals("Flash-Lite", ignoreCase = true) ||
+            name.contains("Flash", ignoreCase = true) ||
+            name.contains("Lite", ignoreCase = true) ||
+            name.contains("Luna", ignoreCase = true) ||
+            name.contains("Haiku", ignoreCase = true) ||
+            name.contains("Nano", ignoreCase = true) ||
+            name.contains("Ember", ignoreCase = true) ||
+            name.contains("Helium", ignoreCase = true) ||
+            name.contains("Hydrogen", ignoreCase = true)
 }
 
 /**

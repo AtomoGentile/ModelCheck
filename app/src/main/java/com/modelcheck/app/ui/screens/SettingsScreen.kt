@@ -779,7 +779,8 @@ fun SettingsScreen(
                     )
                     HorizontalDivider()
                     val sources = listOf(
-                        "Artificial Analysis" to "artificialanalysis.ai — Intelligence Index v5.0.2, Coding Agent Index, velocità & TTFT",
+                        "Artificial Analysis" to "artificialanalysis.ai — Intelligence Index v5.1 (18 Dic 2026), velocità & TTFT",
+                        "BenchLeader" to "benchleader.com — Index v1.9 per livello di ragionamento (78 benchmark, 60 editori)",
                         "Vals AI" to "vals.ai — Vals Index v2.3 (Finanza/Legal/Coding/Tax) & Vals Science Index",
                         "Arena Intelligence (LMArena)" to "arena.ai — Text Arena preferenze umane cieche Elo",
                         "LiveBench 2.0" to "livebench.ai — Valutazione long-horizon anti-contaminazione",

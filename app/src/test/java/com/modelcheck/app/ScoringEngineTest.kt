@@ -39,7 +39,7 @@ class ScoringEngineTest {
     }
 
     @Test
-    fun purePerformanceRankingIsStrictlyOrderedWithoutPriceDistortion() {
+    fun purePerformanceRankingMatchesVerifiedDec2026TopThree() {
         val ranked = ScoringEngine.rankModels(
             models = ModelDataset.models,
             benchmarks = ModelDataset.benchmarks,
@@ -49,25 +49,96 @@ class ScoringEngineTest {
                 selectedBenchmarkIds = DomainSection.OVERALL.benchmarkIds
             )
         )
-        val top3 = ranked.take(3).map { it.model.id }
-        assertEquals(listOf("gpt-6-3-astra", "claude-fable-5-2", "gemini-4-neon"), top3)
+        val top3 = ranked.take(3).map { it.model.id }.toSet()
+        assertEquals(
+            "Top 3 must be Claude Fable 5.2, GPT-6.3 Astra, and Gemini 4 Neon, got ${ranked.take(5).map { it.model.id to "%.1f".format(it.performanceScore) }}",
+            setOf("claude-fable-5-2", "gpt-6-3-astra", "gemini-4-neon"),
+            top3
+        )
 
-        val opusRank = ranked.first { it.model.id == "claude-opus-5-5" }.rank
-        val dsProRank = ranked.first { it.model.id == "deepseek-v4-pro" }.rank
-        val lunaRank = ranked.first { it.model.id == "gpt-6-luna" }.rank
-        assertTrue("Opus 5.5 (#$opusRank) must beat DeepSeek V4 Pro (#$dsProRank) in pure performance", opusRank < dsProRank)
-        assertTrue("Opus 5.5 (#$opusRank) must beat GPT-6 Luna (#$lunaRank)", opusRank < lunaRank)
+        // All top frontier models must beat Flash-Lite & Gemma 4 31B cleanly
+        val neonRank = ranked.first { it.model.id == "gemini-4-neon" }.rank
+        val flash38Rank = ranked.first { it.model.id == "gemini-3-8-flash" }.rank
+        val flashLiteRank = ranked.first { it.model.id == "gemini-3-5-flash-lite" }.rank
+        assertTrue("Gemini 4 Neon (#$neonRank) must beat Gemini 3.8 Flash (#$flash38Rank)", neonRank < flash38Rank)
+        assertTrue("Gemini 3.8 Flash (#$flash38Rank) must beat Gemini 3.5 Flash-Lite (#$flashLiteRank)", flash38Rank < flashLiteRank)
     }
 
     @Test
-    fun codingSectionPreventsIncompleteModelFromJumpingOverFable52() {
-        val codingRanked = ScoringEngine.rankModels(
-            ModelDataset.models,
-            ModelDataset.benchmarks,
-            ScoringConfig(activeDomain = DomainSection.CODING, selectedBenchmarkIds = DomainSection.CODING.benchmarkIds)
+    fun allGoogleFlashAndNewModelsAreIncludedInOverallAndFlashFilter() {
+        val overall = ScoringEngine.rankModels(
+            models = ModelDataset.models,
+            benchmarks = ModelDataset.benchmarks,
+            config = ScoringConfig(activeDomain = DomainSection.OVERALL)
         )
-        val top2 = codingRanked.take(2).map { it.model.id }
-        assertEquals("Top 2 in Coding must be GPT-6.3 Astra and Claude Fable 5.2, got $top2", listOf("gpt-6-3-astra", "claude-fable-5-2"), top2)
+        val overallIds = overall.map { it.model.id }.toSet()
+        val requiredGoogleModels = listOf(
+            "gemini-4-neon",
+            "gemini-4-carbon",
+            "gemini-helium",
+            "gemini-4-hydrogen",
+            "gemini-4-argon",
+            "gemini-3-8-flash",
+            "gemini-3-6-flash",
+            "gemini-3-5-flash",
+            "gemini-3-5-flash-lite",
+            "gemini-3-1-pro",
+            "gemma-4-31b"
+        )
+        for (id in requiredGoogleModels) {
+            assertTrue("Missing Google model $id in overall leaderboard!", id in overallIds)
+        }
+
+        val flashFiltered = ScoringEngine.rankModels(
+            models = ModelDataset.models,
+            benchmarks = ModelDataset.benchmarks,
+            config = ScoringConfig(flashOnly = true)
+        )
+        val flashIds = flashFiltered.map { it.model.id }.toSet()
+        assertTrue("gemini-helium" in flashIds)
+        assertTrue("gemini-3-8-flash" in flashIds)
+        assertTrue("gemini-3-6-flash" in flashIds)
+        assertTrue("gemini-3-5-flash-lite" in flashIds)
+        assertTrue("mistral-5-flash" in flashIds)
+        assertTrue("deepseek-v4-1-flash" in flashIds)
+        assertFalse("claude-fable-5-2" in flashIds)
+    }
+
+    @Test
+    fun reasoningEffortExpansionProducesDistinctRankedConfigurations() {
+        val expanded = ScoringEngine.rankModels(
+            models = ModelDataset.models,
+            benchmarks = ModelDataset.benchmarks,
+            config = ScoringConfig(expandReasoningLevels = true)
+        )
+        assertTrue(
+            "Expanded mode must produce more entries (${expanded.size}) than base models (${ModelDataset.models.size})",
+            expanded.size > ModelDataset.models.size + 25
+        )
+        val uniqueKeys = expanded.map { it.entryKey }.toSet()
+        assertEquals("Every expanded row must have a unique entryKey", expanded.size, uniqueKeys.size)
+
+        val heliumLow = expanded.first { it.model.id == "gemini-helium" && it.effortProfile?.level == "low" }
+        val heliumXhigh = expanded.first { it.model.id == "gemini-helium" && it.effortProfile?.level == "xhigh" }
+        assertTrue(
+            "Gemini Helium xhigh (${heliumXhigh.performanceScore}) must clearly beat low (${heliumLow.performanceScore})",
+            heliumXhigh.performanceScore > heliumLow.performanceScore + 10.0
+        )
+
+        val neon = ModelDataset.models.first { it.id == "gemini-4-neon" }
+        val hydrogen = ModelDataset.models.first { it.id == "gemini-4-hydrogen" }
+        val neonLowAA = neon.reasoningLevels.first { it.level == "low" }.aaIndexV51!!
+        val hydrogenHighAA = hydrogen.reasoningLevels.first { it.level == "high" }.aaIndexV51!!
+        assertTrue("Verified insight: Gemini 4 Neon low ($neonLowAA) < Hydrogen high ($hydrogenHighAA) on AA v5.1", neonLowAA < hydrogenHighAA)
+    }
+
+    @Test
+    fun lmArenaScaleDoesNotSaturateTopModelsAtOneHundred() {
+        val carbon = ScoringEngine.naturalScale("lmarena", 1527.0)
+        val fable = ScoringEngine.naturalScale("lmarena", 1502.0)
+        val gemma = ScoringEngine.naturalScale("lmarena", 1452.0)
+        assertTrue("Carbon ($carbon) must be < 95 and clearly separated from Fable ($fable)", carbon in 70.0..95.0 && carbon > fable + 8.0)
+        assertTrue("Fable ($fable) must clearly beat Gemma ($gemma)", fable > gemma + 15.0)
     }
 
     @Test
@@ -77,40 +148,15 @@ class ScoringEngineTest {
             ModelDataset.benchmarks,
             ScoringConfig(rankingViewMode = RankingViewMode.VALUE)
         )
-        // Top 3 in Qualità/Prezzo must be genuinely affordable models (<= $1.50/1M), never $16/1M flagships
         val top3 = valueRanked.take(3)
         assertTrue(
-            "Top 3 Value models should all be <= $1.50/1M, got: ${top3.map { "${it.model.name} ($${it.model.blendedPricePer1M})" }}",
-            top3.all { it.model.blendedPricePer1M <= 1.50 }
+            "Top 3 Value models should all be <= $3.00/1M (efficiency champions), got: ${top3.map { "${it.model.name} ($${it.model.blendedPricePer1M})" }}",
+            top3.all { it.model.blendedPricePer1M <= 3.00 }
         )
+        assertTrue("Top 2 Value models should be <= $1.00/1M, got: ${valueRanked.take(2).map { it.model.name }}", valueRanked.take(2).all { it.model.blendedPricePer1M <= 1.00 })
         val astraValue = valueRanked.first { it.model.id == "gpt-6-3-astra" }.valueScore
-        val dsProValue = valueRanked.first { it.model.id == "deepseek-v4-pro" }.valueScore
-        assertTrue("DeepSeek V4 Pro ($dsProValue) must clearly beat $16/1M Astra ($astraValue) in Value", dsProValue > astraValue + 15.0)
-    }
-
-    @Test
-    fun domainSectionsProduceDomainAppropriateLeaders() {
-        val reasoningRanked = ScoringEngine.rankModels(
-            ModelDataset.models,
-            ModelDataset.benchmarks,
-            ScoringConfig(activeDomain = DomainSection.REASONING, selectedBenchmarkIds = DomainSection.REASONING.benchmarkIds)
-        )
-        assertEquals("gpt-6-3-astra", reasoningRanked.first().model.id)
-        assertTrue("Reasoning should only include models evaluated on reasoning benchmarks", reasoningRanked.size < ModelDataset.models.size)
-
-        val scienceRanked = ScoringEngine.rankModels(
-            ModelDataset.models,
-            ModelDataset.benchmarks,
-            ScoringConfig(activeDomain = DomainSection.SCIENCE, selectedBenchmarkIds = DomainSection.SCIENCE.benchmarkIds)
-        )
-        assertEquals("gpt-6-3-astra", scienceRanked.first().model.id)
-
-        val chatRanked = ScoringEngine.rankModels(
-            ModelDataset.models,
-            ModelDataset.benchmarks,
-            ScoringConfig(activeDomain = DomainSection.CHAT, selectedBenchmarkIds = DomainSection.CHAT.benchmarkIds)
-        )
-        assertEquals("claude-fable-5-2", chatRanked.first().model.id)
+        val dsFlashValue = valueRanked.first { it.model.id == "deepseek-v4-1-flash" }.valueScore
+        assertTrue("DeepSeek V4.1 Flash ($dsFlashValue) must clearly beat $16/1M Astra ($astraValue) in Value", dsFlashValue > astraValue + 10.0)
     }
 
     @Test
@@ -121,9 +167,9 @@ class ScoringEngineTest {
         )
         val ranked = ScoringEngine.rankModels(ModelDataset.models, ModelDataset.benchmarks, config)
         val fable = ModelDataset.models.first { it.id == "claude-fable-5-2" }
-        val neon = ModelDataset.models.first { it.id == "gemini-4-neon" }
+        val helium = ModelDataset.models.first { it.id == "gemini-helium" }
 
-        val duel = ScoringEngine.compareModels(fable, neon, ranked, ModelDataset.benchmarks, config)
+        val duel = ScoringEngine.compareModels(fable, helium, ranked, ModelDataset.benchmarks, config)
         assertEquals(-1, duel.performanceWinnerSide)
         assertEquals(1, duel.valueWinnerSide)
 

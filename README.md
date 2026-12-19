@@ -4,10 +4,11 @@
 
 ## Funzionalità principali
 
-- **Aggregazione multi-valutatore (8 benchmark indipendenti)**:
-  - **Artificial Analysis**: AA Intelligence Index v5.0.2 & AA Coding Agent Index
-  - **Vals AI**: Vals Index v2.2 & Vals Finanza/Legale
-  - **Arena Intelligence (LMArena)**: Text Arena Elo
+- **Aggregazione multi-valutatore (snapshot 19 Dic 2026)**:
+  - **Artificial Analysis**: AA Intelligence Index v5.1 (18 Dic 2026) & AA Coding Agent Index
+  - **BenchLeader**: Index v1.9 per livello di ragionamento (`none` / `minimal` / `low` / `medium` / `high` / `xhigh` / `max`)
+  - **Vals AI**: Vals Index v2.3 & Vals Science Index
+  - **Arena Intelligence (LMArena)**: Text Arena Elo (style control)
   - **SWE-bench Pro** (ingegneria software reale)
   - **LiveBench 2.0** (valutazione long-horizon anti-contaminazione)
   - **Frontier Science (HLE-Diamond / CritPt v2)**

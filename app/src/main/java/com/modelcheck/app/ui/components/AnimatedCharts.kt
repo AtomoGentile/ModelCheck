@@ -479,15 +479,17 @@ fun DuelCapabilityRadarChart(
 
     fun extractDomainAxes(rm: RankedModel): List<Float> {
         val s = rm.model.scores
-        val gen = s["aa_intel"]?.let { (it - 30.0) / 38.0 } ?: 0.14
-        val ent = s["vals_index"]?.let { (it - 45.0) / 31.0 } ?: 0.14
+        val gen = s["aa_intel"]?.let { (it - 15.0) / 50.0 }
+            ?: s["benchleader"]?.let { (it - 45.0) / 45.0 }
+            ?: 0.14
+        val ent = s["vals_index"]?.let { (it - 45.0) / 30.0 } ?: 0.14
         val chat = listOfNotNull(
-            s["lmarena"]?.let { (it - 1310.0) / 130.0 },
+            s["lmarena"]?.let { (it - 1445.0) / 90.0 },
             s["livebench_language"]?.let { (it - 55.0) / 37.0 }
         ).takeIf { it.isNotEmpty() }?.average() ?: 0.14
         val coding = listOfNotNull(
-            s["swe_pro"]?.let { (it - 55.0) / 45.0 },
-            s["livebench_coding"]?.let { (it - 55.0) / 41.0 },
+            s["swe_pro"]?.let { (it - 55.0) / 43.0 },
+            s["livebench_coding"]?.let { (it - 55.0) / 37.0 },
             s["terminal_bench"]?.let { (it - 35.0) / 37.0 }
         ).takeIf { it.isNotEmpty() }?.average() ?: 0.14
         val sci = listOfNotNull(
@@ -495,7 +497,7 @@ fun DuelCapabilityRadarChart(
             s["terminal_bench_science"]?.let { (it - 35.0) / 50.0 }
         ).takeIf { it.isNotEmpty() }?.average() ?: 0.14
         val reas = listOfNotNull(
-            s["livebench_reasoning"]?.let { (it - 50.0) / 45.0 },
+            s["livebench_reasoning"]?.let { (it - 50.0) / 46.0 },
             s["hle_diamond"]?.let { (it - 15.0) / 43.0 }
         ).takeIf { it.isNotEmpty() }?.average() ?: 0.14
 

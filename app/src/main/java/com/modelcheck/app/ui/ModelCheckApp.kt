@@ -109,20 +109,19 @@ fun ModelCheckApp(
                             state = state,
                             onSelectDomain = viewModel::selectDomain,
                             onSelectViewMode = viewModel::selectRankingViewMode,
+                            onToggleFlashOnly = viewModel::toggleFlashOnly,
+                            onToggleOpenWeights = viewModel::toggleOpenWeightsOnly,
+                            onToggleCreator = viewModel::toggleCreatorFilter,
+                            onToggleExpandReasoning = viewModel::toggleExpandReasoningLevels,
                             onOpenBenchmarkSheet = { viewModel.openBenchmarkSheet(true) },
-                            onOpenNotifications = { activeTab = MainTab.SETTINGS },
                             onSearchChange = viewModel::updateSearchQuery,
                             onSortChange = viewModel::updateSortOption,
                             onToggleCharts = viewModel::toggleCharts,
-                            onSyncLive = viewModel::syncLiveData,
+                            onSyncLive = { viewModel.syncLiveData() },
                             onRefreshAiNarrative = viewModel::refreshLeaderboardAiCommentary,
                             onModelClick = { viewModel.openModelDetail(it) },
                             onCompareModel = { modelId ->
                                 viewModel.launchDuelWithModel(modelId)
-                                activeTab = MainTab.COMPARE
-                            },
-                            onCompareTopTwo = { firstId, secondId ->
-                                viewModel.setMatchup(firstId, secondId)
                                 activeTab = MainTab.COMPARE
                             },
                             onClearFilters = viewModel::clearSecondaryFilters
@@ -142,7 +141,7 @@ fun ModelCheckApp(
 
                         MainTab.SETTINGS -> SettingsScreen(
                             state = state,
-                            onSyncLive = viewModel::syncLiveData,
+                            onSyncLive = { viewModel.syncLiveData() },
                             onUpdateDataKeys = viewModel::updateDataKeys,
                             onSelectAiProvider = viewModel::updateAiProvider,
                             onSaveAiCredentials = viewModel::updateAiCredentials,

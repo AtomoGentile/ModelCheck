@@ -288,55 +288,95 @@ fun RankedModelCard(
     val animScore by animateFloatAsState(
         targetValue = (activeScore / 100.0).toFloat().coerceIn(0f, 1f),
         animationSpec = spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow),
-        label = "row_score_${item.model.id}_${viewMode.id}"
+        label = "row_score_${item.entryKey}_${viewMode.id}"
     )
 
     val rankBg = when (item.rank) {
-        1 -> Color(0xFFFFD54F).copy(alpha = 0.25f)
-        2 -> Color(0xFFB0BEC5).copy(alpha = 0.26f)
-        3 -> Color(0xFFFFAB91).copy(alpha = 0.26f)
-        else -> MaterialTheme.colorScheme.surfaceContainerHighest
+        1 -> Color(0xFFFFD54F).copy(alpha = 0.28f)
+        2 -> Color(0xFFB0BEC5).copy(alpha = 0.28f)
+        3 -> Color(0xFFFFAB91).copy(alpha = 0.28f)
+        else -> Color.Transparent
     }
     val rankFg = when (item.rank) {
-        1 -> Color(0xFFB26A00)
-        2 -> Color(0xFF455A64)
-        3 -> Color(0xFF9A3412)
+        1 -> Color(0xFF9A5B00)
+        2 -> Color(0xFF37474F)
+        3 -> Color(0xFF8C2D12)
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    Card(
+    val effort = item.effortProfile
+    val model = item.model
+    val isUnscoredLive = item.performanceScore <= 0.0 && model.isAutoDiscovered
+    val scoreColor = when {
+        isUnscoredLive -> MaterialTheme.colorScheme.onSurfaceVariant
+        viewMode == RankingViewMode.PERFORMANCE -> MaterialTheme.colorScheme.primary
+        viewMode == RankingViewMode.VALUE -> MaterialTheme.colorScheme.secondary
+        else -> MaterialTheme.colorScheme.tertiary
+    }
+    val primaryDisplay = when {
+        isUnscoredLive && viewMode != RankingViewMode.SPEED -> "N/D"
+        viewMode == RankingViewMode.PERFORMANCE -> String.format(Locale.US, "%.1f", item.performanceScore)
+        viewMode == RankingViewMode.VALUE -> "${item.valueScore.toInt()}"
+        else -> if (model.outputTokensPerSec > 0.0) "${model.outputTokensPerSec.toInt()}" else "N/D"
+    }
+    val secondaryRight = when {
+        viewMode == RankingViewMode.SPEED -> if (model.ttftSeconds > 0.0) "TTFT ${String.format(Locale.US, "%.2fs", model.ttftSeconds)}" else "Live"
+        effort?.costPerTaskUsd != null && effort.costPerTaskUsd > 0.0 ->
+            "${ScoringEngine.formatPrice(effort.costPerTaskUsd)}/task"
+        model.blendedPricePer1M > 0.0 -> "${ScoringEngine.formatPrice(model.blendedPricePer1M)}/M"
+        else -> "Free/TBD"
+    }
+
+    val metaParts = buildList {
+        add(model.creator)
+        add(ScoringEngine.formatContext(model.contextWindowTokens))
+        if (model.openWeights) add("Open")
+        else if (model.isFlashTier) add("Flash")
+        if (isUnscoredLive) {
+            add("In attesa bench")
+        } else if (viewMode == RankingViewMode.PERFORMANCE) {
+            if (item.coveredBenchmarks == 0) add("Rif.")
+            else if (item.coveredBenchmarks < item.totalSelectedBenchmarks) {
+                add("${item.coveredBenchmarks}/${item.totalSelectedBenchmarks}")
+            }
+        } else if (viewMode == RankingViewMode.VALUE) {
+            add("Prest. ${String.format(Locale.US, "%.0f", item.performanceScore)}")
+        } else {
+            add("tok/s")
+        }
+    }
+
+    Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(28.dp)
                         .clip(CircleShape)
                         .background(rankBg),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "#${item.rank}",
+                        text = if (isUnscoredLive) "•" else "${item.rank}",
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
-                        color = if (item.rank <= 3) rankFg else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = rankFg
                     )
                 }
 
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(8.dp))
 
                 CreatorAvatar(
-                    creator = item.model.creator,
-                    accentHex = item.model.accentHex,
-                    size = 38.dp
+                    creator = model.creator,
+                    accentHex = model.accentHex,
+                    size = 34.dp
                 )
 
                 Spacer(modifier = Modifier.width(10.dp))
@@ -347,30 +387,35 @@ fun RankedModelCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = item.model.name,
-                            style = MaterialTheme.typography.titleMedium,
+                            text = model.name,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
                         )
-                        if (item.isParetoOptimal) {
+                        if (effort != null) {
                             MiniBadge(
-                                text = "Pareto",
+                                text = effort.level,
+                                bg = effortBadgeBg(effort.level),
+                                fg = effortBadgeFg(effort.level)
+                            )
+                        } else if (model.isAutoDiscovered) {
+                            MiniBadge(
+                                text = if (model.isCheckpoint) "CKPT" else "NUOVO",
                                 bg = MaterialTheme.colorScheme.secondaryContainer,
                                 fg = MaterialTheme.colorScheme.onSecondaryContainer
                             )
-                        }
-                        if (item.model.openWeights) {
-                            Icon(
-                                imageVector = Icons.Rounded.LockOpen,
-                                contentDescription = "Open Weights",
-                                tint = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.size(14.dp)
+                        } else if (model.isCheckpoint) {
+                            MiniBadge(
+                                text = "CKPT",
+                                bg = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                fg = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${item.model.creator} · ${item.model.bestForTag}",
+                        text = metaParts.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -378,102 +423,57 @@ fun RankedModelCard(
                     )
                 }
 
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(10.dp))
 
                 Column(horizontalAlignment = Alignment.End) {
-                    val primaryDisplay = when (viewMode) {
-                        RankingViewMode.PERFORMANCE -> String.format(Locale.US, "%.1f", item.performanceScore)
-                        RankingViewMode.VALUE -> "${item.valueScore.toInt()}"
-                        RankingViewMode.SPEED -> "${item.model.outputTokensPerSec.toInt()}"
-                    }
-                    val secondaryDisplay = when (viewMode) {
-                        RankingViewMode.PERFORMANCE -> if (item.coveredBenchmarks < item.totalSelectedBenchmarks) {
-                            "${item.coveredBenchmarks}/${item.totalSelectedBenchmarks} bench"
-                        } else {
-                            "Valore #${item.valueRank}"
-                        }
-                        RankingViewMode.VALUE -> "Prest. #${item.performanceRank}"
-                        RankingViewMode.SPEED -> "tok/s"
-                    }
-                    val scoreColor = when (viewMode) {
-                        RankingViewMode.PERFORMANCE -> MaterialTheme.colorScheme.primary
-                        RankingViewMode.VALUE -> MaterialTheme.colorScheme.secondary
-                        RankingViewMode.SPEED -> MaterialTheme.colorScheme.tertiary
-                    }
                     Text(
                         text = primaryDisplay,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                         color = scoreColor
                     )
                     Text(
-                        text = secondaryDisplay,
+                        text = secondaryRight,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (viewMode == RankingViewMode.PERFORMANCE && item.coveredBenchmarks < item.totalSelectedBenchmarks) {
-                            MaterialTheme.colorScheme.tertiary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(6.dp))
-
-                FilledTonalIconButton(
-                    onClick = onCompareClick,
-                    modifier = Modifier.size(34.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.CompareArrows,
-                        contentDescription = "Confronta in 1v1",
-                        modifier = Modifier.size(18.dp)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             LinearProgressIndicator(
                 progress = { animScore },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(6.dp)
+                    .height(4.dp)
                     .clip(RoundedCornerShape(99.dp)),
                 color = when (viewMode) {
-                    RankingViewMode.PERFORMANCE -> Color(item.model.accentHex)
+                    RankingViewMode.PERFORMANCE -> Color(model.accentHex)
                     RankingViewMode.VALUE -> MaterialTheme.colorScheme.secondary
                     RankingViewMode.SPEED -> MaterialTheme.colorScheme.tertiary
                 },
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 strokeCap = StrokeCap.Round
             )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                MetricPill(
-                    icon = Icons.Rounded.Payments,
-                    text = "${ScoringEngine.formatPrice(item.model.blendedPricePer1M)}/1M"
-                )
-                MetricPill(
-                    icon = Icons.Rounded.Bolt,
-                    text = "${item.model.outputTokensPerSec.toInt()} tok/s"
-                )
-                MetricPill(
-                    icon = Icons.Rounded.Hub,
-                    text = "${item.model.providers.size} fornitori"
-                )
-                Text(
-                    text = ScoringEngine.formatContext(item.model.contextWindowTokens),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
         }
     }
+}
+
+@Composable
+fun effortBadgeBg(level: String): Color = when (level.lowercase(Locale.US)) {
+    "max", "xhigh" -> MaterialTheme.colorScheme.primaryContainer
+    "high" -> MaterialTheme.colorScheme.secondaryContainer
+    "medium" -> MaterialTheme.colorScheme.surfaceContainerHighest
+    else -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f)
+}
+
+@Composable
+fun effortBadgeFg(level: String): Color = when (level.lowercase(Locale.US)) {
+    "max", "xhigh" -> MaterialTheme.colorScheme.onPrimaryContainer
+    "high" -> MaterialTheme.colorScheme.onSecondaryContainer
+    "medium" -> MaterialTheme.colorScheme.onSurfaceVariant
+    else -> MaterialTheme.colorScheme.onTertiaryContainer
 }
 
 @Composable

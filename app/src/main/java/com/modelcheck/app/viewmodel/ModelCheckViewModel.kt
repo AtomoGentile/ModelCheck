@@ -57,7 +57,7 @@ data class ModelCheckUiState(
     val comparison: ComparisonResult? = null,
     val detailModelId: String? = null,
     val showBenchmarkSheet: Boolean = false,
-    val showCharts: Boolean = true,
+    val showCharts: Boolean = false,
     val leaderboardCommentary: AiCommentaryState = AiCommentaryState(),
     val duelCommentary: AiCommentaryState = AiCommentaryState(),
     val syncState: DataSyncState = DataSyncState(),
@@ -70,13 +70,15 @@ data class ModelCheckUiState(
 ) {
     val detailRankedModel: RankedModel?
         get() = detailModelId?.let { id ->
-            rankedModels.firstOrNull { it.model.id == id }
+            rankedModels.filter { it.model.id == id }.maxByOrNull { it.performanceScore }
                 ?: allModels.firstOrNull { it.id == id }?.let { model ->
                     ScoringEngine.rankModels(
                         allModels,
                         benchmarks,
                         scoringConfig.copy(
                             openWeightsOnly = false,
+                            flashOnly = false,
+                            expandReasoningLevels = false,
                             selectedCreators = emptySet(),
                             maxBlendedPrice = null,
                             minTokensPerSec = null,
@@ -99,11 +101,11 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
 
     private val _models = MutableStateFlow(ModelDataset.models)
     private val _scoringConfig = MutableStateFlow(ScoringConfig())
-    private val _modelAId = MutableStateFlow("gpt-6-3-astra")
-    private val _modelBId = MutableStateFlow("claude-fable-5-2")
+    private val _modelAId = MutableStateFlow("claude-fable-5-2")
+    private val _modelBId = MutableStateFlow("gpt-6-3-astra")
     private val _detailModelId = MutableStateFlow<String?>(null)
     private val _showBenchmarkSheet = MutableStateFlow(false)
-    private val _showCharts = MutableStateFlow(true)
+    private val _showCharts = MutableStateFlow(false)
     private val _syncState = MutableStateFlow(DataSyncState())
     private val _updateState = MutableStateFlow(AppUpdateState(currentVersion = BuildConfig.VERSION_NAME))
     private val _leaderboardAiOverride = MutableStateFlow<AiCommentaryState?>(null)
@@ -145,6 +147,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
             if (initialSettings.autoCheckUpdates) {
                 checkForAppUpdates(manual = false, includeBetaOverride = initialSettings.includeBetaUpdates)
             }
+            syncLiveData(silent = true)
         }
 
         viewModelScope.launch {
@@ -332,6 +335,16 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
         _scoringConfig.update { it.copy(openWeightsOnly = !it.openWeightsOnly) }
     }
 
+    fun toggleFlashOnly() {
+        _leaderboardAiOverride.value = null
+        _scoringConfig.update { it.copy(flashOnly = !it.flashOnly) }
+    }
+
+    fun toggleExpandReasoningLevels() {
+        _leaderboardAiOverride.value = null
+        _scoringConfig.update { it.copy(expandReasoningLevels = !it.expandReasoningLevels) }
+    }
+
     fun toggleCreatorFilter(creator: String) {
         _scoringConfig.update { current ->
             val next = current.selectedCreators.toMutableSet()
@@ -352,6 +365,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
         _scoringConfig.update {
             it.copy(
                 openWeightsOnly = false,
+                flashOnly = false,
                 selectedCreators = emptySet(),
                 maxBlendedPrice = null,
                 minTokensPerSec = null,
@@ -404,7 +418,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
         _modelBId.value = modelBId
     }
 
-    fun syncLiveData() {
+    fun syncLiveData(silent: Boolean = false) {
         if (_syncState.value.isSyncing) return
         val currentSettings = _settings.value
         val previousModels = _models.value
@@ -419,7 +433,7 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
             val timeLabel = SimpleDateFormat("HH:mm", Locale.ITALY).format(Date())
             _syncState.value = DataSyncState(
                 isSyncing = false,
-                lastSyncLabel = "Aggiornato alle $timeLabel · ${outcome.statusNote}",
+                lastSyncLabel = "Live $timeLabel · ${outcome.statusNote}",
                 syncedOpenRouterCount = outcome.openRouterMatches,
                 syncedAaCount = outcome.aaMatches,
                 errorMessage = null
@@ -448,8 +462,14 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                 }
             }
 
-            val alertSuffix = if (firedCount > 0) " · $firedCount avvisi inviati" else ""
-            _snackbarMessage.value = "Sync completata: ${outcome.statusNote}$alertSuffix"
+            if (!silent || outcome.autoAddedCount > 0) {
+                val alertSuffix = if (firedCount > 0) " · $firedCount avvisi inviati" else ""
+                _snackbarMessage.value = if (silent && outcome.autoAddedCount > 0) {
+                    "Aggiunti automaticamente ${outcome.autoAddedCount} nuovi modelli/checkpoint$alertSuffix"
+                } else {
+                    "Sync completata: ${outcome.statusNote}$alertSuffix"
+                }
+            }
         }
     }
 

@@ -202,6 +202,136 @@ fun ModelDetailSheet(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
+            if (model.statusNoteIt != null) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f)
+                ) {
+                    Text(
+                        text = model.statusNoteIt,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
+            }
+
+            // Reasoning Effort Levels Comparison Card
+            if (model.reasoningLevels.isNotEmpty()) {
+                val levels = model.reasoningLevels
+                val useBenchLeader = levels.any { it.benchLeaderIndex != null }
+                val maxLvlScore = levels.mapNotNull {
+                    if (useBenchLeader) it.benchLeaderIndex else it.aaIndexV51
+                }.maxOrNull()?.coerceAtLeast(1.0) ?: 100.0
+
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column {
+                            Text(
+                                text = "Livelli di Ragionamento (${levels.size})",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = if (levels.any { it.benchLeaderIndex != null || it.aaIndexV51 != null }) {
+                                    "Confronto diretto tra qualità, costo/task e token generati"
+                                } else {
+                                    "Livelli supportati via API (benchmark singoli non ancora pubblicati)"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        levels.forEach { lvl ->
+                            val primaryMetric = if (useBenchLeader) lvl.benchLeaderIndex else lvl.aaIndexV51
+                            val metricLabel = when {
+                                lvl.benchLeaderIndex != null && lvl.aaIndexV51 != null ->
+                                    "BL ${String.format(Locale.US, "%.1f", lvl.benchLeaderIndex)} · AA ${String.format(Locale.US, "%.1f", lvl.aaIndexV51)}"
+                                lvl.benchLeaderIndex != null ->
+                                    "BL ${String.format(Locale.US, "%.1f", lvl.benchLeaderIndex)}"
+                                lvl.aaIndexV51 != null ->
+                                    "AA v5.1 ${String.format(Locale.US, "%.1f", lvl.aaIndexV51)}"
+                                else -> "Supportato"
+                            }
+                            val subParts = buildList {
+                                if (lvl.costPerTaskUsd != null) {
+                                    val formatted = if (lvl.costPerTaskUsd == 0.0) "$0.00" else ScoringEngine.formatPrice(lvl.costPerTaskUsd)
+                                    add("$formatted/task")
+                                }
+                                if (lvl.tokensPerTaskK != null) add("${lvl.tokensPerTaskK.toInt()}k tok")
+                                if (lvl.timePerTaskMinutes != null) add("${String.format(Locale.US, "%.1f", lvl.timePerTaskMinutes)} min")
+                            }
+
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        MiniBadge(
+                                            text = lvl.level,
+                                            bg = com.modelcheck.app.ui.components.effortBadgeBg(lvl.level),
+                                            fg = com.modelcheck.app.ui.components.effortBadgeFg(lvl.level)
+                                        )
+                                        Text(
+                                            text = lvl.labelIt,
+                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                fontWeight = if (lvl.isBest) FontWeight.Bold else FontWeight.Medium
+                                            )
+                                        )
+                                        if (lvl.isDefault) {
+                                            Text(
+                                                text = "default",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = metricLabel,
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                        color = if (lvl.isBest) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+
+                                if (primaryMetric != null) {
+                                    LinearProgressIndicator(
+                                        progress = { (primaryMetric / maxLvlScore).toFloat().coerceIn(0.08f, 1f) },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(6.dp)
+                                            .clip(RoundedCornerShape(99.dp)),
+                                        color = if (lvl.isBest) Color(model.accentHex) else MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        strokeCap = StrokeCap.Round
+                                    )
+                                }
+
+                                if (subParts.isNotEmpty()) {
+                                    Text(
+                                        text = subParts.joinToString(" · "),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Key telemetry strip
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -221,19 +351,21 @@ fun ModelDetailSheet(
                 )
             }
 
-            // Benchmarks breakdown
+            // Benchmarks breakdown (verified first, unpublished grouped cleanly below)
+            val measuredSources = benchmarks.filter { model.scores[it.id] != null }
+            val unmeasuredSources = benchmarks.filter { model.scores[it.id] == null }
             Card(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Punteggi nei Valutatori",
+                        text = "Punteggi Verificati (${measuredSources.size}/${benchmarks.size})",
                         style = MaterialTheme.typography.titleMedium
                     )
-                    benchmarks.forEach { source ->
-                        val raw = model.scores[source.id]
-                        val norm = raw?.let { ScoringEngine.normalizeBenchmarkScore(it, source) } ?: 0.0
+                    measuredSources.forEach { source ->
+                        val raw = model.scores[source.id]!!
+                        val norm = ScoringEngine.normalizeBenchmarkScore(raw, source)
                         val isActive = source.id in activeBenchmarkIds
                         Column {
                             Row(
@@ -241,46 +373,41 @@ fun ModelDetailSheet(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = source.name,
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = if (isActive && raw != null) FontWeight.SemiBold else FontWeight.Normal
-                                        )
-                                    )
-                                    if (!isActive) {
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(
-                                            text = "(escluso)",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
                                 Text(
-                                    text = if (raw == null) "N/D" else ScoringEngine.formatBenchmarkVal(raw, source.unit),
+                                    text = source.name,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal
+                                    ),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = ScoringEngine.formatBenchmarkVal(raw, source.unit),
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = when {
-                                        raw == null -> MaterialTheme.colorScheme.onSurfaceVariant
-                                        isActive -> MaterialTheme.colorScheme.primary
-                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
+                                    color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )
                             }
-                            if (raw != null) {
-                                Spacer(modifier = Modifier.height(4.dp))
-                                LinearProgressIndicator(
-                                    progress = { (norm / 100.0).toFloat().coerceIn(0f, 1f) },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(6.dp)
-                                        .clip(RoundedCornerShape(99.dp)),
-                                    color = if (isActive) Color(model.accentHex) else MaterialTheme.colorScheme.outline,
-                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    strokeCap = StrokeCap.Round
-                                )
-                            }
+                            Spacer(modifier = Modifier.height(4.dp))
+                            LinearProgressIndicator(
+                                progress = { (norm / 100.0).toFloat().coerceIn(0f, 1f) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(5.dp)
+                                    .clip(RoundedCornerShape(99.dp)),
+                                color = if (isActive) Color(model.accentHex) else MaterialTheme.colorScheme.outline,
+                                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                strokeCap = StrokeCap.Round
+                            )
                         }
+                    }
+
+                    if (unmeasuredSources.isNotEmpty()) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                        Text(
+                            text = "Non pubblicati (N/D): ${unmeasuredSources.joinToString(", ") { it.shortName }}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

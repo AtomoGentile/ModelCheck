@@ -21,6 +21,8 @@ data class ScoringConfig(
     val benchmarkWeights: Map<String, Float> = emptyMap(),
     val antiDoubleCountingEnabled: Boolean = true,
     val openWeightsOnly: Boolean = false,
+    val flashOnly: Boolean = false,
+    val expandReasoningLevels: Boolean = false,
     val selectedCreators: Set<String> = emptySet(),
     val maxBlendedPrice: Double? = null,
     val minTokensPerSec: Double? = null,
@@ -46,8 +48,12 @@ data class RankedModel(
     val isParetoOptimal: Boolean,    // On Performance vs Cost Pareto frontier
     val normalizedScores: Map<String, Double>,
     val coveredBenchmarks: Int,
-    val totalSelectedBenchmarks: Int
+    val totalSelectedBenchmarks: Int,
+    val effortProfile: ReasoningEffortProfile? = null
 ) {
+    val entryKey: String
+        get() = if (effortProfile != null) "${model.id}_${effortProfile.level}" else model.id
+
     // Primary displayed score matches the active RankingViewMode
     fun scoreFor(mode: RankingViewMode): Double = when (mode) {
         RankingViewMode.PERFORMANCE -> performanceScore
@@ -176,7 +182,7 @@ data class UserSettings(
 
 data class DataSyncState(
     val isSyncing: Boolean = false,
-    val lastSyncLabel: String = "Snapshot verificato · 15 Dic 2026",
+    val lastSyncLabel: String = "Verificato · 19 Dic 2026",
     val syncedOpenRouterCount: Int = 0,
     val syncedAaCount: Int = 0,
     val errorMessage: String? = null
