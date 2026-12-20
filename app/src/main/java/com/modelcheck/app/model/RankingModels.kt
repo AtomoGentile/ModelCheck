@@ -49,7 +49,11 @@ data class RankedModel(
     val normalizedScores: Map<String, Double>,
     val coveredBenchmarks: Int,
     val totalSelectedBenchmarks: Int,
-    val effortProfile: ReasoningEffortProfile? = null
+    val effortProfile: ReasoningEffortProfile? = null,
+    val isExpandedEffort: Boolean = false,
+    val effortSourceLabel: String? = null, // e.g. "AA v5.1" or "BenchLeader" (consistent across all efforts of a model)
+    val effortSourceScore: Double? = null, // Raw score on effortSourceLabel for this exact effort level
+    val effectiveBlendedPricePer1M: Double = model.blendedPricePer1M
 ) {
     val entryKey: String
         get() = if (effortProfile != null) "${model.id}_${effortProfile.level}" else model.id
@@ -182,7 +186,7 @@ data class UserSettings(
 
 data class DataSyncState(
     val isSyncing: Boolean = false,
-    val lastSyncLabel: String = "Verificato · 19 Dic 2026",
+    val lastSyncLabel: String = "Verificato · 20 Dic 2026",
     val syncedOpenRouterCount: Int = 0,
     val syncedAaCount: Int = 0,
     val errorMessage: String? = null

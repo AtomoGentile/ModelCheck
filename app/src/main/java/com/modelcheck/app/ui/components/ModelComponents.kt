@@ -321,7 +321,7 @@ fun RankedModelCard(
     }
     val secondaryRight = when {
         viewMode == RankingViewMode.SPEED -> if (model.ttftSeconds > 0.0) "TTFT ${String.format(Locale.US, "%.2fs", model.ttftSeconds)}" else "Live"
-        effort?.costPerTaskUsd != null && effort.costPerTaskUsd > 0.0 ->
+        item.isExpandedEffort && effort?.costPerTaskUsd != null && effort.costPerTaskUsd > 0.0 ->
             "${ScoringEngine.formatPrice(effort.costPerTaskUsd)}/task"
         model.blendedPricePer1M > 0.0 -> "${ScoringEngine.formatPrice(model.blendedPricePer1M)}/M"
         else -> "Free/TBD"
@@ -335,8 +335,11 @@ fun RankedModelCard(
         if (isUnscoredLive) {
             add("In attesa bench")
         } else if (viewMode == RankingViewMode.PERFORMANCE) {
-            if (item.coveredBenchmarks == 0) add("Rif.")
-            else if (item.coveredBenchmarks < item.totalSelectedBenchmarks) {
+            if (item.isExpandedEffort && item.effortSourceLabel != null && item.effortSourceScore != null) {
+                add("${item.effortSourceLabel} ${String.format(Locale.US, "%.1f", item.effortSourceScore)}")
+            } else if (item.coveredBenchmarks == 0) {
+                add("Rif.")
+            } else if (item.coveredBenchmarks < item.totalSelectedBenchmarks) {
                 add("${item.coveredBenchmarks}/${item.totalSelectedBenchmarks}")
             }
         } else if (viewMode == RankingViewMode.VALUE) {

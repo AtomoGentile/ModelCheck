@@ -176,15 +176,20 @@ fun PerformanceLeaderboardChart(
                     dampingRatio = Spring.DampingRatioLowBouncy,
                     stiffness = Spring.StiffnessLow
                 ),
-                label = "perf_bar_${item.model.id}"
+                label = "perf_bar_${item.entryKey}"
             )
             val accent = Color(item.model.accentHex)
+            val displayLabel = if (item.isExpandedEffort && item.effortProfile != null) {
+                "${item.model.name} (${item.effortProfile.level})"
+            } else {
+                item.model.name
+            }
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable { onModelSelected(item.model.id) }
+                    .clickable { onModelSelected(item.entryKey) }
                     .padding(vertical = 2.dp, horizontal = 2.dp)
             ) {
                 Row(
@@ -203,7 +208,7 @@ fun PerformanceLeaderboardChart(
                             modifier = Modifier.width(24.dp)
                         )
                         Text(
-                            text = item.model.name,
+                            text = displayLabel,
                             style = MaterialTheme.typography.labelLarge.copy(
                                 fontWeight = if (idx < 3) FontWeight.Bold else FontWeight.Medium
                             ),
@@ -258,10 +263,10 @@ fun ParetoFrontierChart(
 ) {
     if (rankedModels.isEmpty()) return
 
-    var selectedId by remember(rankedModels) {
-        mutableStateOf(rankedModels.maxByOrNull { it.valueScore }?.model?.id ?: rankedModels.first().model.id)
+    var selectedKey by remember(rankedModels) {
+        mutableStateOf(rankedModels.maxByOrNull { it.valueScore }?.entryKey ?: rankedModels.first().entryKey)
     }
-    val selected = rankedModels.firstOrNull { it.model.id == selectedId } ?: rankedModels.first()
+    val selected = rankedModels.firstOrNull { it.entryKey == selectedKey } ?: rankedModels.first()
 
     val infiniteTransition = rememberInfiniteTransition(label = "pareto_pulse")
     val pulseScale by infiniteTransition.animateFloat(
@@ -280,7 +285,7 @@ fun ParetoFrontierChart(
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f)
 
     val minPrice = 0.08
-    val maxPrice = max(22.0, rankedModels.maxOf { it.model.blendedPricePer1M } * 1.2)
+    val maxPrice = max(22.0, rankedModels.maxOf { it.effectiveBlendedPricePer1M } * 1.2)
     val minScore = (rankedModels.minOf { it.performanceScore } - 6.0).coerceAtLeast(0.0)
     val maxScore = (rankedModels.maxOf { it.performanceScore } + 4.0).coerceAtMost(100.0)
     val scoreSpan = max(10.0, maxScore - minScore)
@@ -305,7 +310,7 @@ fun ParetoFrontierChart(
                                 (nearest.second.y - tapOffset.y).toDouble()
                             )
                             if (dist < 76.0) {
-                                selectedId = nearest.first.model.id
+                                selectedKey = nearest.first.entryKey
                             }
                         }
                     }
@@ -330,7 +335,7 @@ fun ParetoFrontierChart(
                 }
 
                 fun toOffset(rm: RankedModel): Offset {
-                    val safeP = rm.model.blendedPricePer1M.coerceIn(minPrice, maxPrice)
+                    val safeP = rm.effectiveBlendedPricePer1M.coerceIn(minPrice, maxPrice)
                     val xNorm = (ln(safeP / minPrice) / ln(maxPrice / minPrice)).toFloat().coerceIn(0.04f, 0.96f)
                     val yNorm = ((rm.performanceScore - minScore) / scoreSpan).toFloat().coerceIn(0.06f, 0.94f)
                     return Offset(x = xNorm * w, y = h - yNorm * h)
@@ -343,7 +348,7 @@ fun ParetoFrontierChart(
 
                 val paretoPoints = computed
                     .filter { it.first.isParetoOptimal }
-                    .sortedBy { it.first.model.blendedPricePer1M }
+                    .sortedBy { it.first.effectiveBlendedPricePer1M }
                     .map { it.second }
 
                 if (paretoPoints.size >= 2) {
@@ -364,7 +369,7 @@ fun ParetoFrontierChart(
                 }
 
                 for ((rm, pt) in computed) {
-                    val isSelected = rm.model.id == selected.model.id
+                    val isSelected = rm.entryKey == selected.entryKey
                     val speedRadius = (6.5f + (rm.model.outputTokensPerSec / 65f).toFloat().coerceIn(0f, 7.5f)).dp.toPx()
                     val accent = Color(rm.model.accentHex)
 
@@ -411,8 +416,19 @@ fun ParetoFrontierChart(
 
         Spacer(modifier = Modifier.height(10.dp))
 
+        val selectedTitle = if (selected.isExpandedEffort && selected.effortProfile != null) {
+            "${selected.model.name} (${selected.effortProfile.level}) · Valore #${selected.valueRank}"
+        } else {
+            "${selected.model.name} · Valore #${selected.valueRank}"
+        }
+        val selectedCostText = if (selected.isExpandedEffort && selected.effortProfile?.costPerTaskUsd != null && selected.effortProfile.costPerTaskUsd > 0.0) {
+            "${ScoringEngine.formatPrice(selected.effortProfile.costPerTaskUsd)}/task"
+        } else {
+            "${ScoringEngine.formatPrice(selected.model.blendedPricePer1M)}/1M"
+        }
+
         Surface(
-            onClick = { onModelSelected(selected.model.id) },
+            onClick = { onModelSelected(selected.entryKey) },
             shape = RoundedCornerShape(14.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
@@ -436,13 +452,13 @@ fun ParetoFrontierChart(
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
-                            text = "${selected.model.name} · Valore #${selected.valueRank}",
+                            text = selectedTitle,
                             style = MaterialTheme.typography.titleSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "Prest. ${String.format(Locale.US, "%.1f", selected.performanceScore)} · Valore ${selected.valueScore.toInt()} · ${ScoringEngine.formatPrice(selected.model.blendedPricePer1M)}/1M",
+                            text = "Prest. ${String.format(Locale.US, "%.1f", selected.performanceScore)} · Valore ${selected.valueScore.toInt()} · $selectedCostText",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -490,15 +506,16 @@ fun DuelCapabilityRadarChart(
         val coding = listOfNotNull(
             s["swe_pro"]?.let { (it - 55.0) / 43.0 },
             s["livebench_coding"]?.let { (it - 55.0) / 37.0 },
-            s["terminal_bench"]?.let { (it - 35.0) / 37.0 }
+            s["terminal_bench"]?.let { (it - 35.0) / 37.0 },
+            s["aa_coding"]?.let { (it - 10.0) / 60.0 }
         ).takeIf { it.isNotEmpty() }?.average() ?: 0.14
         val sci = listOfNotNull(
             s["vals_science"]?.let { (it - 35.0) / 40.0 },
-            s["terminal_bench_science"]?.let { (it - 35.0) / 50.0 }
+            s["terminal_bench_science"]?.let { (it - 5.0) / 83.0 }
         ).takeIf { it.isNotEmpty() }?.average() ?: 0.14
         val reas = listOfNotNull(
             s["livebench_reasoning"]?.let { (it - 50.0) / 46.0 },
-            s["hle_diamond"]?.let { (it - 15.0) / 43.0 }
+            s["hle_diamond"]?.let { (it - 10.0) / 75.0 }
         ).takeIf { it.isNotEmpty() }?.average() ?: 0.14
 
         return listOf(gen, ent, chat, coding, sci, reas).map { it.toFloat().coerceIn(0.10f, 1.0f) }

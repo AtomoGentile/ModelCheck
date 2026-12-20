@@ -211,4 +211,152 @@ class ScoringEngineTest {
             assertTrue(speedRanked[i].model.outputTokensPerSec >= speedRanked[i + 1].model.outputTokensPerSec)
         }
     }
+
+    @Test
+    fun effortLevelsUseSingleConsistentSourcePerModelAndHaveZeroInversions() {
+        val expanded = ScoringEngine.rankModels(
+            models = ModelDataset.models,
+            benchmarks = ModelDataset.benchmarks,
+            config = ScoringConfig(
+                activeDomain = DomainSection.OVERALL,
+                expandReasoningLevels = true
+            )
+        )
+
+        val expandedByModel = expanded.filter { it.isExpandedEffort }.groupBy { it.model.id }
+        assertTrue("Expected at least 14 multi-effort models expanded", expandedByModel.size >= 14)
+
+        for ((modelId, entries) in expandedByModel) {
+            val sources = entries.map { it.effortSourceLabel }.toSet()
+            assertEquals(
+                "Model $modelId must use ONE single effort source across all levels, got: $sources",
+                1,
+                sources.size
+            )
+            assertTrue("Model $modelId must declare a non-blank effortSourceLabel", !sources.first().isNullOrBlank())
+            assertTrue("All levels of $modelId must have a numeric effortSourceScore", entries.all { it.effortSourceScore != null })
+
+            // Higher raw score on the consistent effort source must never produce a lower leaderboard score
+            for (a in entries) {
+                for (b in entries) {
+                    val rawA = a.effortSourceScore!!
+                    val rawB = b.effortSourceScore!!
+                    if (rawA > rawB + 0.05) {
+                        assertTrue(
+                            "Effort inversion on $modelId: ${a.effortProfile?.level} ($rawA -> ${a.performanceScore}) " +
+                                "must beat ${b.effortProfile?.level} ($rawB -> ${b.performanceScore})",
+                            a.performanceScore > b.performanceScore
+                        )
+                    }
+                }
+            }
+        }
+
+        // Verify previously inverted flagship models now follow verified monotonic effort curves
+        fun scoreOf(modelId: String, level: String): Double =
+            expanded.first { it.model.id == modelId && it.effortProfile?.level == level }.performanceScore
+
+        assertTrue(scoreOf("claude-fable-5-2", "max") > scoreOf("claude-fable-5-2", "xhigh"))
+        assertTrue(scoreOf("claude-fable-5-2", "xhigh") > scoreOf("claude-fable-5-2", "high"))
+        assertTrue(scoreOf("claude-fable-5-2", "high") > scoreOf("claude-fable-5-2", "medium"))
+        assertTrue(scoreOf("claude-fable-5-2", "medium") > scoreOf("claude-fable-5-2", "low"))
+
+        assertTrue(scoreOf("gpt-6-3-astra", "max") > scoreOf("gpt-6-3-astra", "xhigh"))
+        assertTrue(scoreOf("gpt-6-3-astra", "xhigh") > scoreOf("gpt-6-3-astra", "high"))
+        assertTrue(scoreOf("gpt-6-3-astra", "high") > scoreOf("gpt-6-3-astra", "medium"))
+        assertTrue(scoreOf("gpt-6-3-astra", "medium") > scoreOf("gpt-6-3-astra", "low"))
+
+        assertTrue(scoreOf("gemini-4-carbon", "high") > scoreOf("gemini-4-carbon", "medium"))
+        assertTrue(scoreOf("gemini-4-carbon", "medium") > scoreOf("gemini-4-carbon", "low"))
+
+        assertTrue(scoreOf("gemini-4-neon", "xhigh") > scoreOf("gemini-4-neon", "high"))
+        assertTrue(scoreOf("gemini-4-neon", "high") > scoreOf("gemini-4-neon", "medium"))
+        assertTrue(scoreOf("gemini-4-neon", "medium") > scoreOf("gemini-4-neon", "low"))
+
+        assertTrue(scoreOf("gemini-4-hydrogen", "xhigh") > scoreOf("gemini-4-hydrogen", "high"))
+        assertTrue(scoreOf("gemini-4-hydrogen", "high") > scoreOf("gemini-4-hydrogen", "medium"))
+        assertTrue(scoreOf("gemini-4-hydrogen", "medium") > scoreOf("gemini-4-hydrogen", "low"))
+
+        assertTrue(scoreOf("claude-opus-5-5", "max") > scoreOf("claude-opus-5-5", "xhigh"))
+        assertTrue(scoreOf("claude-opus-5-5", "xhigh") > scoreOf("claude-opus-5-5", "high"))
+    }
+
+    @Test
+    fun peakExpandedEffortMatchesCollapsedScoreAndValueAndDuelUsesPeakEffort() {
+        val collapsedConfig = ScoringConfig(
+            activeDomain = DomainSection.OVERALL,
+            expandReasoningLevels = false
+        )
+        val expandedConfig = collapsedConfig.copy(expandReasoningLevels = true)
+
+        val collapsed = ScoringEngine.rankModels(ModelDataset.models, ModelDataset.benchmarks, collapsedConfig)
+            .associateBy { it.model.id }
+        val expanded = ScoringEngine.rankModels(ModelDataset.models, ModelDataset.benchmarks, expandedConfig)
+        val expandedByModel = expanded.filter { it.isExpandedEffort }.groupBy { it.model.id }
+
+        for ((modelId, entries) in expandedByModel) {
+            val base = collapsed.getValue(modelId)
+            val peakExpanded = entries.maxBy { it.performanceScore }
+            assertEquals(
+                "Peak expanded performance for $modelId must match collapsed score",
+                base.performanceScore,
+                peakExpanded.performanceScore,
+                0.05
+            )
+            assertEquals(
+                "Peak expanded valueScore for $modelId must match collapsed valueScore",
+                base.valueScore,
+                peakExpanded.valueScore,
+                0.05
+            )
+        }
+
+        val fable = ModelDataset.models.first { it.id == "claude-fable-5-2" }
+        val astra = ModelDataset.models.first { it.id == "gpt-6-3-astra" }
+        val duelExpanded = ScoringEngine.compareModels(fable, astra, expanded, ModelDataset.benchmarks, expandedConfig)
+        assertEquals("max", duelExpanded.rankedA.effortProfile?.level)
+        assertEquals("max", duelExpanded.rankedB.effortProfile?.level)
+        assertEquals(collapsed.getValue("claude-fable-5-2").performanceScore, duelExpanded.rankedA.performanceScore, 0.05)
+        assertEquals(collapsed.getValue("gpt-6-3-astra").performanceScore, duelExpanded.rankedB.performanceScore, 0.05)
+    }
+
+    @Test
+    fun scienceReasoningAndChatDomainsArePopulatedAndFairlyRanked() {
+        val science = ScoringEngine.rankModels(
+            models = ModelDataset.models,
+            benchmarks = ModelDataset.benchmarks,
+            config = ScoringConfig(
+                activeDomain = DomainSection.SCIENCE,
+                selectedBenchmarkIds = DomainSection.SCIENCE.benchmarkIds
+            )
+        )
+        val coveredScience = science.filter { it.coveredBenchmarks > 0 }
+        assertTrue("Science domain must have >= 15 covered models, got ${coveredScience.size}", coveredScience.size >= 15)
+        assertEquals("GPT-6.3 Astra (82.9% Terminal-Bench Science) must lead Science", "gpt-6-3-astra", science.first().model.id)
+        assertEquals("Unpopulated vals_science must not inflate totalSelectedBenchmarks", 1, science.first().totalSelectedBenchmarks)
+
+        val reasoning = ScoringEngine.rankModels(
+            models = ModelDataset.models,
+            benchmarks = ModelDataset.benchmarks,
+            config = ScoringConfig(
+                activeDomain = DomainSection.REASONING,
+                selectedBenchmarkIds = DomainSection.REASONING.benchmarkIds
+            )
+        )
+        val coveredReasoning = reasoning.filter { it.coveredBenchmarks > 0 }
+        assertTrue("Reasoning domain must have >= 15 covered models, got ${coveredReasoning.size}", coveredReasoning.size >= 15)
+        assertEquals("Claude Fable 5.2 (81.4% HLE Diamond) must lead Reasoning", "claude-fable-5-2", reasoning.first().model.id)
+
+        val chat = ScoringEngine.rankModels(
+            models = ModelDataset.models,
+            benchmarks = ModelDataset.benchmarks,
+            config = ScoringConfig(
+                activeDomain = DomainSection.CHAT,
+                selectedBenchmarkIds = DomainSection.CHAT.benchmarkIds
+            )
+        )
+        assertEquals("Gemini 4 Carbon (1527 Elo) must lead Chat ahead of Fable (1502 Elo)", "gemini-4-carbon", chat.first().model.id)
+        assertEquals("Unpopulated livebench_language must not inflate Chat totalSelectedBenchmarks", 1, chat.first().totalSelectedBenchmarks)
+    }
 }
+

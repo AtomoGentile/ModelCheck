@@ -20,7 +20,7 @@ import com.modelcheck.app.model.ReasoningEffortProfile
  */
 object ModelDataset {
 
-    const val SNAPSHOT_DATE = "19 Dic 2026"
+    const val SNAPSHOT_DATE = "20 Dic 2026"
 
     val benchmarks: List<BenchmarkSource> = listOf(
         // --- GENERALE / COMPOSITE ---
@@ -187,11 +187,11 @@ object ModelDataset {
             category = BenchmarkCategory.REASONING,
             descriptionIt = "Humanity's Last Exam (subset Diamond): quesiti di ragionamento a livello dottorato.",
             unit = "%",
-            minScale = 15.0,
-            maxScale = 58.0,
+            minScale = 10.0,
+            maxScale = 85.0,
             defaultWeight = 1.0f,
             sourceUrl = "https://agi.safe.ai/",
-            lastUpdated = "Dic 2026",
+            lastUpdated = "19 Dic 2026",
             overlapsWithIds = setOf("aa_intel"),
             overlapNoteIt = "Incluso come uno dei 9 test dentro AA Intelligence Index v5.1."
         ),
@@ -219,11 +219,11 @@ object ModelDataset {
             category = BenchmarkCategory.SCIENCE,
             descriptionIt = "Esperimenti scientifici computazionali in ambiente terminale (fisica, bio, chimica).",
             unit = "%",
-            minScale = 35.0,
-            maxScale = 85.0,
+            minScale = 5.0,
+            maxScale = 88.0,
             defaultWeight = 1.0f,
             sourceUrl = "https://www.tbench.ai/",
-            lastUpdated = "Dic 2026",
+            lastUpdated = "19 Dic 2026",
             overlapsWithIds = setOf("aa_intel"),
             overlapNoteIt = "Incluso come uno dei 9 test dentro AA Intelligence Index v5.1."
         ),
@@ -279,12 +279,15 @@ object ModelDataset {
             outputTokensPerSec = 109.0,
             ttftSeconds = 1.35,
             scores = mapOf(
-                "aa_intel" to 62.0,
+                "aa_intel" to 61.6,
+                "aa_coding" to 58.5,
                 "vals_index" to 70.35,
                 "lmarena" to 1502.0,
                 "livebench" to 85.1,
                 "swe_pro" to 93.0,
                 "terminal_bench" to 65.15,
+                "hle_diamond" to 80.2,
+                "terminal_bench_science" to 73.3,
                 "benchleader" to 86.3
             ),
             providers = listOf(
@@ -293,27 +296,27 @@ object ModelDataset {
                 ProviderEndpoint("Google Vertex AI", 8.00, 40.00, 98.0, 1.42, badge = "EU Region"),
                 ProviderEndpoint("OpenRouter", 8.00, 40.00, 102.0, 1.50)
             ),
-            bestForTag = "#1 AA v5.1 & BenchLeader",
-            taglineIt = "Leader su AA v5.1 (62), BenchLeader (86.3) e SWE-bench Pro (93.0%). Il picco è a xhigh.",
+            bestForTag = "#1 AA v5.1, HLE & BenchLeader",
+            taglineIt = "Leader su AA v5.1 (61.6 a max), BenchLeader (86.3), HLE-Diamond (80.2%) e SWE-bench Pro (93.0%).",
             strengthsIt = listOf(
-                "#1 su AA Intelligence Index v5.1 (62 a max) e BenchLeader Index v1.9 (86.3 a xhigh)",
-                "#1 su SWE-bench Pro (93.0%) e #2 su Vals Index v2.3 (70.35%)",
+                "#1 su AA Intelligence Index v5.1 (61.6 a max) e BenchLeader Index v1.9 (86.3 a xhigh)",
+                "#1 su SWE-bench Pro (93.0%), #1 su HLE-Diamond (80.2%) e #2 su Vals Index v2.3 (70.35%)",
                 "Prezzo piatto $8/$40 su tutta la finestra da 1M token"
             ),
             caveatsIt = listOf(
-                "Costo per task molto alto: $18.26 a xhigh e $32.63 a max (circa 4x più di Astra)",
-                "Passare da xhigh a max aggiunge quasi nulla al punteggio globale (+0.1 pt per raddoppio di spesa)"
+                "Costo per task molto alto: $18.26 a xhigh (59 AA) e $32.63 a max (61.6 AA, circa 4x più di Astra)",
+                "Passare da high ($11/task, 58 AA) a max ($32.63/task, 61.6 AA) quasi triplica spesa e tempi"
             ),
             openRouterId = "anthropic/claude-fable-5.2",
             aaSlug = "claude-fable-5-2",
             accentHex = 0xFFD97706,
             tier = "Frontier",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("low", "Basso", costPerTaskUsd = 3.74, tokensPerTaskK = 46.0, benchLeaderIndex = 78.2),
-                ReasoningEffortProfile("medium", "Medio", costPerTaskUsd = 4.61, tokensPerTaskK = 55.0, benchLeaderIndex = 80.8),
-                ReasoningEffortProfile("high", "Alto", costPerTaskUsd = 11.00, tokensPerTaskK = 122.0, benchLeaderIndex = 80.0),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", isBest = true, isDefault = true, costPerTaskUsd = 18.26, tokensPerTaskK = 199.0, benchLeaderIndex = 86.3),
-                ReasoningEffortProfile("max", "Max", aaIndexV51 = 62.0, costPerTaskUsd = 32.63, tokensPerTaskK = 333.0, benchLeaderIndex = 78.5)
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 51.0, costPerTaskUsd = 3.74, tokensPerTaskK = 46.0, timePerTaskMinutes = 7.0, benchLeaderIndex = 78.2),
+                ReasoningEffortProfile("medium", "Medio", aaIndexV51 = 54.0, costPerTaskUsd = 4.61, tokensPerTaskK = 55.0, timePerTaskMinutes = 8.4, benchLeaderIndex = 80.8),
+                ReasoningEffortProfile("high", "Alto", isDefault = true, aaIndexV51 = 58.0, costPerTaskUsd = 11.00, tokensPerTaskK = 122.0, timePerTaskMinutes = 18.5, benchLeaderIndex = 80.0),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", aaIndexV51 = 59.0, costPerTaskUsd = 18.26, tokensPerTaskK = 199.0, timePerTaskMinutes = 30.1, benchLeaderIndex = 86.3),
+                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 61.6, costPerTaskUsd = 32.63, tokensPerTaskK = 333.0, timePerTaskMinutes = 50.8, benchLeaderIndex = 78.5)
             )
         ),
         AiModel(
@@ -332,11 +335,14 @@ object ModelDataset {
             outputTokensPerSec = 55.0,
             ttftSeconds = 0.92,
             scores = mapOf(
-                "aa_intel" to 61.0,
+                "aa_intel" to 61.5,
+                "aa_coding" to 55.3,
                 "vals_index" to 71.74,
                 "livebench" to 85.0,
                 "livebench_coding" to 88.6,
                 "terminal_bench" to 66.7,
+                "hle_diamond" to 73.9,
+                "terminal_bench_science" to 82.9,
                 "benchleader" to 82.9
             ),
             providers = listOf(
@@ -344,12 +350,12 @@ object ModelDataset {
                 ProviderEndpoint("Azure AI Foundry", 8.00, 40.00, 58.0, 1.02, badge = "Enterprise"),
                 ProviderEndpoint("OpenRouter", 8.00, 40.00, 56.0, 1.05)
             ),
-            bestForTag = "#1 Vals, LiveBench Coding & Fisica",
-            taglineIt = "Leader su Vals v2.3 (71.74%), LiveBench Coding (88.6%) e FrontierPhysics (35.2%).",
+            bestForTag = "#1 Vals, LB Coding & TB Science",
+            taglineIt = "Leader su Vals v2.3 (71.74%), LiveBench Coding (88.6%) e Terminal-Bench Science (82.9%).",
             strengthsIt = listOf(
-                "#1 su Vals Index v2.3 (71.74%), LiveBench 2.0 Coding (88.6%) e FrontierPhysics (35.2%)",
-                "Estremamente più conciso di Fable 5.2: $3.37/task a xhigh vs $18.26",
-                "Ottima scalabilità dal livello low (69.0) a xhigh (82.9)"
+                "#1 su Vals Index v2.3 (71.74%), LiveBench 2.0 Coding (88.6%) e TB-Science (82.9%)",
+                "Estremamente più conciso di Fable 5.2: $8.06/task a max (61.5 AA) e $3.37 a xhigh (59 AA)",
+                "Scala in modo netto e progressivo da low (39 AA) fino a max (61.5 AA)"
             ),
             caveatsIt = listOf(
                 "Throughput di generazione contenuto (55 tok/s medi su AA)",
@@ -360,11 +366,11 @@ object ModelDataset {
             accentHex = 0xFF10B981,
             tier = "Frontier",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("low", "Basso", costPerTaskUsd = 0.408, tokensPerTaskK = 4.0, timePerTaskMinutes = 1.3, benchLeaderIndex = 69.0),
-                ReasoningEffortProfile("medium", "Medio", isDefault = true, costPerTaskUsd = 1.20, tokensPerTaskK = 10.0, benchLeaderIndex = 79.6),
-                ReasoningEffortProfile("high", "Alto", costPerTaskUsd = 2.39, tokensPerTaskK = 17.0, benchLeaderIndex = 82.1),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", isBest = true, costPerTaskUsd = 3.37, tokensPerTaskK = 24.0, benchLeaderIndex = 82.9),
-                ReasoningEffortProfile("max", "Max", aaIndexV51 = 61.0, costPerTaskUsd = 8.06, tokensPerTaskK = 53.0, benchLeaderIndex = 82.1)
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 39.0, costPerTaskUsd = 0.41, tokensPerTaskK = 4.0, timePerTaskMinutes = 1.2, benchLeaderIndex = 69.0),
+                ReasoningEffortProfile("medium", "Medio", isDefault = true, aaIndexV51 = 53.7, costPerTaskUsd = 1.20, tokensPerTaskK = 10.0, timePerTaskMinutes = 3.0, benchLeaderIndex = 79.6),
+                ReasoningEffortProfile("high", "Alto", aaIndexV51 = 58.0, costPerTaskUsd = 2.39, tokensPerTaskK = 17.0, timePerTaskMinutes = 5.1, benchLeaderIndex = 82.1),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", aaIndexV51 = 59.0, costPerTaskUsd = 3.37, tokensPerTaskK = 24.0, timePerTaskMinutes = 7.5, benchLeaderIndex = 82.9),
+                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 61.5, costPerTaskUsd = 8.06, tokensPerTaskK = 52.6, timePerTaskMinutes = 16.4, benchLeaderIndex = 82.1)
             )
         ),
         AiModel(
@@ -384,10 +390,13 @@ object ModelDataset {
             ttftSeconds = 0.85,
             scores = mapOf(
                 "aa_intel" to 59.1,
+                "aa_coding" to 58.6,
                 "vals_index" to 69.76,
                 "lmarena" to 1512.0,
                 "livebench" to 85.7,
                 "terminal_bench" to 65.2,
+                "hle_diamond" to 71.3,
+                "terminal_bench_science" to 70.0,
                 "benchleader" to 82.3
             ),
             providers = listOf(
@@ -395,12 +404,12 @@ object ModelDataset {
                 ProviderEndpoint("Google Vertex AI", 3.00, 15.00, 118.0, 0.90, isOfficial = true, badge = "Enterprise"),
                 ProviderEndpoint("OpenRouter", 3.00, 15.00, 115.0, 1.02)
             ),
-            bestForTag = "#1 LiveBench 2.0 & Best Frontier",
-            taglineIt = "#1 su LiveBench 2.0 (85.7) e AutomationBench 1.5 (89.3%) a $3/$15. Imposta High o Xhigh.",
+            bestForTag = "#1 LiveBench 2.0 & AA Coding",
+            taglineIt = "#1 su LiveBench 2.0 (85.7) e AA Coding Agent (58.6) a $3/$15. Imposta High o Xhigh.",
             strengthsIt = listOf(
-                "#1 su LiveBench 2.0 (85.7) e AutomationBench 1.5 (89.3%)",
+                "#1 su LiveBench 2.0 (85.7) e AA Coding Agent Index (58.6)",
                 "Costa 62.5% meno di Fable 5.2 e Astra ($3/$15 per 1M token)",
-                "Supera persino Carbon su AA v5.1 a livello High (56.8 vs 55.1) ed è quasi 2x più veloce"
+                "Supera persino Carbon su AA v5.1 già a livello High (56.8 vs 55.1) a metà costo/task ($4.39 vs $8.80)"
             ),
             caveatsIt = listOf(
                 "A livello Low scende a 38.8 su AA v5.1 (peggio di Hydrogen High a 46.8!): usalo sempre su High/Xhigh",
@@ -411,10 +420,10 @@ object ModelDataset {
             accentHex = 0xFF2563EB,
             tier = "Frontier",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("low", "Basso", isDefault = true, aaIndexV51 = 38.8, timePerTaskMinutes = 3.5),
-                ReasoningEffortProfile("medium", "Medio", aaIndexV51 = 50.5),
-                ReasoningEffortProfile("high", "Alto", isBest = true, aaIndexV51 = 56.8, timePerTaskMinutes = 14.1, benchLeaderIndex = 82.3),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", aaIndexV51 = 59.1, costPerTaskUsd = 7.52, timePerTaskMinutes = 20.9)
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 38.8, costPerTaskUsd = 1.02, timePerTaskMinutes = 3.5),
+                ReasoningEffortProfile("medium", "Medio", aaIndexV51 = 50.5, costPerTaskUsd = 2.18, timePerTaskMinutes = 7.6),
+                ReasoningEffortProfile("high", "Alto", isDefault = true, aaIndexV51 = 56.8, costPerTaskUsd = 4.39, timePerTaskMinutes = 13.6, benchLeaderIndex = 82.3),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", isBest = true, aaIndexV51 = 59.1, costPerTaskUsd = 7.52, tokensPerTaskK = 158.0, timePerTaskMinutes = 20.3)
             )
         ),
         AiModel(
@@ -436,6 +445,8 @@ object ModelDataset {
                 "vals_index" to 66.91,
                 "lmarena" to 1467.0,
                 "terminal_bench" to 66.2,
+                "hle_diamond" to 72.2,
+                "terminal_bench_science" to 78.6,
                 "benchleader" to 78.7
             ),
             providers = listOf(
@@ -443,11 +454,11 @@ object ModelDataset {
                 ProviderEndpoint("Azure AI Foundry", 8.00, 40.00, 58.0, 1.12, badge = "Enterprise"),
                 ProviderEndpoint("OpenRouter", 8.00, 40.00, 54.0, 1.18)
             ),
-            bestForTag = "Top 4 BenchLeader & Coding",
-            taglineIt = "Ex flagship OpenAI ancora al #4 assoluto su BenchLeader (78.7) e 66.2% su Terminal-Bench 4.1.",
+            bestForTag = "#2 TB-Science & #4 BenchLeader",
+            taglineIt = "Ex flagship OpenAI: #2 su TB-Science (78.6%), 72.2% HLE-Diamond e #4 BenchLeader (78.7).",
             strengthsIt = listOf(
-                "Punteggio solido su BenchLeader (78.7) e Terminal-Bench 4.1 (66.2%)",
-                "66.91% su Vals Index v2.3 con contesto 1.05M"
+                "#2 su Terminal-Bench Science (78.6%) e #3 su HLE-Diamond (72.2%)",
+                "66.91% su Vals Index v2.3 e 66.2% su Terminal-Bench 4.1"
             ),
             caveatsIt = listOf(
                 "Stesso prezzo di GPT-6.3 Astra ($8/$40), che lo supera nettamente su quasi ogni test"
@@ -473,11 +484,16 @@ object ModelDataset {
             outputTokensPerSec = 117.0,
             ttftSeconds = 1.38,
             scores = mapOf(
-                "aa_intel" to 55.0,
+                "aa_intel" to 55.1,
+                "aa_coding" to 58.2,
                 "vals_index" to 68.60,
                 "lmarena" to 1507.0,
+                "livebench" to 82.3,
+                "livebench_coding" to 79.3,
                 "swe_pro" to 89.9,
                 "livebench_reasoning" to 92.2,
+                "hle_diamond" to 67.9,
+                "terminal_bench_science" to 59.0,
                 "benchleader" to 78.6
             ),
             providers = listOf(
@@ -487,25 +503,25 @@ object ModelDataset {
                 ProviderEndpoint("OpenRouter", 4.00, 20.00, 110.0, 1.52)
             ),
             bestForTag = "#1 LB Reasoning & Top 5 Globale",
-            taglineIt = "A pari merito #1 su LiveBench Reasoning (92.2%) e 1507 Elo su LMArena a $4/$20.",
+            taglineIt = "A pari merito #1 su LiveBench Reasoning (92.2%), 89.9% SWE-Pro e 1507 Elo su LMArena a $4/$20.",
             strengthsIt = listOf(
-                "#1 su LiveBench 2.0 Reasoning (92.2%, pari con Qwen4 Max)",
-                "89.9% su SWE-bench Pro e 1507 Elo su LMArena Text",
-                "Scala molto bene da low (65.6) a max (78.6)"
+                "#1 su LiveBench 2.0 Reasoning (92.2%, pari con Qwen4 Max) e 82.3 su LiveBench 2.0",
+                "89.9% su SWE-bench Pro, 67.9% HLE-Diamond e 1507 Elo su LMArena Text",
+                "Scala in modo netto su AA v5.1 da low (31.8) fino a xhigh (54.0) e max (55.1)"
             ),
             caveatsIt = listOf(
-                "A max è molto lento nel primo token e costa $12.22 per task"
+                "A max è lento per task (28.6 min) e costa $12.22/task; xhigh offre 54.0 AA a $7.40/task"
             ),
             openRouterId = "anthropic/claude-opus-5.5",
             aaSlug = "claude-opus-5-5",
             accentHex = 0xFFB45309,
             tier = "Frontier",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("low", "Basso", costPerTaskUsd = 1.16, tokensPerTaskK = 24.0, benchLeaderIndex = 65.6),
-                ReasoningEffortProfile("medium", "Medio", costPerTaskUsd = 2.91, tokensPerTaskK = 53.0, benchLeaderIndex = 71.9),
-                ReasoningEffortProfile("high", "Alto", costPerTaskUsd = 4.17, tokensPerTaskK = 73.0, benchLeaderIndex = 71.8),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", costPerTaskUsd = 7.40, tokensPerTaskK = 125.0, benchLeaderIndex = 77.5),
-                ReasoningEffortProfile("max", "Max", isBest = true, isDefault = true, aaIndexV51 = 55.0, costPerTaskUsd = 12.22, tokensPerTaskK = 202.0, benchLeaderIndex = 78.6)
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 31.8, costPerTaskUsd = 1.16, tokensPerTaskK = 24.0, timePerTaskMinutes = 3.6, benchLeaderIndex = 65.6),
+                ReasoningEffortProfile("medium", "Medio", isDefault = true, aaIndexV51 = 45.0, costPerTaskUsd = 2.91, tokensPerTaskK = 53.0, timePerTaskMinutes = 8.1, benchLeaderIndex = 71.9),
+                ReasoningEffortProfile("high", "Alto", aaIndexV51 = 47.6, costPerTaskUsd = 4.17, tokensPerTaskK = 73.0, timePerTaskMinutes = 11.2, benchLeaderIndex = 71.8),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", aaIndexV51 = 54.0, costPerTaskUsd = 7.40, tokensPerTaskK = 125.0, timePerTaskMinutes = 18.7, benchLeaderIndex = 77.5),
+                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 55.1, costPerTaskUsd = 12.22, tokensPerTaskK = 202.0, timePerTaskMinutes = 28.6, benchLeaderIndex = 78.6)
             )
         ),
         AiModel(
@@ -527,7 +543,10 @@ object ModelDataset {
                 "aa_intel" to 55.1,
                 "vals_index" to 69.27,
                 "lmarena" to 1527.0,
+                "livebench_coding" to 83.3,
                 "terminal_bench" to 66.2,
+                "hle_diamond" to 69.1,
+                "terminal_bench_science" to 64.8,
                 "benchleader" to 78.5
             ),
             providers = listOf(
@@ -540,20 +559,20 @@ object ModelDataset {
             strengthsIt = listOf(
                 "#1 su LMArena Text Elo con style control (1527 Elo) e 69.27% su Vals v2.3",
                 "Tra tutti i Gemini 4, è quello che perde meno abbassando il ragionamento (50.2 a Low vs 55.1 a High)",
-                "66.2% su Terminal-Bench 4.1 e forte su ricerca legale (63.94%)"
+                "66.2% su Terminal-Bench 4.1, 83.3% su LiveBench Coding e 69.1% su HLE-Diamond"
             ),
             caveatsIt = listOf(
                 "Dal 1 Dic 2026 costa $4/$20 (più caro di Gemini 4 Neon $3/$15) e va a ~86 tok/s",
-                "Calato da 60 a 55 in AA v5.1 per via di FrontierPhysics (12.7%)"
+                "Calato da 60 a 55.1 in AA v5.1 per via di FrontierPhysics (12.7%)"
             ),
             openRouterId = "google/gemini-4-carbon",
             aaSlug = "gemini-4-carbon",
             accentHex = 0xFF0EA5E9,
             tier = "Frontier",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("low", "Basso", isDefault = true, aaIndexV51 = 50.2),
-                ReasoningEffortProfile("medium", "Medio", aaIndexV51 = 53.4),
-                ReasoningEffortProfile("high", "Alto", isBest = true, aaIndexV51 = 55.1, timePerTaskMinutes = 25.8, benchLeaderIndex = 78.5)
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 50.2, costPerTaskUsd = 8.01, timePerTaskMinutes = 20.4),
+                ReasoningEffortProfile("medium", "Medio", isDefault = true, aaIndexV51 = 53.4, costPerTaskUsd = 7.53, timePerTaskMinutes = 21.0),
+                ReasoningEffortProfile("high", "Alto", isBest = true, aaIndexV51 = 55.1, costPerTaskUsd = 8.80, tokensPerTaskK = 134.0, timePerTaskMinutes = 24.5, benchLeaderIndex = 78.5)
             )
         ),
 
@@ -577,7 +596,9 @@ object ModelDataset {
                 "aa_intel" to 54.8,
                 "vals_index" to 63.55,
                 "terminal_bench" to 58.1,
-                "benchleader" to 76.2
+                "hle_diamond" to 64.7,
+                "terminal_bench_science" to 59.0,
+                "benchleader" to 76.3
             ),
             providers = listOf(
                 ProviderEndpoint("Google AI Studio", 1.50, 7.50, 256.0, 0.58, isOfficial = true, badge = "Free Tier"),
@@ -589,10 +610,10 @@ object ModelDataset {
             strengthsIt = listOf(
                 "Raggiunge Opus 5.5 su AA v5.1 a xhigh (54.8) a soli $1.50/$7.50 ($3.00 blended)",
                 "Velocissimo (256 tok/s) con free tier disponibile su Google AI Studio",
-                "Ottimo guadagno per raddoppio di spesa (+4.5 pt BenchLeader)"
+                "64.7% su HLE-Diamond e 59.0% su TB-Science a $3.80/task"
             ),
             caveatsIt = listOf(
-                "Enorme divario tra i livelli: 25.1 a Low vs 49.8 a High e 54.8 a Xhigh su AA v5.1",
+                "Enorme divario tra i livelli: 21.0 a Minimal / 25.1 a Low vs 49.8 a High e 54.8 a Xhigh su AA v5.1",
                 "Appena rilasciato: non ancora valutato su LMArena Text (N/D)"
             ),
             openRouterId = "google/gemini-helium",
@@ -601,11 +622,11 @@ object ModelDataset {
             tier = "Flash",
             statusNoteIt = "Nuovo · Sostituisce Hydrogen nell'app Gemini dal 18 Dic 2026",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("minimal", "Minimo", costPerTaskUsd = 0.150, tokensPerTaskK = 11.0, benchLeaderIndex = 55.1),
-                ReasoningEffortProfile("low", "Basso", isDefault = true, aaIndexV51 = 25.1, costPerTaskUsd = 0.209, tokensPerTaskK = 14.0, benchLeaderIndex = 60.1),
-                ReasoningEffortProfile("medium", "Medio", aaIndexV51 = 39.9, costPerTaskUsd = 0.909, tokensPerTaskK = 44.0, benchLeaderIndex = 68.3),
-                ReasoningEffortProfile("high", "Alto", aaIndexV51 = 49.8, costPerTaskUsd = 2.28, tokensPerTaskK = 97.0, benchLeaderIndex = 75.2),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", isBest = true, aaIndexV51 = 54.8, costPerTaskUsd = 3.80, tokensPerTaskK = 166.0, benchLeaderIndex = 76.2)
+                ReasoningEffortProfile("minimal", "Minimo", aaIndexV51 = 21.0, costPerTaskUsd = 0.15, tokensPerTaskK = 11.0, timePerTaskMinutes = 0.8, benchLeaderIndex = 55.1),
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 25.1, costPerTaskUsd = 0.21, tokensPerTaskK = 14.0, timePerTaskMinutes = 1.1, benchLeaderIndex = 60.1),
+                ReasoningEffortProfile("medium", "Medio", aaIndexV51 = 39.9, costPerTaskUsd = 0.91, tokensPerTaskK = 44.0, timePerTaskMinutes = 3.0, benchLeaderIndex = 68.3),
+                ReasoningEffortProfile("high", "Alto", isDefault = true, aaIndexV51 = 49.8, costPerTaskUsd = 2.28, tokensPerTaskK = 97.0, timePerTaskMinutes = 6.4, benchLeaderIndex = 75.2),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", isBest = true, aaIndexV51 = 54.8, costPerTaskUsd = 3.80, tokensPerTaskK = 166.0, timePerTaskMinutes = 11.3, benchLeaderIndex = 76.3)
             )
         ),
         AiModel(
@@ -635,11 +656,11 @@ object ModelDataset {
                 ProviderEndpoint("OpenRouter", 1.50, 7.50, 168.0, 0.78)
             ),
             bestForTag = "Top Efficiency ($2–$5/1M)",
-            taglineIt = "Il modello con il maggior salto per raddoppio di spesa (+4.6 pt) e 67.3% su Vals v2.3.",
+            taglineIt = "Forte su Vals v2.3 (67.3%) e LMArena (1490 Elo) con scaling netto da 22.0 (low) a 49.9 (xhigh) su AA v5.1.",
             strengthsIt = listOf(
-                "Top qualita/prezzo tra i top 10 BenchLeader ($3.00 blended) e 67.30% su Vals v2.3",
+                "Top qualità/prezzo tra i top 10 BenchLeader ($3.00 blended) e 67.30% su Vals v2.3",
                 "1490 Elo su LMArena Text e 177 tok/s con free tier API",
-                "Migliore scalabilità per budget (+4.6 pt BenchLeader per raddoppio spesa)"
+                "Scala in modo netto da low (22.0 AA) a high (46.8) e xhigh (49.9)"
             ),
             caveatsIt = listOf(
                 "Sostituito da Gemini Helium nell'app Gemini, ma resta attivo su API",
@@ -651,10 +672,10 @@ object ModelDataset {
             tier = "Flash",
             statusNoteIt = "Attivo su API (sostituito da Helium nell'app consumer)",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("low", "Basso", isDefault = true, aaIndexV51 = 22.0, costPerTaskUsd = 0.410, tokensPerTaskK = 16.0, benchLeaderIndex = 59.4),
-                ReasoningEffortProfile("medium", "Medio", aaIndexV51 = 36.0, costPerTaskUsd = 0.903, tokensPerTaskK = 45.0, benchLeaderIndex = 70.3),
-                ReasoningEffortProfile("high", "Alto", isBest = true, aaIndexV51 = 46.8, costPerTaskUsd = 2.17, tokensPerTaskK = 96.0, timePerTaskMinutes = 9.1, benchLeaderIndex = 76.3),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", aaIndexV51 = 49.9, costPerTaskUsd = 3.61, tokensPerTaskK = 169.0, benchLeaderIndex = 73.9)
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 22.0, costPerTaskUsd = 0.41, tokensPerTaskK = 16.0, timePerTaskMinutes = 1.5, benchLeaderIndex = 59.4),
+                ReasoningEffortProfile("medium", "Medio", aaIndexV51 = 36.0, costPerTaskUsd = 0.90, tokensPerTaskK = 45.0, timePerTaskMinutes = 4.0, benchLeaderIndex = 70.3),
+                ReasoningEffortProfile("high", "Alto", isDefault = true, aaIndexV51 = 46.8, costPerTaskUsd = 2.17, tokensPerTaskK = 96.0, timePerTaskMinutes = 8.5, benchLeaderIndex = 76.3),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", isBest = true, aaIndexV51 = 49.9, costPerTaskUsd = 3.61, tokensPerTaskK = 169.0, timePerTaskMinutes = 14.1, benchLeaderIndex = 73.9)
             )
         ),
         AiModel(
@@ -673,8 +694,10 @@ object ModelDataset {
             outputTokensPerSec = 158.0,
             ttftSeconds = 0.78,
             scores = mapOf(
-                "aa_intel" to 54.0,
+                "aa_intel" to 53.8,
                 "vals_index" to 65.00,
+                "hle_diamond" to 64.0,
+                "terminal_bench_science" to 67.6,
                 "benchleader" to 75.7
             ),
             providers = listOf(
@@ -683,11 +706,11 @@ object ModelDataset {
                 ProviderEndpoint("OpenRouter", 2.00, 10.00, 154.0, 0.92)
             ),
             bestForTag = "Frontiera Pareto OpenAI ($2/$10)",
-            taglineIt = "54 su AA v5.1 a soli $1.14/task a max (o $0.47 a medium) con listino $2/$10.",
+            taglineIt = "53.8 su AA v5.1 a soli $1.14/task a max (o 47.9 a $0.47 a medium) con listino $2/$10.",
             strengthsIt = listOf(
-                "Occupa la frontiera Pareto AA v5.1: 54 a max per soli $1.14/task",
-                "Già a medium raggiunge 75.4 su BenchLeader spendendo $0.47/task",
-                "65.00% su Vals Index v2.3"
+                "Occupa la frontiera Pareto AA v5.1: 53.8 a max per soli $1.14/task",
+                "Già a medium raggiunge 47.9 AA v5.1 spendendo $0.47/task",
+                "65.00% su Vals Index v2.3, 64.0% HLE-Diamond e 67.6% TB-Science"
             ),
             caveatsIt = listOf(
                 "Distacco da GPT-6.3 Astra sui task scientifici più complessi"
@@ -697,11 +720,11 @@ object ModelDataset {
             accentHex = 0xFF059669,
             tier = "Frontier",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("low", "Basso", costPerTaskUsd = 0.220, tokensPerTaskK = 8.0, benchLeaderIndex = 67.2),
-                ReasoningEffortProfile("medium", "Medio", isDefault = true, costPerTaskUsd = 0.474, tokensPerTaskK = 17.0, benchLeaderIndex = 75.4),
-                ReasoningEffortProfile("high", "Alto", isBest = true, costPerTaskUsd = 0.648, tokensPerTaskK = 24.0, benchLeaderIndex = 75.7),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", costPerTaskUsd = 0.733, tokensPerTaskK = 28.0, benchLeaderIndex = 74.9),
-                ReasoningEffortProfile("max", "Max", aaIndexV51 = 54.0, costPerTaskUsd = 1.14, tokensPerTaskK = 45.0, benchLeaderIndex = 75.5)
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 36.0, costPerTaskUsd = 0.22, tokensPerTaskK = 8.0, timePerTaskMinutes = 2.2, benchLeaderIndex = 67.2),
+                ReasoningEffortProfile("medium", "Medio", isDefault = true, aaIndexV51 = 47.9, costPerTaskUsd = 0.47, tokensPerTaskK = 17.0, timePerTaskMinutes = 4.3, benchLeaderIndex = 75.4),
+                ReasoningEffortProfile("high", "Alto", aaIndexV51 = 51.0, costPerTaskUsd = 0.65, tokensPerTaskK = 24.0, timePerTaskMinutes = 6.0, benchLeaderIndex = 75.7),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", aaIndexV51 = 52.0, costPerTaskUsd = 0.73, tokensPerTaskK = 28.0, timePerTaskMinutes = 7.1, benchLeaderIndex = 74.9),
+                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 53.8, costPerTaskUsd = 1.14, tokensPerTaskK = 45.4, timePerTaskMinutes = 11.4, benchLeaderIndex = 75.5)
             )
         ),
         AiModel(
@@ -725,6 +748,8 @@ object ModelDataset {
                 "lmarena" to 1473.0,
                 "swe_pro" to 81.3,
                 "livebench_reasoning" to 91.6,
+                "hle_diamond" to 53.3,
+                "terminal_bench_science" to 53.3,
                 "benchleader" to 74.3
             ),
             providers = listOf(
@@ -738,7 +763,7 @@ object ModelDataset {
             strengthsIt = listOf(
                 "#4 assoluto su Vals Index v2.3 (69.67%) davanti a Carbon e Opus 5.5",
                 "91.6% su LiveBench 2.0 Reasoning e #1 nella categoria agenti su BenchLeader",
-                "Enorme salto da low (56.1) a max (74.3)"
+                "Enorme salto su AA v5.1 da low (23.0) a high (38.0), xhigh (46.0) e max (52.0)"
             ),
             caveatsIt = listOf(
                 "A max è molto verboso ($12.25/task, 347K token medi per task)"
@@ -748,11 +773,11 @@ object ModelDataset {
             accentHex = 0xFFEA580C,
             tier = "Frontier",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("low", "Basso", costPerTaskUsd = 0.628, tokensPerTaskK = 27.0, benchLeaderIndex = 56.1),
-                ReasoningEffortProfile("medium", "Medio", costPerTaskUsd = 0.941, tokensPerTaskK = 39.0, benchLeaderIndex = 58.4),
-                ReasoningEffortProfile("high", "Alto", costPerTaskUsd = 1.98, tokensPerTaskK = 73.0, benchLeaderIndex = 67.4),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", costPerTaskUsd = 4.96, tokensPerTaskK = 152.0, benchLeaderIndex = 68.9),
-                ReasoningEffortProfile("max", "Max", isBest = true, isDefault = true, aaIndexV51 = 52.0, costPerTaskUsd = 12.25, tokensPerTaskK = 347.0, benchLeaderIndex = 74.3)
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 23.0, costPerTaskUsd = 0.63, tokensPerTaskK = 27.0, timePerTaskMinutes = 3.4, benchLeaderIndex = 56.1),
+                ReasoningEffortProfile("medium", "Medio", aaIndexV51 = 28.0, costPerTaskUsd = 0.94, tokensPerTaskK = 39.0, timePerTaskMinutes = 4.7, benchLeaderIndex = 58.4),
+                ReasoningEffortProfile("high", "Alto", isDefault = true, aaIndexV51 = 38.0, costPerTaskUsd = 1.98, tokensPerTaskK = 73.0, timePerTaskMinutes = 8.7, benchLeaderIndex = 67.4),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", aaIndexV51 = 46.0, costPerTaskUsd = 4.96, tokensPerTaskK = 152.0, timePerTaskMinutes = 18.1, benchLeaderIndex = 68.9),
+                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 52.0, costPerTaskUsd = 12.25, tokensPerTaskK = 347.0, timePerTaskMinutes = 38.0, benchLeaderIndex = 74.3)
             )
         ),
         AiModel(
@@ -813,6 +838,8 @@ object ModelDataset {
                 "aa_intel" to 46.0,
                 "vals_index" to 63.27,
                 "lmarena" to 1512.0,
+                "hle_diamond" to 48.5,
+                "terminal_bench_science" to 37.1,
                 "benchleader" to 71.9
             ),
             providers = listOf(
@@ -892,6 +919,8 @@ object ModelDataset {
                 "aa_intel" to 47.0,
                 "vals_index" to 59.84,
                 "lmarena" to 1474.0,
+                "hle_diamond" to 47.3,
+                "terminal_bench_science" to 57.6,
                 "benchleader" to 70.5
             ),
             providers = listOf(
@@ -902,8 +931,8 @@ object ModelDataset {
             bestForTag = "6 livelli di ragionamento ($2/M)",
             taglineIt = "47 su AA v5.1 con opzioni da Nessuno a Max e costo $0.08–$1.08 per task.",
             strengthsIt = listOf(
-                "Ottimo controllo di spesa: 6 livelli da No Reasoning ($0.269) a Max ($1.08)",
-                "47 su AA v5.1 e 59.84% su Vals Index v2.3"
+                "Ottimo controllo di spesa: 6 livelli da No Reasoning ($0.27) / Low ($0.08) fino a Max ($1.08)",
+                "47 su AA v5.1, 59.84% su Vals Index v2.3 e 57.6% su TB-Science"
             ),
             caveatsIt = listOf(
                 "Inferiore a Gemini Helium e Hydrogen sui benchmark agentici"
@@ -913,12 +942,12 @@ object ModelDataset {
             accentHex = 0xFF34D399,
             tier = "Flash",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("none", "Nessuno", costPerTaskUsd = 0.269, tokensPerTaskK = 12.0, benchLeaderIndex = 57.7),
-                ReasoningEffortProfile("low", "Basso", costPerTaskUsd = 0.078, tokensPerTaskK = 6.0, benchLeaderIndex = 63.0),
-                ReasoningEffortProfile("medium", "Medio", isDefault = true, costPerTaskUsd = 0.204, tokensPerTaskK = 14.0, benchLeaderIndex = 67.4),
-                ReasoningEffortProfile("high", "Alto", costPerTaskUsd = 0.312, tokensPerTaskK = 20.0, benchLeaderIndex = 68.5),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", costPerTaskUsd = 0.459, tokensPerTaskK = 30.0, benchLeaderIndex = 67.3),
-                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 47.0, costPerTaskUsd = 1.08, tokensPerTaskK = 66.0, benchLeaderIndex = 70.5)
+                ReasoningEffortProfile("none", "Nessuno", aaIndexV51 = 28.0, costPerTaskUsd = 0.27, tokensPerTaskK = 12.0, timePerTaskMinutes = 3.7, benchLeaderIndex = 57.7),
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 25.0, costPerTaskUsd = 0.078, tokensPerTaskK = 6.0, timePerTaskMinutes = 1.8, benchLeaderIndex = 63.0),
+                ReasoningEffortProfile("medium", "Medio", isDefault = true, aaIndexV51 = 34.0, costPerTaskUsd = 0.20, tokensPerTaskK = 14.0, timePerTaskMinutes = 4.5, benchLeaderIndex = 67.4),
+                ReasoningEffortProfile("high", "Alto", aaIndexV51 = 38.0, costPerTaskUsd = 0.31, tokensPerTaskK = 20.0, timePerTaskMinutes = 6.4, benchLeaderIndex = 68.5),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", aaIndexV51 = 41.0, costPerTaskUsd = 0.46, tokensPerTaskK = 30.0, timePerTaskMinutes = 9.5, benchLeaderIndex = 67.3),
+                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 47.0, costPerTaskUsd = 1.08, tokensPerTaskK = 66.4, timePerTaskMinutes = 20.8, benchLeaderIndex = 70.5)
             )
         ),
         AiModel(
@@ -937,10 +966,12 @@ object ModelDataset {
             outputTokensPerSec = 152.0,
             ttftSeconds = 0.74,
             scores = mapOf(
-                "aa_intel" to 43.0,
+                "aa_intel" to 43.1,
                 "vals_index" to 61.15,
                 "lmarena" to 1483.0,
                 "terminal_bench" to 68.2,
+                "hle_diamond" to 37.3,
+                "terminal_bench_science" to 34.3,
                 "benchleader" to 69.8
             ),
             providers = listOf(
@@ -950,9 +981,9 @@ object ModelDataset {
                 ProviderEndpoint("OpenRouter", 2.00, 10.00, 152.0, 0.74)
             ),
             bestForTag = "#1 Open Weights & Terminal-Bench",
-            taglineIt = "Campione open-weights assoluto su AA v5.1 (43), BenchLeader (69.8), Terminal-Bench 4.1 (68.2%) e GDP.pdf (50.6%).",
+            taglineIt = "Campione open-weights assoluto su AA v5.1 (43.1), BenchLeader (69.8), Terminal-Bench 4.1 (68.2%) e GDP.pdf (50.6%).",
             strengthsIt = listOf(
-                "#1 open-weights su AA v5.1 (43) e BenchLeader Index v1.9 (69.8)",
+                "#1 open-weights su AA v5.1 (43.1) e BenchLeader Index v1.9 (69.8)",
                 "#1 assoluto su Terminal-Bench 4.1 AA (68.2%) e GDP.pdf v1.1 (50.6%)",
                 "61.15% su Vals Index v2.3 e 1483 Elo su LMArena"
             ),
@@ -983,6 +1014,8 @@ object ModelDataset {
             scores = mapOf(
                 "aa_intel" to 39.0,
                 "livebench_reasoning" to 92.2,
+                "hle_diamond" to 44.9,
+                "terminal_bench_science" to 23.3,
                 "benchleader" to 69.3
             ),
             providers = listOf(
@@ -1070,6 +1103,8 @@ object ModelDataset {
                 "aa_intel" to 38.0,
                 "vals_index" to 61.46,
                 "lmarena" to 1474.0,
+                "hle_diamond" to 33.1,
+                "terminal_bench_science" to 30.5,
                 "benchleader" to 65.5
             ),
             providers = listOf(
@@ -1080,18 +1115,22 @@ object ModelDataset {
             bestForTag = "#1 Open Weights Permissivo",
             taglineIt = "Aggiornamento 14 Dic 2026: 61.46% Vals v2.3, 38 AA v5.1 e 233 tok/s a $0.44/$1.32.",
             strengthsIt = listOf(
-                "#1 open-weights con licenza permissiva su AA v5.1 (38)",
+                "#1 open-weights con licenza permissiva su AA v5.1 (38 a max, 36 a high)",
                 "61.46% su Vals Index v2.3 a soli $0.87 per test",
                 "Velocissimo (233 tok/s medi su AA)"
             ),
             caveatsIt = listOf(
-                "Solo testo (nessuna visione nativa)"
+                "Molto verboso a max (235K token/task)"
             ),
             openRouterId = "deepseek/deepseek-v4.1-flash-1214",
             aaSlug = "deepseek-v4-1-flash-1214",
             accentHex = 0xFF6366F1,
             tier = "Flash",
-            isCheckpoint = true
+            isCheckpoint = true,
+            reasoningLevels = listOf(
+                ReasoningEffortProfile("high", "Alto", isDefault = true, aaIndexV51 = 36.0, costPerTaskUsd = 0.96),
+                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 38.0, costPerTaskUsd = 0.97, tokensPerTaskK = 235.0, timePerTaskMinutes = 16.4, benchLeaderIndex = 65.5)
+            )
         ),
         AiModel(
             id = "deepseek-v4-1-flash-1017",
@@ -1109,19 +1148,20 @@ object ModelDataset {
             outputTokensPerSec = 215.0,
             ttftSeconds = 0.65,
             scores = mapOf(
+                "aa_intel" to 31.0,
                 "vals_index" to 59.70
             ),
             providers = listOf(
                 ProviderEndpoint("DeepSeek Direct", 0.44, 1.32, 215.0, 0.65, isOfficial = true, badge = "Checkpoint 1017"),
                 ProviderEndpoint("OpenRouter", 0.44, 1.32, 195.0, 0.68)
             ),
-            bestForTag = "Checkpoint Precedente (Vals 59.7%)",
-            taglineIt = "Checkpoint precedente al 1214: 59.70% su Vals Index v2.3 ($0.66/test).",
+            bestForTag = "Checkpoint Precedente (AA 31 · Vals 59.7%)",
+            taglineIt = "Checkpoint precedente al 1214: 31 su AA v5.1 e 59.70% su Vals Index v2.3 ($0.66/test).",
             strengthsIt = listOf(
-                "Ottimo per confronti di regressione rispetto al nuovo checkpoint 1214 (59.70% vs 61.46% Vals v2.3)"
+                "Ottimo per confronti di regressione rispetto al nuovo checkpoint 1214 (31 vs 38 AA v5.1; 59.70% vs 61.46% Vals)"
             ),
             caveatsIt = listOf(
-                "Superato dal checkpoint DeepSeek V4.1 Flash 1214 (+1.76 pt su Vals Index v2.3)"
+                "Superato nettamente dal checkpoint DeepSeek V4.1 Flash 1214 (+7 pt AA v5.1, +1.76 pt Vals)"
             ),
             openRouterId = "deepseek/deepseek-v4.1-flash-1017",
             aaSlug = "deepseek-v4-1-flash-1017",
@@ -1147,6 +1187,8 @@ object ModelDataset {
             ttftSeconds = 0.48,
             scores = mapOf(
                 "aa_intel" to 37.0,
+                "hle_diamond" to 32.7,
+                "terminal_bench_science" to 22.9,
                 "benchleader" to 64.5
             ),
             providers = listOf(
@@ -1172,7 +1214,7 @@ object ModelDataset {
             reasoningLevels = listOf(
                 ReasoningEffortProfile("low", "Basso"),
                 ReasoningEffortProfile("high", "Alto", isDefault = true),
-                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 37.0, costPerTaskUsd = 0.83, tokensPerTaskK = 113.0, benchLeaderIndex = 64.5)
+                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 37.0, costPerTaskUsd = 0.99, tokensPerTaskK = 135.0, timePerTaskMinutes = 12.0, benchLeaderIndex = 64.5)
             )
         ),
         AiModel(
@@ -1231,6 +1273,8 @@ object ModelDataset {
             scores = mapOf(
                 "aa_intel" to 34.0,
                 "vals_index" to 57.18,
+                "hle_diamond" to 29.6,
+                "terminal_bench_science" to 20.0,
                 "benchleader" to 63.7
             ),
             providers = listOf(
@@ -1242,7 +1286,7 @@ object ModelDataset {
             bestForTag = "Latenza Minima & 5 Livelli Thinking",
             taglineIt = "34 su AA v5.1 e 57.18% Vals v2.3 a $0.10/$0.50 con primo token in 340 ms.",
             strengthsIt = listOf(
-                "5 livelli di ragionamento da low ($0.184/task) a max ($2.28/task)",
+                "5 livelli di ragionamento AA v5.1 da low (17, $0.18/task) a max (34, $2.28/task)",
                 "57.18% su Vals Index v2.3 nonostante il micro-prezzo $0.10/$0.50"
             ),
             caveatsIt = listOf(
@@ -1253,11 +1297,11 @@ object ModelDataset {
             accentHex = 0xFFF59E0B,
             tier = "Flash",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("low", "Basso", costPerTaskUsd = 0.184, tokensPerTaskK = 40.0, benchLeaderIndex = 53.0),
-                ReasoningEffortProfile("medium", "Medio", costPerTaskUsd = 0.463, tokensPerTaskK = 70.0, benchLeaderIndex = 55.5),
-                ReasoningEffortProfile("high", "Alto", costPerTaskUsd = 0.836, tokensPerTaskK = 109.0, benchLeaderIndex = 60.3),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", costPerTaskUsd = 1.33, tokensPerTaskK = 164.0, benchLeaderIndex = 62.3),
-                ReasoningEffortProfile("max", "Max", isBest = true, isDefault = true, aaIndexV51 = 34.0, costPerTaskUsd = 2.28, tokensPerTaskK = 281.0, benchLeaderIndex = 63.7)
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 17.0, costPerTaskUsd = 0.18, tokensPerTaskK = 40.0, timePerTaskMinutes = 2.9, benchLeaderIndex = 53.0),
+                ReasoningEffortProfile("medium", "Medio", isDefault = true, aaIndexV51 = 22.0, costPerTaskUsd = 0.46, tokensPerTaskK = 70.0, timePerTaskMinutes = 5.1, benchLeaderIndex = 55.5),
+                ReasoningEffortProfile("high", "Alto", aaIndexV51 = 26.0, costPerTaskUsd = 0.84, tokensPerTaskK = 109.0, timePerTaskMinutes = 7.9, benchLeaderIndex = 60.3),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", aaIndexV51 = 31.0, costPerTaskUsd = 1.33, tokensPerTaskK = 164.0, timePerTaskMinutes = 12.0, benchLeaderIndex = 62.3),
+                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 34.0, costPerTaskUsd = 2.28, tokensPerTaskK = 281.0, timePerTaskMinutes = 18.2, benchLeaderIndex = 63.7)
             )
         ),
         AiModel(
@@ -1278,6 +1322,8 @@ object ModelDataset {
             scores = mapOf(
                 "aa_intel" to 37.0,
                 "vals_index" to 61.72,
+                "hle_diamond" to 29.0,
+                "terminal_bench_science" to 27.1,
                 "benchleader" to 63.1
             ),
             providers = listOf(
@@ -1318,7 +1364,9 @@ object ModelDataset {
             ttftSeconds = 0.82,
             scores = mapOf(
                 "aa_intel" to 43.0,
-                "vals_index" to 61.90
+                "vals_index" to 61.90,
+                "hle_diamond" to 43.7,
+                "terminal_bench_science" to 43.3
             ),
             providers = listOf(
                 ProviderEndpoint("MiniMax API", 0.80, 3.10, 145.0, 0.82, isOfficial = true, badge = "Ufficiale"),
@@ -1329,7 +1377,7 @@ object ModelDataset {
             taglineIt = "Pari a Kimi K3.1 Pro su AA v5.1 (43) e 61.90% su Vals Index v2.3 a $0.80/$3.10.",
             strengthsIt = listOf(
                 "43 su AA Intelligence Index v5.1 (pari al #1 open-weights Kimi K3.1 Pro)",
-                "61.90% verificato su Vals Index v2.3 a $2.35/test"
+                "61.90% verificato su Vals Index v2.3, 43.7% HLE-Diamond e 43.3% TB-Science"
             ),
             caveatsIt = listOf(
                 "Non ancora valutato su LMArena Text (N/D)"
@@ -1401,6 +1449,8 @@ object ModelDataset {
             ttftSeconds = 0.95,
             scores = mapOf(
                 "aa_intel" to 34.0,
+                "hle_diamond" to 23.2,
+                "terminal_bench_science" to 11.4,
                 "benchleader" to 61.6
             ),
             providers = listOf(
@@ -1408,13 +1458,13 @@ object ModelDataset {
                 ProviderEndpoint("OpenRouter", 2.00, 10.00, 134.0, 1.08)
             ),
             bestForTag = "GDP.pdf v1.1 (45.2%)",
-            taglineIt = "34 su AA v5.1 e forte su GDP.pdf v1.1 (45.2%). Minima differenza tra low e xhigh.",
+            taglineIt = "34 su AA v5.1 (xhigh), 33 (high) e 28 (low). Forte su GDP.pdf v1.1 (45.2%).",
             strengthsIt = listOf(
                 "45.2% su GDP.pdf v1.1 (top 6 assoluto)",
-                "Coerente tra low (61.2) e xhigh (61.6) su BenchLeader"
+                "3 livelli AA v5.1 misurati: low (28), high (33), xhigh (34)"
             ),
             caveatsIt = listOf(
-                "Passare a xhigh costa 3.5x in più ($14.89 vs $4.28) per solo +0.4 pt BenchLeader",
+                "Passare da high ($11.31, 33 AA) a xhigh ($14.89, 34 AA) costa +32% per solo +1 pt AA",
                 "Non ancora valutato su Vals Index v2.3 e LMArena Text (N/D)"
             ),
             openRouterId = "x-ai/grok-4.7",
@@ -1422,8 +1472,9 @@ object ModelDataset {
             accentHex = 0xFF64748B,
             tier = "Frontier",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("low", "Basso", isDefault = true, costPerTaskUsd = 4.28, tokensPerTaskK = 49.0, benchLeaderIndex = 61.2),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", isBest = true, aaIndexV51 = 34.0, costPerTaskUsd = 14.89, tokensPerTaskK = 119.0, benchLeaderIndex = 61.6)
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 28.0, costPerTaskUsd = 4.28, tokensPerTaskK = 49.0, timePerTaskMinutes = 10.0, benchLeaderIndex = 61.2),
+                ReasoningEffortProfile("high", "Alto", isDefault = true, aaIndexV51 = 33.0, costPerTaskUsd = 11.31, timePerTaskMinutes = 19.4),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", isBest = true, aaIndexV51 = 34.0, costPerTaskUsd = 14.89, tokensPerTaskK = 119.0, timePerTaskMinutes = 23.2, benchLeaderIndex = 61.6)
             )
         ),
         AiModel(
@@ -1516,6 +1567,8 @@ object ModelDataset {
             ttftSeconds = 0.36,
             scores = mapOf(
                 "aa_intel" to 24.0,
+                "hle_diamond" to 22.2,
+                "terminal_bench_science" to 8.6,
                 "benchleader" to 59.6
             ),
             providers = listOf(
@@ -1524,9 +1577,9 @@ object ModelDataset {
                 ProviderEndpoint("OpenRouter", 0.10, 0.50, 285.0, 0.46)
             ),
             bestForTag = "Micro-Costo & 6 Livelli Thinking",
-            taglineIt = "Solo $0.10/$0.50 e fino a $0.27/task a max con 290 tok/s per altissimo volume.",
+            taglineIt = "Solo $0.10/$0.50 e fino a $0.27/task a max (24 AA v5.1) con 290 tok/s per altissimo volume.",
             strengthsIt = listOf(
-                "Ultra-economico: $0.052/task a medium, $0.270/task a max",
+                "Ultra-economico: $0.052/task a medium (16 AA), $0.27/task a max (24 AA)",
                 "290 tok/s e 0.36s TTFT"
             ),
             caveatsIt = listOf(
@@ -1537,12 +1590,12 @@ object ModelDataset {
             accentHex = 0xFF22C55E,
             tier = "Flash-Lite",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("none", "Nessuno", costPerTaskUsd = 0.160, tokensPerTaskK = 14.0, benchLeaderIndex = 43.9),
-                ReasoningEffortProfile("low", "Basso", costPerTaskUsd = 0.00, tokensPerTaskK = 4.0, benchLeaderIndex = 51.0),
-                ReasoningEffortProfile("medium", "Medio", isDefault = true, costPerTaskUsd = 0.052, tokensPerTaskK = 24.0, benchLeaderIndex = 55.4),
-                ReasoningEffortProfile("high", "Alto", costPerTaskUsd = 0.106, tokensPerTaskK = 41.0, benchLeaderIndex = 56.5),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", costPerTaskUsd = 0.160, tokensPerTaskK = 53.0, benchLeaderIndex = 57.8),
-                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 24.0, costPerTaskUsd = 0.270, tokensPerTaskK = 89.0, benchLeaderIndex = 59.6)
+                ReasoningEffortProfile("none", "Nessuno", aaIndexV51 = 9.0, costPerTaskUsd = 0.16, tokensPerTaskK = 14.0, timePerTaskMinutes = 2.2, benchLeaderIndex = 43.9),
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 9.0, costPerTaskUsd = 0.005, tokensPerTaskK = 4.0, timePerTaskMinutes = 0.5, benchLeaderIndex = 51.0),
+                ReasoningEffortProfile("medium", "Medio", isDefault = true, aaIndexV51 = 16.0, costPerTaskUsd = 0.052, tokensPerTaskK = 24.0, timePerTaskMinutes = 3.2, benchLeaderIndex = 55.4),
+                ReasoningEffortProfile("high", "Alto", aaIndexV51 = 19.0, costPerTaskUsd = 0.11, tokensPerTaskK = 41.0, timePerTaskMinutes = 5.3, benchLeaderIndex = 56.5),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", aaIndexV51 = 21.0, costPerTaskUsd = 0.16, tokensPerTaskK = 53.0, timePerTaskMinutes = 6.8, benchLeaderIndex = 57.8),
+                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 24.0, costPerTaskUsd = 0.27, tokensPerTaskK = 89.5, timePerTaskMinutes = 10.8, benchLeaderIndex = 59.6)
             )
         ),
         AiModel(
@@ -1562,7 +1615,9 @@ object ModelDataset {
             ttftSeconds = 0.85,
             scores = mapOf(
                 "aa_intel" to 37.0,
-                "vals_index" to 56.09
+                "vals_index" to 56.09,
+                "hle_diamond" to 36.9,
+                "terminal_bench_science" to 24.8
             ),
             providers = listOf(
                 ProviderEndpoint("Z.AI API", 1.40, 4.40, 135.0, 0.85, isOfficial = true),

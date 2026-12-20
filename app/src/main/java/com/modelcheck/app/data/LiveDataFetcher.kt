@@ -2,6 +2,7 @@ package com.modelcheck.app.data
 
 import com.modelcheck.app.model.AiModel
 import com.modelcheck.app.model.ProviderEndpoint
+import com.modelcheck.app.model.ReasoningEffortProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -233,7 +234,7 @@ class LiveDataFetcher(
             notes += "OpenRouter offline"
         }
 
-        // 3. Optional Artificial Analysis Data API overlay + auto-add evaluated models & checkpoints
+        // 3. Optional Artificial Analysis Data API overlay + effort-aware auto-add
         if (artificialAnalysisApiKey.isNotBlank()) {
             runCatching {
                 val req = Request.Builder()
@@ -248,69 +249,13 @@ class LiveDataFetcher(
                         val body = resp.body?.string().orEmpty()
                         val root = json.parseToJsonElement(body).jsonObject
                         val data = root["data"]?.jsonArray ?: JsonArray(emptyList())
-                        val aaBySlug = mutableMapOf<String, JsonObject>()
-                        val aaByName = mutableMapOf<String, JsonObject>()
+                        val mergeResult = mergeArtificialAnalysisPayload(currentModels, data)
+                        currentModels = mergeResult.models.toMutableList()
+                        aaCount = mergeResult.matchedCount
+                        autoAdded += mergeResult.addedCount
 
-                        for (el in data) {
-                            val obj = el.jsonObject
-                            obj["slug"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US)?.let { aaBySlug[it] = obj }
-                            obj["name"]?.jsonPrimitive?.contentOrNull?.let { aaByName[normalizeKey(it)] = obj }
-                        }
-
-                        val matchedAaSlugs = mutableSetOf<String>()
-                        currentModels = currentModels.map { model ->
-                            val match = model.aaSlug?.lowercase(Locale.US)?.let { slug -> aaBySlug[slug]?.also { matchedAaSlugs += slug } }
-                                ?: aaByName[normalizeKey(model.name)]?.also { obj ->
-                                    obj["slug"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US)?.let { matchedAaSlugs += it }
-                                }
-
-                            if (match != null) {
-                                aaCount++
-                                val evals = match["evaluations"]?.jsonObject
-                                val aaIntel = evals?.get("artificial_analysis_intelligence_index")?.jsonPrimitive?.doubleOrNull
-                                val aaCoding = evals?.get("artificial_analysis_coding_index")?.jsonPrimitive?.doubleOrNull
-                                val tps = match["median_output_tokens_per_second"]?.jsonPrimitive?.doubleOrNull
-                                val ttft = match["median_time_to_first_token_seconds"]?.jsonPrimitive?.doubleOrNull
-                                val pricing = match["pricing"]?.jsonObject
-                                val pIn = pricing?.get("price_1m_input_tokens")?.jsonPrimitive?.doubleOrNull
-                                val pOut = pricing?.get("price_1m_output_tokens")?.jsonPrimitive?.doubleOrNull
-
-                                val newScores = model.scores.toMutableMap()
-                                if (aaIntel != null && aaIntel > 0.0) newScores["aa_intel"] = aaIntel
-                                if (aaCoding != null && aaCoding > 0.0) newScores["aa_coding"] = aaCoding
-
-                                model.copy(
-                                    scores = newScores,
-                                    outputTokensPerSec = tps?.takeIf { it > 0.0 } ?: model.outputTokensPerSec,
-                                    ttftSeconds = ttft?.takeIf { it > 0.0 } ?: model.ttftSeconds,
-                                    inputPricePer1M = pIn?.takeIf { it >= 0.0 } ?: model.inputPricePer1M,
-                                    outputPricePer1M = pOut?.takeIf { it >= 0.0 } ?: model.outputPricePer1M,
-                                    statusNoteIt = if (model.isAutoDiscovered && aaIntel != null) {
-                                        "Auto-aggiunto · Benchmark live da Artificial Analysis"
-                                    } else model.statusNoteIt
-                                )
-                            } else {
-                                model
-                            }
-                        }.toMutableList()
-
-                        // Automatically insert newly evaluated AA models & checkpoints not yet in dataset
-                        val existingIds = currentModels.map { it.id }.toMutableSet()
-                        val aaAdded = mutableListOf<AiModel>()
-                        for (el in data) {
-                            val obj = el.jsonObject
-                            val slug = obj["slug"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US) ?: continue
-                            if (slug in matchedAaSlugs) continue
-                            val built = buildDiscoveredAaModel(obj) ?: continue
-                            if (built.id in existingIds) continue
-                            existingIds += built.id
-                            aaAdded += built
-                        }
-                        currentModels.addAll(aaAdded)
-                        autoAdded += aaAdded.size
-
-                        notes += if (aaAdded.isNotEmpty()) {
-                            "AA API ($aaCount agg., +${aaAdded.size} nuovi)"
+                        notes += if (mergeResult.addedCount > 0) {
+                            "AA API ($aaCount agg., +${mergeResult.addedCount} nuovi)"
                         } else {
                             "AA API ($aaCount agg.)"
                         }
@@ -342,7 +287,7 @@ class LiveDataFetcher(
             "tencent", "stepfun"
         )
         private val IGNORED_SUBSTRINGS = listOf(
-            ":free", ":batch", ":nitro", ":floor", ":extended",
+            ":free", ":batch", ":nitro", ":floor", ":extended", ":thinking",
             "tts", "whisper", "embed", "rerank", "guard", "moderation",
             "realtime", "audio-only", "image-gen", "text-to-image", "text-to-video",
             "s2s", "transcribe"
@@ -470,13 +415,273 @@ class LiveDataFetcher(
             )
         }
 
-        private fun buildDiscoveredAaModel(obj: JsonObject): AiModel? {
-            val slug = obj["slug"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US) ?: return null
-            val name = obj["name"]?.jsonPrimitive?.contentOrNull ?: return null
+        data class AaMergeResult(
+            val models: List<AiModel>,
+            val matchedCount: Int,
+            val addedCount: Int
+        )
+
+        data class ParsedAaEntry(
+            val rawSlug: String,
+            val baseSlug: String,
+            val baseName: String,
+            val effortLevel: String?,
+            val obj: JsonObject
+        )
+
+        private val EFFORT_ORDER = listOf("none", "minimal", "low", "medium", "high", "xhigh", "max")
+
+        private val PAREN_EFFORT_REGEX = Regex(
+            """\s*\(([^)]+)\)\s*$""",
+            RegexOption.IGNORE_CASE
+        )
+
+        private val SLUG_EFFORT_REGEX = Regex(
+            """(?:^|-)(non-reasoning|no-reasoning|minimal|xhigh|medium|high|low|max|none|persistent|adaptive)$""",
+            RegexOption.IGNORE_CASE
+        )
+
+        fun canonicalEffortLevel(token: String): String? {
+            val cleaned = token.lowercase(Locale.US)
+                .substringBefore(",")
+                .trim()
+                .replace("_", "-")
+            return when (cleaned) {
+                "none", "no-reasoning", "non-reasoning", "no reasoning", "off" -> "none"
+                "minimal", "min" -> "minimal"
+                "low" -> "low"
+                "medium", "med" -> "medium"
+                "high" -> "high"
+                "xhigh", "extra-high", "extra high" -> "xhigh"
+                "max" -> "max"
+                else -> null
+            }
+        }
+
+        private fun effortLabelIt(level: String): String = when (level) {
+            "none" -> "Nessuno"
+            "minimal" -> "Minimo"
+            "low" -> "Basso"
+            "medium" -> "Medio"
+            "high" -> "Alto"
+            "xhigh" -> "Extra-Alto"
+            "max" -> "Max"
+            else -> level.replaceFirstChar { it.titlecase(Locale.US) }
+        }
+
+        fun extractBaseAndEffort(slug: String, name: String): ParsedAaEntry {
+            val lowerSlug = slug.lowercase(Locale.US).trim()
+            val trimmedName = name.trim()
+
+            var detectedEffort: String? = null
+            var baseName = trimmedName
+            val parenMatch = PAREN_EFFORT_REGEX.find(trimmedName)
+            if (parenMatch != null) {
+                val inside = parenMatch.groupValues[1]
+                val parsed = canonicalEffortLevel(inside)
+                if (parsed != null || inside.contains("persistent", ignoreCase = true) || inside.contains("adaptive", ignoreCase = true)) {
+                    detectedEffort = parsed
+                    baseName = trimmedName.removeRange(parenMatch.range).trim()
+                }
+            }
+
+            var baseSlug = lowerSlug
+            val slugMatch = SLUG_EFFORT_REGEX.find(lowerSlug)
+            if (slugMatch != null) {
+                val slugToken = slugMatch.groupValues[1]
+                val parsed = canonicalEffortLevel(slugToken)
+                if (detectedEffort == null) detectedEffort = parsed
+                baseSlug = lowerSlug.removeRange(slugMatch.range).trimEnd('-')
+            }
+
+            return ParsedAaEntry(
+                rawSlug = lowerSlug,
+                baseSlug = baseSlug.ifBlank { lowerSlug },
+                baseName = baseName.ifBlank { trimmedName },
+                effortLevel = detectedEffort,
+                obj = JsonObject(emptyMap())
+            )
+        }
+
+        private fun extractEvalPercent(evals: JsonObject?, vararg keys: String): Double? {
+            if (evals == null) return null
+            for (k in keys) {
+                val v = evals[k]?.jsonPrimitive?.doubleOrNull ?: continue
+                if (v <= 0.0) continue
+                return if (v <= 1.0) v * 100.0 else v
+            }
+            return null
+        }
+
+        /**
+         * Merges an Artificial Analysis `/api/v2/data/llms/models` array into [baseModels]:
+         * - Groups effort-suffixed entries (e.g. `claude-fable-5-2-low`, `claude-fable-5-2-max`)
+         *   under a single base model instead of duplicating them as 1-benchmark models.
+         * - Updates matching `reasoningLevels` entries per effort level.
+         * - Updates `scores["aa_intel"]` ONLY with the peak effort's score (never overwrites peak with low/medium).
+         */
+        fun mergeArtificialAnalysisPayload(
+            baseModels: List<AiModel>,
+            data: JsonArray
+        ): AaMergeResult {
+            val parsedEntries = mutableListOf<ParsedAaEntry>()
+            for (el in data) {
+                val obj = el.jsonObject
+                val slug = obj["slug"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US) ?: continue
+                val name = obj["name"]?.jsonPrimitive?.contentOrNull ?: continue
+                val parsed = extractBaseAndEffort(slug, name)
+                parsedEntries += parsed.copy(obj = obj)
+            }
+
+            // Group entries by base slug (and index by normalized base name as fallback)
+            val groupsByBaseSlug = parsedEntries.groupBy { it.baseSlug }
+            val groupsByNormBaseName = parsedEntries.groupBy { normalizeKey(it.baseName) }
+            val matchedRawSlugs = mutableSetOf<String>()
+            var matchedCount = 0
+
+            val updatedModels = baseModels.map { model ->
+                val slugKey = model.aaSlug?.lowercase(Locale.US)?.let { extractBaseAndEffort(it, model.name).baseSlug }
+                val group = slugKey?.let { groupsByBaseSlug[it] }
+                    ?: groupsByNormBaseName[normalizeKey(model.name)]
+
+                if (group.isNullOrEmpty()) {
+                    model
+                } else {
+                    matchedCount++
+                    group.forEach { matchedRawSlugs += it.rawSlug }
+
+                    val newScores = model.scores.toMutableMap()
+                    val levelsByKey = model.reasoningLevels.associateBy { it.level.lowercase(Locale.US) }.toMutableMap()
+
+                    var bestEntry: JsonObject? = null
+                    var bestAaIntel = -1.0
+                    var bestAaCoding: Double? = null
+                    var bestHle: Double? = null
+                    var bestTb: Double? = null
+                    var bestTbSci: Double? = null
+
+                    for (entry in group) {
+                        val evals = entry.obj["evaluations"]?.jsonObject
+                        val aaIntel = evals?.get("artificial_analysis_intelligence_index")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
+                        val aaCoding = evals?.get("artificial_analysis_coding_index")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
+                        val hle = extractEvalPercent(evals, "hle_diamond", "hle")
+                        val tb = extractEvalPercent(evals, "terminalbench_hard", "terminal_bench")
+                        val tbSci = extractEvalPercent(evals, "terminal_bench_science")
+
+                        if (aaIntel != null && aaIntel > bestAaIntel) {
+                            bestAaIntel = aaIntel
+                            bestEntry = entry.obj
+                        }
+                        if (aaCoding != null && (bestAaCoding == null || aaCoding > bestAaCoding)) bestAaCoding = aaCoding
+                        if (hle != null && (bestHle == null || hle > bestHle)) bestHle = hle
+                        if (tb != null && (bestTb == null || tb > bestTb)) bestTb = tb
+                        if (tbSci != null && (bestTbSci == null || tbSci > bestTbSci)) bestTbSci = tbSci
+
+                        val effort = entry.effortLevel
+                        if (effort != null && aaIntel != null) {
+                            val existingLvl = levelsByKey[effort]
+                            levelsByKey[effort] = existingLvl?.copy(aaIndexV51 = aaIntel)
+                                ?: ReasoningEffortProfile(
+                                    level = effort,
+                                    labelIt = effortLabelIt(effort),
+                                    aaIndexV51 = aaIntel
+                                )
+                        }
+                    }
+
+                    // Keep peak aa_intel across updated reasoning levels so a partial payload with only
+                    // low/medium efforts never downgrades a model's verified peak score.
+                    val peakFromLevels = levelsByKey.values.mapNotNull { it.aaIndexV51 }.maxOrNull()
+                    val finalPeakAa = listOfNotNull(
+                        bestAaIntel.takeIf { it > 0.0 },
+                        peakFromLevels
+                    ).maxOrNull()
+
+                    if (finalPeakAa != null && finalPeakAa > 0.0) newScores["aa_intel"] = finalPeakAa
+                    if (bestAaCoding != null) newScores["aa_coding"] = bestAaCoding
+                    if (bestHle != null) newScores["hle_diamond"] = bestHle
+                    if (bestTb != null) newScores["terminal_bench"] = bestTb
+                    if (bestTbSci != null) newScores["terminal_bench_science"] = bestTbSci
+
+                    val updatedLevels = if (levelsByKey.isNotEmpty()) {
+                        val peakLvlAa = levelsByKey.values.mapNotNull { it.aaIndexV51 }.maxOrNull()
+                        levelsByKey.values
+                            .sortedBy { lvl ->
+                                val idx = EFFORT_ORDER.indexOf(lvl.level.lowercase(Locale.US))
+                                if (idx >= 0) idx else EFFORT_ORDER.size
+                            }
+                            .map { lvl ->
+                                if (peakLvlAa != null) {
+                                    lvl.copy(isBest = lvl.aaIndexV51 == peakLvlAa)
+                                } else lvl
+                            }
+                    } else model.reasoningLevels
+
+                    val refObj = bestEntry ?: group.first().obj
+                    val tps = refObj["median_output_tokens_per_second"]?.jsonPrimitive?.doubleOrNull
+                    val ttft = refObj["median_time_to_first_token_seconds"]?.jsonPrimitive?.doubleOrNull
+                    val pricing = refObj["pricing"]?.jsonObject
+                    val pIn = pricing?.get("price_1m_input_tokens")?.jsonPrimitive?.doubleOrNull
+                    val pOut = pricing?.get("price_1m_output_tokens")?.jsonPrimitive?.doubleOrNull
+
+                    model.copy(
+                        scores = newScores,
+                        reasoningLevels = updatedLevels,
+                        outputTokensPerSec = tps?.takeIf { it > 0.0 } ?: model.outputTokensPerSec,
+                        ttftSeconds = ttft?.takeIf { it > 0.0 } ?: model.ttftSeconds,
+                        inputPricePer1M = pIn?.takeIf { it >= 0.0 } ?: model.inputPricePer1M,
+                        outputPricePer1M = pOut?.takeIf { it >= 0.0 } ?: model.outputPricePer1M,
+                        statusNoteIt = if (model.isAutoDiscovered && finalPeakAa != null) {
+                            "Auto-aggiunto · Benchmark live da Artificial Analysis"
+                        } else model.statusNoteIt
+                    )
+                }
+            }.toMutableList()
+
+            // Consolidate genuinely new AA models (grouping all effort variants into ONE AiModel)
+            val existingIds = updatedModels.map { it.id }.toMutableSet()
+            val existingNormNames = updatedModels.map { normalizeKey(it.name) }.toMutableSet()
+            val aaAdded = mutableListOf<AiModel>()
+
+            for ((_, group) in groupsByBaseSlug) {
+                val unmatched = group.filter { it.rawSlug !in matchedRawSlugs }
+                if (unmatched.isEmpty()) continue
+                val built = buildDiscoveredAaModelGroup(unmatched) ?: continue
+                val normBuiltName = normalizeKey(built.name)
+                if (built.id in existingIds || normBuiltName in existingNormNames) continue
+                existingIds += built.id
+                existingNormNames += normBuiltName
+                aaAdded += built
+            }
+
+            updatedModels.addAll(aaAdded)
+            return AaMergeResult(
+                models = updatedModels,
+                matchedCount = matchedCount,
+                addedCount = aaAdded.size
+            )
+        }
+
+        private fun buildDiscoveredAaModelGroup(group: List<ParsedAaEntry>): AiModel? {
+            val scoredEntries = group.mapNotNull { entry ->
+                val aaIntel = entry.obj["evaluations"]?.jsonObject
+                    ?.get("artificial_analysis_intelligence_index")?.jsonPrimitive?.doubleOrNull
+                    ?.takeIf { it > 0.0 } ?: return@mapNotNull null
+                entry to aaIntel
+            }
+            if (scoredEntries.isEmpty()) return null
+
+            val (peakEntry, peakAaIntel) = scoredEntries.maxBy { it.second }
+            val obj = peakEntry.obj
+            val baseSlug = peakEntry.baseSlug
+            val baseName = peakEntry.baseName
+
             val evals = obj["evaluations"]?.jsonObject
-            val aaIntel = evals?.get("artificial_analysis_intelligence_index")?.jsonPrimitive?.doubleOrNull
-                ?.takeIf { it > 0.0 } ?: return null
-            val aaCoding = evals["artificial_analysis_coding_index"]?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
+            val aaCoding = evals?.get("artificial_analysis_coding_index")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
+            val hle = extractEvalPercent(evals, "hle_diamond", "hle")
+            val tb = extractEvalPercent(evals, "terminalbench_hard", "terminal_bench")
+            val tbSci = extractEvalPercent(evals, "terminal_bench_science")
+
             val creatorRaw = obj["model_creator"]?.jsonObject?.get("name")?.jsonPrimitive?.contentOrNull ?: "AI Lab"
             val creator = canonicalLabName(creatorRaw)
             val tps = obj["median_output_tokens_per_second"]?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 } ?: 0.0
@@ -484,16 +689,36 @@ class LiveDataFetcher(
             val pricing = obj["pricing"]?.jsonObject
             val pIn = pricing?.get("price_1m_input_tokens")?.jsonPrimitive?.doubleOrNull?.coerceAtLeast(0.0) ?: 0.0
             val pOut = pricing?.get("price_1m_output_tokens")?.jsonPrimitive?.doubleOrNull?.coerceAtLeast(0.0) ?: 0.0
-            val isCkpt = isCheckpointIdentifier(slug) || isCheckpointIdentifier(name)
+            val isCkpt = isCheckpointIdentifier(baseSlug) || isCheckpointIdentifier(baseName)
 
             val scores = buildMap {
-                put("aa_intel", aaIntel)
+                put("aa_intel", peakAaIntel)
                 if (aaCoding != null) put("aa_coding", aaCoding)
+                if (hle != null) put("hle_diamond", hle)
+                if (tb != null) put("terminal_bench", tb)
+                if (tbSci != null) put("terminal_bench_science", tbSci)
             }
 
+            val effortProfiles = scoredEntries
+                .mapNotNull { (e, score) -> e.effortLevel?.let { it to score } }
+                .groupBy { it.first }
+                .map { (lvl, items) ->
+                    val maxScore = items.maxOf { it.second }
+                    ReasoningEffortProfile(
+                        level = lvl,
+                        labelIt = effortLabelIt(lvl),
+                        isBest = maxScore == peakAaIntel,
+                        aaIndexV51 = maxScore
+                    )
+                }
+                .sortedBy { lvl ->
+                    val idx = EFFORT_ORDER.indexOf(lvl.level)
+                    if (idx >= 0) idx else EFFORT_ORDER.size
+                }
+
             return AiModel(
-                id = "aa-$slug",
-                name = name,
+                id = "aa-$baseSlug",
+                name = baseName,
                 creator = creator,
                 family = creator,
                 releaseDate = "Live AA",
@@ -520,11 +745,12 @@ class LiveDataFetcher(
                 ),
                 bestForTag = if (isCkpt) "Checkpoint Live (AA)" else "Nuovo Modello (AA)",
                 taglineIt = "Aggiunto automaticamente da Artificial Analysis API con punteggio live.",
-                strengthsIt = listOf("AA Intelligence Index live: $aaIntel"),
+                strengthsIt = listOf("AA Intelligence Index live: $peakAaIntel"),
                 caveatsIt = listOf("Altri benchmark esterni non ancora sincronizzati (N/D)"),
-                aaSlug = slug,
+                aaSlug = baseSlug,
                 accentHex = accentForLab(creator),
-                tier = if (name.contains("flash", ignoreCase = true) || name.contains("lite", ignoreCase = true)) "Flash" else "Frontier",
+                tier = if (baseName.contains("flash", ignoreCase = true) || baseName.contains("lite", ignoreCase = true)) "Flash" else "Frontier",
+                reasoningLevels = effortProfiles,
                 statusNoteIt = "Auto-aggiunto · Benchmark live da Artificial Analysis",
                 isAutoDiscovered = true,
                 isCheckpoint = isCkpt

@@ -184,8 +184,14 @@ data class AiModel(
         get() = providers.minByOrNull { it.blendedPricePer1M }
 
     val bestReasoningProfile: ReasoningEffortProfile?
-        get() = reasoningLevels.firstOrNull { it.isBest }
-            ?: reasoningLevels.maxByOrNull { it.benchLeaderIndex ?: it.aaIndexV51 ?: Double.NEGATIVE_INFINITY }
+        get() {
+            reasoningLevels.firstOrNull { it.isBest }?.let { return it }
+            val aaLevels = reasoningLevels.filter { it.aaIndexV51 != null }
+            if (aaLevels.isNotEmpty()) {
+                return aaLevels.maxByOrNull { it.aaIndexV51!! }
+            }
+            return reasoningLevels.maxByOrNull { it.benchLeaderIndex ?: Double.NEGATIVE_INFINITY }
+        }
 
     val isFlashTier: Boolean
         get() = tier.equals("Flash", ignoreCase = true) ||

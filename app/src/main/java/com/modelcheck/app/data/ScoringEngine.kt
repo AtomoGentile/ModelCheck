@@ -84,35 +84,118 @@ object ScoringEngine {
         return (((raw - source.minScale) / span) * 100.0).coerceIn(0.0, 100.0)
     }
 
+    data class CalibrationLine(
+        val meanX: Double,
+        val meanY: Double,
+        val slope: Double
+    ) {
+        fun apply(x: Double): Double = (meanY + (x - meanX) * slope).coerceIn(5.0, 100.0)
+    }
+
+    data class EffortMeasurement(
+        val profile: com.modelcheck.app.model.ReasoningEffortProfile,
+        val rawScore: Double
+    )
+
+    data class ConsistentEffortSeries(
+        val sourceId: String,      // "aa_intel" or "benchleader"
+        val sourceLabel: String,   // "AA v5.1" or "BenchLeader"
+        val entries: List<EffortMeasurement>
+    )
+
     /**
-     * Universal reference capability anchor on a natural 0..100 scale.
-     * Prefers the verified BenchLeader Index v1.9 (78 independent benchmarks,Dec 19 2026)
-     * when available; otherwise aligns AA Intelligence Index v5.1 (+24 offset).
+     * Selects ONE single consistent benchmark source across all reasoning effort levels of a model
+     * so levels of the same model NEVER mix incompatible leaderboards (e.g. AA v5.1 on low/medium
+     * and BenchLeader on high).
+     *
+     * Prefers Artificial Analysis Intelligence Index v5.1 whenever >= 2 effort levels are measured
+     * on AA v5.1, because AA evaluates every effort on the exact same 9-benchmark suite (zero
+     * partial-coverage inversions). Falls back to BenchLeader only when AA v5.1 multi-effort data
+     * is unavailable (e.g. Gemma 4 31B).
      */
-    private fun referenceAnchor(model: AiModel): Double {
-        val bl = model.scores["benchleader"]
-        if (bl != null) return bl.coerceIn(20.0, 98.0)
-        val aa = model.scores["aa_intel"]
-        if (aa != null) return (naturalScale("aa_intel", aa) + 24.0).coerceIn(20.0, 98.0)
-        return 60.0
+    fun selectConsistentEffortSeries(model: AiModel): ConsistentEffortSeries? {
+        val aaEntries = model.reasoningLevels.mapNotNull { lvl ->
+            lvl.aaIndexV51?.let { EffortMeasurement(lvl, it) }
+        }
+        if (aaEntries.size >= 2) {
+            return ConsistentEffortSeries(
+                sourceId = "aa_intel",
+                sourceLabel = "AA v5.1",
+                entries = aaEntries
+            )
+        }
+        val blEntries = model.reasoningLevels.mapNotNull { lvl ->
+            lvl.benchLeaderIndex?.let { EffortMeasurement(lvl, it) }
+        }
+        if (blEntries.size >= 2) {
+            return ConsistentEffortSeries(
+                sourceId = "benchleader",
+                sourceLabel = "BenchLeader",
+                entries = blEntries
+            )
+        }
+        return null
+    }
+
+    private fun fitCalibrationLine(
+        pairs: List<Pair<Double, Double>>,
+        minSlope: Double = 0.45,
+        maxSlope: Double = 1.25
+    ): CalibrationLine {
+        if (pairs.isEmpty()) return CalibrationLine(0.0, 0.0, 1.0)
+        val mx = pairs.map { it.first }.average()
+        val my = pairs.map { it.second }.average()
+        if (pairs.size < 4) {
+            return CalibrationLine(mx, my, 1.0)
+        }
+        val varX = pairs.sumOf { (x, _) -> (x - mx) * (x - mx) }
+        val cov = pairs.sumOf { (x, y) -> (x - mx) * (y - my) }
+        val rawSlope = if (varX > 1e-6) cov / varX else 1.0
+        return CalibrationLine(mx, my, rawSlope.coerceIn(minSlope, maxSlope))
+    }
+
+    private fun fitAaToBenchLeaderLine(models: List<AiModel>): CalibrationLine {
+        val pairs = models.mapNotNull { m ->
+            val aa = m.scores["aa_intel"] ?: return@mapNotNull null
+            val bl = m.scores["benchleader"] ?: return@mapNotNull null
+            naturalScale("aa_intel", aa) to bl
+        }
+        return if (pairs.size >= 4) {
+            fitCalibrationLine(pairs, minSlope = 0.55, maxSlope = 1.20)
+        } else {
+            CalibrationLine(meanX = 45.0, meanY = 71.0, slope = 0.70)
+        }
     }
 
     /**
-     * Computes additive difficulty offset per benchmark relative to the universal reference anchor
-     * on shared models. Preserves unit slope (1 point = 1 point) with zero artificial stretching.
+     * Universal reference capability anchor on a natural 0..100 scale.
+     * Prefers the verified BenchLeader Index v1.9 (78 independent benchmarks) when available;
+     * otherwise maps AA Intelligence Index v5.1 via the empirical AA->BenchLeader calibration line.
      */
-    private fun computeDifficultyOffsets(
+    private fun referenceAnchor(model: AiModel, aaToBl: CalibrationLine): Double? {
+        val bl = model.scores["benchleader"]
+        if (bl != null) return bl.coerceIn(20.0, 98.0)
+        val aa = model.scores["aa_intel"]
+        if (aa != null) return aaToBl.apply(naturalScale("aa_intel", aa)).coerceIn(20.0, 98.0)
+        return null
+    }
+
+    /**
+     * Fits a bounded linear calibration per benchmark against the universal reference anchor
+     * on shared models so different benchmark scales and noise levels align cleanly.
+     */
+    private fun computeCalibrationLines(
         models: List<AiModel>,
-        benchmarks: List<BenchmarkSource>
-    ): Map<String, Double> {
+        benchmarks: List<BenchmarkSource>,
+        aaToBl: CalibrationLine
+    ): Map<String, CalibrationLine> {
         return benchmarks.associate { source ->
-            val diffs = models.mapNotNull { m ->
+            val pairs = models.mapNotNull { m ->
                 val raw = m.scores[source.id] ?: return@mapNotNull null
-                if (m.scores["benchleader"] == null && m.scores["aa_intel"] == null) return@mapNotNull null
-                referenceAnchor(m) - naturalScale(source.id, raw)
+                val anchor = referenceAnchor(m, aaToBl) ?: return@mapNotNull null
+                naturalScale(source.id, raw) to anchor
             }
-            val offset = if (diffs.isNotEmpty()) diffs.average() else 0.0
-            source.id to offset
+            source.id to fitCalibrationLine(pairs)
         }
     }
 
@@ -159,8 +242,15 @@ object ScoringEngine {
         val activeBenchmarks = benchmarks.filter { it.id in config.selectedBenchmarkIds }
             .ifEmpty { benchmarks.filter { it.id in DomainSection.OVERALL.benchmarkIds } }
 
-        val offsets = computeDifficultyOffsets(models, benchmarks)
-        val effectiveWeights = computeEffectiveWeights(activeBenchmarks, config)
+        // Only count benchmarks that actually have measurements in the dataset so unpopulated
+        // benchmarks (e.g. Vals Science / LiveBench Language) never inject phantom missing slots.
+        val evaluatedActiveBenchmarks = activeBenchmarks.filter { src ->
+            models.any { it.scores[src.id] != null }
+        }.ifEmpty { activeBenchmarks }
+
+        val aaToBl = fitAaToBenchLeaderLine(models)
+        val calibrations = computeCalibrationLines(models, benchmarks, aaToBl)
+        val effectiveWeights = computeEffectiveWeights(evaluatedActiveBenchmarks, config)
         val totalPossibleWeight = effectiveWeights.values.sum().coerceAtLeast(0.001)
         val isOverallDomain = config.activeDomain == DomainSection.OVERALL
 
@@ -179,8 +269,8 @@ object ScoringEngine {
             true
         }
 
-        val aaOffset = offsets["aa_intel"] ?: 24.0
-        val blOffset = offsets["benchleader"] ?: 0.0
+        val aaLine = calibrations["aa_intel"] ?: aaToBl
+        val blLine = calibrations["benchleader"] ?: CalibrationLine(0.0, 0.0, 1.0)
 
         val scored = filtered.flatMap { model ->
             val normMap = mutableMapOf<String, Double>()
@@ -188,10 +278,11 @@ object ScoringEngine {
             var coveredWeight = 0.0
             var covered = 0
 
-            for (source in activeBenchmarks) {
+            for (source in evaluatedActiveBenchmarks) {
                 val rawVal = model.scores[source.id]
                 if (rawVal != null) {
-                    val cal = (naturalScale(source.id, rawVal) + (offsets[source.id] ?: 0.0)).coerceIn(5.0, 100.0)
+                    val calLine = calibrations[source.id] ?: CalibrationLine(0.0, 0.0, 1.0)
+                    val cal = calLine.apply(naturalScale(source.id, rawVal))
                     normMap[source.id] = cal
                     val w = effectiveWeights[source.id] ?: 1.0
                     weightedSum += cal * w
@@ -220,7 +311,7 @@ object ScoringEngine {
                             isParetoOptimal = false,
                             normalizedScores = emptyMap(),
                             coveredBenchmarks = 0,
-                            totalSelectedBenchmarks = activeBenchmarks.size,
+                            totalSelectedBenchmarks = evaluatedActiveBenchmarks.size,
                             effortProfile = null
                         )
                     )
@@ -231,38 +322,51 @@ object ScoringEngine {
             val basePerformanceScore = if (covered > 0) {
                 val observedAvg = weightedSum / coveredWeight
                 val missingWeight = (totalPossibleWeight - coveredWeight).coerceAtLeast(0.0)
-                // Anchor missing ("N/D") benchmarks conservatively so partial coverage cannot jump ahead
-                // of stronger fully-evaluated models.
                 if (missingWeight > 0.0) {
-                    val prior = referenceAnchor(model)
-                    ((weightedSum + missingWeight * min(observedAvg, prior)) / totalPossibleWeight).coerceIn(5.0, 100.0)
+                    val anchor = referenceAnchor(model, aaToBl)
+                    val prior = anchor ?: min(observedAvg, 60.0)
+                    ((weightedSum + missingWeight * prior) / totalPossibleWeight).coerceIn(5.0, 100.0)
                 } else {
                     observedAvg.coerceIn(5.0, 100.0)
                 }
             } else {
-                (fallbackBenchLeader!! + blOffset).coerceIn(5.0, 100.0)
+                blLine.apply(fallbackBenchLeader!!).coerceIn(5.0, 100.0)
             }
 
             val speedScore = computeSpeedScore(model.outputTokensPerSec, model.ttftSeconds)
 
-            // Expand individual measured reasoning levels when enabled in OVERALL view
-            val measuredLevels = model.reasoningLevels.filter { it.benchLeaderIndex != null || it.aaIndexV51 != null }
-            if (config.expandReasoningLevels && isOverallDomain && measuredLevels.size >= 2) {
-                val bestAnchor = measuredLevels.maxOfOrNull {
-                    it.benchLeaderIndex ?: (it.aaIndexV51!! + aaOffset)
-                } ?: basePerformanceScore
-                measuredLevels.map { lvl ->
-                    val lvlAnchor = lvl.benchLeaderIndex ?: (lvl.aaIndexV51!! + aaOffset)
-                    val delta = lvlAnchor - bestAnchor
+            // Expand individual reasoning levels using ONE strictly consistent source per model
+            val consistentSeries = if (config.expandReasoningLevels && isOverallDomain) {
+                selectConsistentEffortSeries(model)
+            } else null
+
+            if (consistentSeries != null) {
+                val peakEntry = consistentSeries.entries.maxBy { it.rawScore }
+                val seriesSlope = if (consistentSeries.sourceId == "aa_intel") aaLine.slope else 1.0
+                val peakCost = peakEntry.profile.costPerTaskUsd?.takeIf { it > 0.0 }
+
+                consistentSeries.entries.map { entry ->
+                    val lvl = entry.profile
+                    val delta = (entry.rawScore - peakEntry.rawScore) * seriesSlope
                     val lvlPerf = (basePerformanceScore + delta).coerceIn(5.0, 100.0)
-                    val effectiveCost = lvl.costPerTaskUsd?.takeIf { it > 0.0 }
-                    val lvlValue = if (effectiveCost != null) {
-                        val surplus = max(1.0, lvlPerf - 48.0)
-                        val costFactor = (effectiveCost + 0.12).pow(0.42)
-                        ((surplus / costFactor) * 1.45).coerceIn(5.0, 100.0)
+
+                    // Scale blended API price proportionally to measured task cost so Value scores
+                    // remain on ONE unified, directly comparable scale with unexpanded models.
+                    val lvlCost = lvl.costPerTaskUsd?.takeIf { it > 0.0 }
+                    val effectivePrice = if (lvlCost != null && peakCost != null && model.blendedPricePer1M > 0.0) {
+                        (model.blendedPricePer1M * (lvlCost / peakCost)).coerceAtLeast(0.05)
                     } else {
-                        computeValueScore(lvlPerf, model.blendedPricePer1M)
+                        model.blendedPricePer1M
                     }
+                    val lvlValue = computeValueScore(lvlPerf, effectivePrice)
+
+                    val isPeak = lvl.level == peakEntry.profile.level
+                    val lvlNormMap = if (consistentSeries.sourceId == "aa_intel") {
+                        normMap.toMutableMap().apply {
+                            put("aa_intel", aaLine.apply(naturalScale("aa_intel", entry.rawScore)))
+                        }
+                    } else normMap
+
                     RankedModel(
                         rank = 0,
                         performanceRank = 0,
@@ -272,13 +376,23 @@ object ScoringEngine {
                         valueScore = lvlValue,
                         speedScore = speedScore,
                         isParetoOptimal = false,
-                        normalizedScores = normMap,
-                        coveredBenchmarks = covered,
-                        totalSelectedBenchmarks = activeBenchmarks.size,
-                        effortProfile = lvl
+                        normalizedScores = lvlNormMap,
+                        coveredBenchmarks = if (isPeak) covered else 1,
+                        totalSelectedBenchmarks = if (isPeak) evaluatedActiveBenchmarks.size else 1,
+                        effortProfile = lvl,
+                        isExpandedEffort = true,
+                        effortSourceLabel = consistentSeries.sourceLabel,
+                        effortSourceScore = entry.rawScore,
+                        effectiveBlendedPricePer1M = effectivePrice
                     )
                 }
             } else {
+                val bestProfile = model.bestReasoningProfile
+                val bestSource = when {
+                    bestProfile?.aaIndexV51 != null -> "AA v5.1" to bestProfile.aaIndexV51
+                    bestProfile?.benchLeaderIndex != null -> "BenchLeader" to bestProfile.benchLeaderIndex
+                    else -> null
+                }
                 listOf(
                     RankedModel(
                         rank = 0,
@@ -291,8 +405,12 @@ object ScoringEngine {
                         isParetoOptimal = false,
                         normalizedScores = normMap,
                         coveredBenchmarks = covered,
-                        totalSelectedBenchmarks = activeBenchmarks.size,
-                        effortProfile = model.bestReasoningProfile
+                        totalSelectedBenchmarks = evaluatedActiveBenchmarks.size,
+                        effortProfile = bestProfile,
+                        isExpandedEffort = false,
+                        effortSourceLabel = bestSource?.first,
+                        effortSourceScore = bestSource?.second,
+                        effectiveBlendedPricePer1M = model.blendedPricePer1M
                     )
                 )
             }
@@ -302,13 +420,13 @@ object ScoringEngine {
             .mapIndexed { idx, rm -> rm.entryKey to (idx + 1) }.toMap()
         val valRankByKey = scored.sortedByDescending { it.valueScore }
             .mapIndexed { idx, rm -> rm.entryKey to (idx + 1) }.toMap()
-        val paretoIds = computeParetoFrontierIds(scored)
+        val paretoKeys = computeParetoFrontierKeys(scored)
 
         val enriched = scored.map { rm ->
             rm.copy(
                 performanceRank = perfRankByKey[rm.entryKey] ?: 0,
                 valueRank = valRankByKey[rm.entryKey] ?: 0,
-                isParetoOptimal = rm.model.id in paretoIds
+                isParetoOptimal = rm.entryKey in paretoKeys
             )
         }
 
@@ -316,26 +434,32 @@ object ScoringEngine {
             SortOption.PERFORMANCE -> enriched.sortedByDescending { it.performanceScore }
             SortOption.VALUE -> enriched.sortedByDescending { it.valueScore }
             SortOption.SPEED -> enriched.sortedByDescending { it.model.outputTokensPerSec }
-            SortOption.CHEAPEST -> enriched.sortedBy { it.model.blendedPricePer1M }
+            SortOption.CHEAPEST -> enriched.sortedBy { it.effectiveBlendedPricePer1M }
             SortOption.CONTEXT -> enriched.sortedByDescending { it.model.contextWindowTokens }
         }
 
         return sorted.mapIndexed { index, item -> item.copy(rank = index + 1) }
     }
 
-    fun computeParetoFrontierIds(items: List<RankedModel>): Set<String> {
+    fun computeParetoFrontierKeys(items: List<RankedModel>): Set<String> {
         val pareto = mutableSetOf<String>()
         for (candidate in items) {
+            if (candidate.performanceScore <= 0.0) continue
             val dominated = items.any { other ->
-                other.model.id != candidate.model.id &&
+                other.entryKey != candidate.entryKey &&
                     other.performanceScore >= candidate.performanceScore &&
-                    other.model.blendedPricePer1M <= candidate.model.blendedPricePer1M &&
+                    other.effectiveBlendedPricePer1M <= candidate.effectiveBlendedPricePer1M &&
                     (other.performanceScore > candidate.performanceScore ||
-                        other.model.blendedPricePer1M < candidate.model.blendedPricePer1M)
+                        other.effectiveBlendedPricePer1M < candidate.effectiveBlendedPricePer1M)
             }
-            if (!dominated) pareto += candidate.model.id
+            if (!dominated) pareto += candidate.entryKey
         }
         return pareto
+    }
+
+    fun computeParetoFrontierIds(items: List<RankedModel>): Set<String> {
+        val keys = computeParetoFrontierKeys(items)
+        return items.filter { it.entryKey in keys }.map { it.model.id }.toSet()
     }
 
     fun compareModels(
@@ -345,13 +469,19 @@ object ScoringEngine {
         benchmarks: List<BenchmarkSource>,
         config: ScoringConfig
     ): ComparisonResult {
-        val rankedById = allRanked.associateBy { it.model.id }
+        // When expandReasoningLevels is enabled, multiple effort rows share the same model.id;
+        // always pick the model's peak-performing configuration rather than the last (lowest) row.
+        val rankedById = allRanked
+            .groupBy { it.model.id }
+            .mapValues { (_, rows) -> rows.maxBy { it.performanceScore } }
         val fallbackRanked = if (modelA.id !in rankedById || modelB.id !in rankedById) {
             rankModels(
                 models = ModelDataset.models,
                 benchmarks = benchmarks,
                 config = config.copy(
                     openWeightsOnly = false,
+                    flashOnly = false,
+                    expandReasoningLevels = false,
                     selectedCreators = emptySet(),
                     maxBlendedPrice = null,
                     minTokensPerSec = null,

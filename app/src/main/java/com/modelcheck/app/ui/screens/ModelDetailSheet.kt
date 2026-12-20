@@ -93,10 +93,22 @@ fun ModelDetailSheet(
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = model.name,
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold)
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = model.name,
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold)
+                        )
+                        if (ranked.isExpandedEffort && ranked.effortProfile != null) {
+                            MiniBadge(
+                                text = ranked.effortProfile.level,
+                                bg = com.modelcheck.app.ui.components.effortBadgeBg(ranked.effortProfile.level),
+                                fg = com.modelcheck.app.ui.components.effortBadgeFg(ranked.effortProfile.level)
+                            )
+                        }
+                    }
                     Text(
                         text = "${model.creator} · ${model.family} · ${model.releaseDate}",
                         style = MaterialTheme.typography.bodySmall,
@@ -123,7 +135,12 @@ fun ModelDetailSheet(
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Prestazioni", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             Text("#${ranked.performanceRank}", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold))
-                            Text("${ranked.coveredBenchmarks}/${ranked.totalSelectedBenchmarks} bench", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val coverageText = if (ranked.isExpandedEffort && ranked.effortSourceLabel != null && ranked.effortSourceScore != null) {
+                                "${ranked.effortSourceLabel}: ${String.format(Locale.US, "%.1f", ranked.effortSourceScore)}"
+                            } else {
+                                "${ranked.coveredBenchmarks}/${ranked.totalSelectedBenchmarks} bench"
+                            }
+                            Text(coverageText, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         AnimatedScoreGauge(
                             score = ranked.performanceScore,
@@ -147,7 +164,12 @@ fun ModelDetailSheet(
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Qualità/Prezzo", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                             Text("#${ranked.valueRank}", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold))
-                            Text(ScoringEngine.formatPrice(model.blendedPricePer1M), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val costLabel = if (ranked.isExpandedEffort && ranked.effortProfile?.costPerTaskUsd != null && ranked.effortProfile.costPerTaskUsd > 0.0) {
+                                "${ScoringEngine.formatPrice(ranked.effortProfile.costPerTaskUsd)}/task"
+                            } else {
+                                "${ScoringEngine.formatPrice(model.blendedPricePer1M)}/M"
+                            }
+                            Text(costLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         AnimatedScoreGauge(
                             score = ranked.valueScore,
@@ -218,12 +240,14 @@ fun ModelDetailSheet(
                 }
             }
 
-            // Reasoning Effort Levels Comparison Card
+            // Reasoning Effort Levels Comparison Card (strictly single-source consistent scale!)
             if (model.reasoningLevels.isNotEmpty()) {
                 val levels = model.reasoningLevels
-                val useBenchLeader = levels.any { it.benchLeaderIndex != null }
+                val consistentSeries = ScoringEngine.selectConsistentEffortSeries(model)
+                val useAaUniform = consistentSeries?.sourceId == "aa_intel" ||
+                    (consistentSeries == null && levels.any { it.aaIndexV51 != null })
                 val maxLvlScore = levels.mapNotNull {
-                    if (useBenchLeader) it.benchLeaderIndex else it.aaIndexV51
+                    if (useAaUniform) it.aaIndexV51 else it.benchLeaderIndex
                 }.maxOrNull()?.coerceAtLeast(1.0) ?: 100.0
 
                 Card(
@@ -240,10 +264,15 @@ fun ModelDetailSheet(
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                text = if (levels.any { it.benchLeaderIndex != null || it.aaIndexV51 != null }) {
-                                    "Confronto diretto tra qualità, costo/task e token generati"
-                                } else {
-                                    "Livelli supportati via API (benchmark singoli non ancora pubblicati)"
+                                text = when {
+                                    consistentSeries?.sourceId == "aa_intel" ->
+                                        "Scala uniforme: AA Intelligence Index v5.1 (stessi 9 test per ogni livello)"
+                                    consistentSeries?.sourceId == "benchleader" ->
+                                        "Scala uniforme: BenchLeader Index (confronto diretto tra livelli)"
+                                    levels.any { it.aaIndexV51 != null || it.benchLeaderIndex != null } ->
+                                        "Punteggio verificato solo sul livello principale"
+                                    else ->
+                                        "Livelli supportati via API (benchmark singoli non ancora pubblicati)"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -251,14 +280,17 @@ fun ModelDetailSheet(
                         }
 
                         levels.forEach { lvl ->
-                            val primaryMetric = if (useBenchLeader) lvl.benchLeaderIndex else lvl.aaIndexV51
+                            val primaryMetric = if (useAaUniform) lvl.aaIndexV51 else lvl.benchLeaderIndex
+                            val isSelectedLevel = ranked.isExpandedEffort && ranked.effortProfile?.level == lvl.level
                             val metricLabel = when {
-                                lvl.benchLeaderIndex != null && lvl.aaIndexV51 != null ->
-                                    "BL ${String.format(Locale.US, "%.1f", lvl.benchLeaderIndex)} · AA ${String.format(Locale.US, "%.1f", lvl.aaIndexV51)}"
-                                lvl.benchLeaderIndex != null ->
+                                useAaUniform && lvl.aaIndexV51 != null ->
+                                    "AA v5.1 ${String.format(Locale.US, "%.1f", lvl.aaIndexV51)}"
+                                !useAaUniform && lvl.benchLeaderIndex != null ->
                                     "BL ${String.format(Locale.US, "%.1f", lvl.benchLeaderIndex)}"
                                 lvl.aaIndexV51 != null ->
                                     "AA v5.1 ${String.format(Locale.US, "%.1f", lvl.aaIndexV51)}"
+                                lvl.benchLeaderIndex != null ->
+                                    "BL ${String.format(Locale.US, "%.1f", lvl.benchLeaderIndex)}"
                                 else -> "Supportato"
                             }
                             val subParts = buildList {
@@ -288,10 +320,16 @@ fun ModelDetailSheet(
                                         Text(
                                             text = lvl.labelIt,
                                             style = MaterialTheme.typography.bodyMedium.copy(
-                                                fontWeight = if (lvl.isBest) FontWeight.Bold else FontWeight.Medium
+                                                fontWeight = if (lvl.isBest || isSelectedLevel) FontWeight.Bold else FontWeight.Medium
                                             )
                                         )
-                                        if (lvl.isDefault) {
+                                        if (isSelectedLevel) {
+                                            Text(
+                                                text = "selezionato",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        } else if (lvl.isDefault) {
                                             Text(
                                                 text = "default",
                                                 style = MaterialTheme.typography.labelSmall,
@@ -302,7 +340,7 @@ fun ModelDetailSheet(
                                     Text(
                                         text = metricLabel,
                                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                        color = if (lvl.isBest) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                        color = if (lvl.isBest || isSelectedLevel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                     )
                                 }
 
@@ -313,7 +351,7 @@ fun ModelDetailSheet(
                                             .fillMaxWidth()
                                             .height(6.dp)
                                             .clip(RoundedCornerShape(99.dp)),
-                                        color = if (lvl.isBest) Color(model.accentHex) else MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                                        color = if (lvl.isBest || isSelectedLevel) Color(model.accentHex) else MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
                                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                                         strokeCap = StrokeCap.Round
                                     )

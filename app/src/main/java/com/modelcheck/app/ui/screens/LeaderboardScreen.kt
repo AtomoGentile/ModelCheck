@@ -467,7 +467,7 @@ fun LeaderboardScreen(
             RankedModelCard(
                 item = ranked,
                 viewMode = viewMode,
-                onClick = { onModelClick(ranked.model.id) },
+                onClick = { onModelClick(ranked.entryKey) },
                 onCompareClick = { onCompareModel(ranked.model.id) },
                 modifier = Modifier.animateItem(
                     placementSpec = spring(

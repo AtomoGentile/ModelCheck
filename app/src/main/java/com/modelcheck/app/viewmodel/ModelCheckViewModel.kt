@@ -69,9 +69,10 @@ data class ModelCheckUiState(
     val snackbarMessage: String? = null
 ) {
     val detailRankedModel: RankedModel?
-        get() = detailModelId?.let { id ->
-            rankedModels.filter { it.model.id == id }.maxByOrNull { it.performanceScore }
-                ?: allModels.firstOrNull { it.id == id }?.let { model ->
+        get() = detailModelId?.let { keyOrId ->
+            rankedModels.firstOrNull { it.entryKey == keyOrId }
+                ?: rankedModels.filter { it.model.id == keyOrId }.maxByOrNull { it.performanceScore }
+                ?: allModels.firstOrNull { it.id == keyOrId }?.let { model ->
                     ScoringEngine.rankModels(
                         allModels,
                         benchmarks,
