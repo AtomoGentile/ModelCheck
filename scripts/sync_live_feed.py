@@ -463,6 +463,7 @@ def build_live_feed() -> dict[str, Any]:
 
     # 3. Fetch top-25 boards for each of the 10 official ModelCheck benchmarks (catches peak scores across all efforts!)
     board_scores: dict[str, dict[str, float]] = {}  # norm_model_name -> {mc_bench_id: max_val}
+    aa_v5_by_config: dict[str, float] = {}  # configuration_id (e.g. "gpt-6-3-astra@max") -> aa_v5
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         futs = {
             pool.submit(mcp_call, "get_benchmark", {"benchmark": bl_bid, "limit": 25}): mc_bid
@@ -480,6 +481,10 @@ def build_live_feed() -> dict[str, Any]:
                     prev = board_scores.setdefault(key, {}).get(mc_bid)
                     if prev is None or float(val) > prev:
                         board_scores[key][mc_bid] = round(float(val), 2)
+                    if mc_bid == "aa_intel":
+                        cid = (entry.get("configuration_id") or "").strip().lower()
+                        if cid:
+                            aa_v5_by_config[cid] = round(float(val), 2)
             except Exception as err:
                 print(f"[warn] get_benchmark {mc_bid} failed: {err}", file=sys.stderr)
 
@@ -744,6 +749,7 @@ def build_live_feed() -> dict[str, Any]:
         )
 
     models_out = prune_obsolete_and_duplicate_models(models_out, now_utc.date())
+    enrich_effort_aa_scores(models_out, profiles, aa_v5_by_config)
     models_out.sort(key=lambda m: (m["scores"].get("benchleader") or 0.0), reverse=True)
     return {
         "schema_version": 1,
@@ -754,6 +760,121 @@ def build_live_feed() -> dict[str, Any]:
         "model_count": len(models_out),
         "models": models_out,
     }
+
+
+def enrich_effort_aa_scores(
+    models: list[dict[str, Any]],
+    profiles: dict[str, dict[str, Any]],
+    aa_v5_by_config: dict[str, float],
+) -> None:
+    """
+    For every active model with >= 2 reasoning effort configurations, fetches per-effort
+    AA Intelligence Index v5.1 scores via BenchLeader MCP `get_model(model, effort=...)`.
+    AA v5.1 evaluates every effort level on the exact same 9-benchmark suite, eliminating
+    partial-coverage BenchLeader inversions (e.g. `max` scoring lower than `low`/`xhigh`).
+    """
+    tasks: list[tuple[dict[str, Any], str]] = []
+    effort_candidates_by_id: dict[str, set[str]] = {}
+
+    for m in models:
+        mid = m["id"]
+        prof = profiles.get(mid)
+        if not prof:
+            continue
+        efforts: set[str] = set()
+        cfg = prof.get("configuration") or {}
+        e0 = canonical_effort(cfg.get("effort"))
+        if e0:
+            efforts.add(e0)
+        for oc in prof.get("other_configurations") or []:
+            ek = canonical_effort(oc.get("effort"))
+            if ek:
+                efforts.add(ek)
+        if len(efforts) >= 2:
+            effort_candidates_by_id[mid] = efforts
+            for ek in sorted(efforts, key=lambda k: EFFORT_ORDER.index(k) if k in EFFORT_ORDER else len(EFFORT_ORDER)):
+                tasks.append((m, ek))
+
+    if not tasks:
+        return
+
+    print(f"[info] Enriching per-effort AA v5.1 across {len(effort_candidates_by_id)} multi-effort models ({len(tasks)} effort configs)...")
+
+    per_model_results: dict[str, dict[str, dict[str, Any]]] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        futs = {
+            pool.submit(mcp_call, "get_model", {"model": m["id"], "effort": eff, "results_limit": 50}): (m["id"], eff)
+            for m, eff in tasks
+        }
+        for fut, (mid, eff) in futs.items():
+            try:
+                per_model_results.setdefault(mid, {})[eff] = fut.result()
+            except Exception as err:
+                print(f"[warn] get_model({mid}, effort={eff}) skipped: {err}", file=sys.stderr)
+
+    for m in models:
+        mid = m["id"]
+        eff_data = per_model_results.get(mid)
+        if not eff_data:
+            continue
+
+        scores = m["scores"]
+        existing_levels = {lvl["level"]: dict(lvl) for lvl in (m.get("reasoningLevels") or [])}
+
+        for eff, gm in eff_data.items():
+            cfg = gm.get("configuration") or {}
+            bl_idx = cfg.get("index")
+            aa_v5: float | None = aa_v5_by_config.get(f"{mid}@{eff}")
+            for res in gm.get("results") or []:
+                bid = res.get("benchmark_id") or ""
+                val = res.get("value")
+                if not isinstance(val, (int, float)) or val <= 0:
+                    continue
+                if bid == "aa_intelligence_index_v5":
+                    aa_v5 = round(float(val), 2)
+                mc_bid = BENCHMARK_ID_MAP.get(bid)
+                if mc_bid:
+                    prev = scores.get(mc_bid)
+                    if prev is None or float(val) > prev:
+                        scores[mc_bid] = round(float(val), 2)
+
+            if aa_v5 is None and not (isinstance(bl_idx, (int, float)) and bl_idx > 0):
+                continue
+
+            entry = existing_levels.get(eff) or {
+                "level": eff,
+                "labelIt": EFFORT_LABELS_IT.get(eff, eff.title()),
+                "isDefault": False,
+                "isBest": False,
+            }
+            if aa_v5 is not None:
+                entry["aaIndexV51"] = aa_v5
+            if isinstance(bl_idx, (int, float)) and bl_idx > 0:
+                entry["benchLeaderIndex"] = round(float(bl_idx), 2)
+            existing_levels[eff] = entry
+
+        if not existing_levels:
+            continue
+
+        aa_vals = [v["aaIndexV51"] for v in existing_levels.values() if isinstance(v.get("aaIndexV51"), (int, float))]
+        use_aa_peak = len(aa_vals) >= 2
+        peak_aa = max(aa_vals) if aa_vals else None
+        bl_vals = [v["benchLeaderIndex"] for v in existing_levels.values() if isinstance(v.get("benchLeaderIndex"), (int, float))]
+        peak_bl = max(bl_vals) if bl_vals else None
+
+        rebuilt: list[dict[str, Any]] = []
+        for eff_key in sorted(
+            existing_levels.keys(),
+            key=lambda k: EFFORT_ORDER.index(k) if k in EFFORT_ORDER else len(EFFORT_ORDER),
+        ):
+            lvl = existing_levels[eff_key]
+            if use_aa_peak and peak_aa is not None:
+                lvl["isBest"] = lvl.get("aaIndexV51") == peak_aa
+            elif peak_bl is not None:
+                lvl["isBest"] = lvl.get("benchLeaderIndex") == peak_bl
+            rebuilt.append(lvl)
+
+        m["reasoningLevels"] = rebuilt
 
 
 def _lineage_and_version(name: str) -> tuple[str, tuple[int, ...]] | None:

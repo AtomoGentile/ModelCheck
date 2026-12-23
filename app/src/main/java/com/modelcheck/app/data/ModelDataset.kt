@@ -310,11 +310,11 @@ object ModelDataset {
             accentHex = 0xFFD97706,
             tier = "Frontier",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("low", "Basso", benchLeaderIndex = 86.3),
-                ReasoningEffortProfile("medium", "Medio", benchLeaderIndex = 86.7),
-                ReasoningEffortProfile("high", "Alto", isDefault = true, benchLeaderIndex = 86.8),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", isBest = true, benchLeaderIndex = 87.6),
-                ReasoningEffortProfile("max", "Max", benchLeaderIndex = 85.2)
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 58.71, benchLeaderIndex = 86.3),
+                ReasoningEffortProfile("medium", "Medio", aaIndexV51 = 58.91, benchLeaderIndex = 86.7),
+                ReasoningEffortProfile("high", "Alto", isDefault = true, aaIndexV51 = 61.20, benchLeaderIndex = 86.8),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", aaIndexV51 = 61.99, benchLeaderIndex = 87.6),
+                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 64.82, benchLeaderIndex = 85.2)
             )
         ),
         AiModel(
@@ -364,11 +364,11 @@ object ModelDataset {
             accentHex = 0xFFF59E0B,
             tier = "Frontier",
             reasoningLevels = listOf(
-                ReasoningEffortProfile("low", "Basso", benchLeaderIndex = 76.4),
-                ReasoningEffortProfile("medium", "Medio", benchLeaderIndex = 79.4),
-                ReasoningEffortProfile("high", "Alto", isDefault = true, benchLeaderIndex = 83.0),
-                ReasoningEffortProfile("xhigh", "Extra-Alto", isBest = true, benchLeaderIndex = 84.6),
-                ReasoningEffortProfile("max", "Max", benchLeaderIndex = 80.6)
+                ReasoningEffortProfile("low", "Basso", aaIndexV51 = 45.92, benchLeaderIndex = 76.4),
+                ReasoningEffortProfile("medium", "Medio", aaIndexV51 = 49.07, benchLeaderIndex = 79.4),
+                ReasoningEffortProfile("high", "Alto", isDefault = true, aaIndexV51 = 54.25, benchLeaderIndex = 83.0),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", aaIndexV51 = 57.40, benchLeaderIndex = 84.6),
+                ReasoningEffortProfile("max", "Max", isBest = true, aaIndexV51 = 59.14, benchLeaderIndex = 80.6)
             )
         ),
         AiModel(

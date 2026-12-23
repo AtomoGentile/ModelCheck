@@ -285,10 +285,8 @@ fun ModelDetailSheet(
                             val metricLabel = when {
                                 useAaUniform && lvl.aaIndexV51 != null ->
                                     "AA v5.1 ${String.format(Locale.US, "%.1f", lvl.aaIndexV51)}"
-                                !useAaUniform && lvl.benchLeaderIndex != null ->
-                                    "BL ${String.format(Locale.US, "%.1f", lvl.benchLeaderIndex)}"
-                                lvl.aaIndexV51 != null ->
-                                    "AA v5.1 ${String.format(Locale.US, "%.1f", lvl.aaIndexV51)}"
+                                useAaUniform ->
+                                    "N/D"
                                 lvl.benchLeaderIndex != null ->
                                     "BL ${String.format(Locale.US, "%.1f", lvl.benchLeaderIndex)}"
                                 else -> "Supportato"

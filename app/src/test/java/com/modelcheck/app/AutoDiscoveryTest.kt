@@ -366,6 +366,17 @@ class AutoDiscoveryTest {
         // Muse Ember 1.1 and Qwen4 Max must never be duplicated
         assertEquals("Muse Ember 1.1 must appear exactly once", 1, pruned.count { it.name.equals("Muse Ember 1.1", ignoreCase = true) })
         assertEquals("Qwen4 Max must appear exactly once", 1, pruned.count { it.name.equals("Qwen4 Max", ignoreCase = true) })
+
+        // Multi-effort live models must carry uniform AA v5.1 per-effort scores with max at peak (no BL inversion)
+        val opusFeed = parsed.models.first { it.id == "claude-opus-5-6" }
+        val opusAaByLvl = opusFeed.reasoningLevels.associate { it.level to it.aaIndexV51 }
+        assertTrue("Opus 5.6 max AA v5.1 must beat xhigh and low", opusAaByLvl["max"]!! > opusAaByLvl["xhigh"]!! && opusAaByLvl["xhigh"]!! > opusAaByLvl["low"]!!)
+        assertTrue("Opus 5.6 max must be marked isBest", opusFeed.reasoningLevels.first { it.level == "max" }.isBest)
+
+        val sonnetFeed = parsed.models.first { it.id == "claude-sonnet-5-6" }
+        val sonnetAaByLvl = sonnetFeed.reasoningLevels.associate { it.level to it.aaIndexV51 }
+        assertTrue("Sonnet 5.6 max AA v5.1 must beat xhigh and low", sonnetAaByLvl["max"]!! > sonnetAaByLvl["xhigh"]!! && sonnetAaByLvl["xhigh"]!! > sonnetAaByLvl["low"]!!)
+        assertTrue("Sonnet 5.6 max must be marked isBest", sonnetFeed.reasoningLevels.first { it.level == "max" }.isBest)
     }
 
     @Test

@@ -79,11 +79,10 @@ jobs:
 
           App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) firmata con chiave persistente e aggiornamenti automatici in-app.
 
-          ### Novità in questa Beta (v1.3.0-beta.4)
-          - **Stop al vantaggio ingiusto per i modelli con pochi benchmark**: introdotta la **calibrazione conservativa Empirical-Bayes** in `ScoringEngine` — i modelli con solo `0/4`, `1/4` o `2/4` test misurati vengono tirati conservativamente verso la baseline e non possono più scavalcare i flagship valutati su `3/4` o `4/4` benchmark indipendenti (sia in Prestazioni che in Qualità/Prezzo).
-          - **Generale sui 4 valutatori attivi**: rimosso il saturo `SWE-bench Pro` dalla vista Generale (resta in Coding), così tutti i nuovi modelli Dicembre 2026 vengono confrontati equamente su **AA v5.1, Vals Index, LMArena e LiveBench 2.0**.
-          - **Pulizia automatica dei modelli vecchi e superati**: rimossi modelli legacy/obsoleti (`GPT-5.x`, `Claude Opus 4.x/5/5.5`, `Claude Fable 5/5.1`, `Claude Sonnet 5.5`, `GPT-6.2 Astra`, `GPT-6.1 Sol`, `Gemini 3.1 Pro`, `Gemini 3.5/3.6/3.7 Flash`, `Muse Spark`, `Qwen3.8 Max`, `Mistral Large 4`, vecchi checkpoint) sia dallo snapshot offline sia dal feed live ogni 6 ore e dal sync BenchLeader in-app.
-          - **Aggiornamento diretto in-place** da `v1.3.0-beta.3` tramite l'updater in-app (stessa firma persistente).
+          ### Novità in questa Beta (v1.3.0-beta.5)
+          - **Livelli di Ragionamento AA v5.1 coerenti (fix inversioni effort)**: il feed live automatico ogni 6 ore ora sincronizza i punteggi ufficiali **AA Intelligence Index v5.1** per ogni singolo livello di effort su tutti i modelli multi-effort (`Claude Opus 5.6`: `low 58.7 → med 58.9 → high 61.2 → xhigh 62.0 → max 64.8`; `Claude Sonnet 5.6`: `45.9 → 49.1 → 54.3 → 57.4 → 59.1`; `GPT-6.3 Astra`, `Gemini 4 Neon/Carbon/Helium/Hydrogen`, `GPT-6.2 Sol`, `Muse Ember 1.1`, `DeepSeek V4.1 Flash 1214`, `MiniMax M4`, `GLM-5.4`, `Qwen4 35B A3B`), eliminando le inversioni di copertura parziale di BenchLeader dove `max` risultava inferiore a `xhigh`/`low`.
+          - **Scheda dettaglio a scala singola rigorosa**: `ModelDetailSheet` non mescola mai etichette `BL` dentro una scheda `AA v5.1`.
+          - **Aggiornamento diretto in-place** da `v1.3.0-beta.4` tramite l'updater in-app (stessa firma persistente).
           EOF
 
           gh release create "$TAG" "$APK_FILE" \

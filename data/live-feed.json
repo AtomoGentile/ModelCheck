@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-23",
-  "generated_at": "2026-12-23T14:58:49Z",
+  "generated_at": "2026-12-23T15:09:52Z",
   "livebench_release": "20261216",
   "attribution": "BenchLeader Index & category scores: CC BY 4.0 (https://www.benchleader.com); LiveBench 2.0 (https://livebench.ai); OpenRouter (https://openrouter.ai).",
   "model_count": 34,
@@ -72,35 +72,40 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 86.3
+          "benchLeaderIndex": 86.3,
+          "aaIndexV51": 58.71
         },
         {
           "level": "medium",
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 86.7
+          "benchLeaderIndex": 86.7,
+          "aaIndexV51": 58.91
         },
         {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 86.8
+          "benchLeaderIndex": 86.8,
+          "aaIndexV51": 61.2
         },
         {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": true,
-          "isBest": true,
-          "benchLeaderIndex": 87.6
+          "isBest": false,
+          "benchLeaderIndex": 87.6,
+          "aaIndexV51": 61.99
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": false,
-          "isBest": false,
-          "benchLeaderIndex": 85.2
+          "isBest": true,
+          "benchLeaderIndex": 85.2,
+          "aaIndexV51": 64.82
         }
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
@@ -174,35 +179,40 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 76.8
+          "benchLeaderIndex": 76.8,
+          "aaIndexV51": 50.64
         },
         {
           "level": "medium",
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 79.3
+          "benchLeaderIndex": 79.3,
+          "aaIndexV51": 53.54
         },
         {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 78.6
+          "benchLeaderIndex": 78.6,
+          "aaIndexV51": 58.05
         },
         {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": true,
-          "isBest": true,
-          "benchLeaderIndex": 84.6
+          "isBest": false,
+          "benchLeaderIndex": 84.6,
+          "aaIndexV51": 58.99
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": false,
-          "isBest": false,
-          "benchLeaderIndex": 77.3
+          "isBest": true,
+          "benchLeaderIndex": 77.3,
+          "aaIndexV51": 61.62
         }
       ],
       "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-23)",
@@ -275,35 +285,40 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 76.4
+          "benchLeaderIndex": 76.4,
+          "aaIndexV51": 45.92
         },
         {
           "level": "medium",
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 79.4
+          "benchLeaderIndex": 79.4,
+          "aaIndexV51": 49.07
         },
         {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 83.0
+          "benchLeaderIndex": 83.0,
+          "aaIndexV51": 54.25
         },
         {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": true,
-          "isBest": true,
-          "benchLeaderIndex": 84.6
+          "isBest": false,
+          "benchLeaderIndex": 84.6,
+          "aaIndexV51": 57.4
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": false,
-          "isBest": false,
-          "benchLeaderIndex": 80.6
+          "isBest": true,
+          "benchLeaderIndex": 80.6,
+          "aaIndexV51": 59.14
         }
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
@@ -377,35 +392,40 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 68.0
+          "benchLeaderIndex": 68.0,
+          "aaIndexV51": 38.63
         },
         {
           "level": "medium",
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 78.1
+          "benchLeaderIndex": 78.1,
+          "aaIndexV51": 53.68
         },
         {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 80.4
+          "benchLeaderIndex": 80.4,
+          "aaIndexV51": 57.64
         },
         {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": true,
-          "isBest": true,
-          "benchLeaderIndex": 81.2
+          "isBest": false,
+          "benchLeaderIndex": 81.2,
+          "aaIndexV51": 58.93
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": false,
-          "isBest": false,
-          "benchLeaderIndex": 80.8
+          "isBest": true,
+          "benchLeaderIndex": 80.8,
+          "aaIndexV51": 61.46
         }
       ],
       "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-23)",
@@ -475,18 +495,34 @@
       "tier": "Flash",
       "reasoningLevels": [
         {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "aaIndexV51": 38.8
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "aaIndexV51": 50.51
+        },
+        {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": true,
-          "isBest": true,
-          "benchLeaderIndex": 80.7
+          "isBest": false,
+          "benchLeaderIndex": 80.7,
+          "aaIndexV51": 56.83
         },
         {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": false,
-          "isBest": false,
-          "benchLeaderIndex": 78.6
+          "isBest": true,
+          "benchLeaderIndex": 78.6,
+          "aaIndexV51": 59.1
         }
       ],
       "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-23)",
@@ -559,21 +595,24 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 70.4
+          "benchLeaderIndex": 70.4,
+          "aaIndexV51": 50.22
         },
         {
           "level": "medium",
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 75.8
+          "benchLeaderIndex": 75.8,
+          "aaIndexV51": 53.39
         },
         {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 77.4
+          "benchLeaderIndex": 77.4,
+          "aaIndexV51": 55.12
         }
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
@@ -642,11 +681,40 @@
       "tier": "Flash",
       "reasoningLevels": [
         {
+          "level": "minimal",
+          "labelIt": "Minimo",
+          "isDefault": false,
+          "isBest": false,
+          "aaIndexV51": 20.88
+        },
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "aaIndexV51": 25.11
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "aaIndexV51": 39.92
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "aaIndexV51": 49.81
+        },
+        {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 75.3
+          "benchLeaderIndex": 75.3,
+          "aaIndexV51": 54.76
         }
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
@@ -719,28 +787,32 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 58.7
+          "benchLeaderIndex": 58.7,
+          "aaIndexV51": 22.03
         },
         {
           "level": "medium",
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 69.1
+          "benchLeaderIndex": 69.1,
+          "aaIndexV51": 35.98
         },
         {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": true,
-          "isBest": true,
-          "benchLeaderIndex": 75.1
+          "isBest": false,
+          "benchLeaderIndex": 75.1,
+          "aaIndexV51": 46.77
         },
         {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": false,
-          "isBest": false,
-          "benchLeaderIndex": 72.8
+          "isBest": true,
+          "benchLeaderIndex": 72.8,
+          "aaIndexV51": 49.93
         }
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
@@ -826,7 +898,8 @@
         "vals_science": 60.62,
         "livebench": 82.17,
         "livebench_reasoning": 90.6,
-        "livebench_coding": 77.8
+        "livebench_coding": 77.8,
+        "lmarena": 1466.0
       },
       "providers": [
         {
@@ -867,35 +940,40 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 66.2
+          "benchLeaderIndex": 66.2,
+          "aaIndexV51": 35.91
         },
         {
           "level": "medium",
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 74.0
+          "benchLeaderIndex": 74.0,
+          "aaIndexV51": 47.89
         },
         {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": true,
-          "isBest": true,
-          "benchLeaderIndex": 74.4
+          "isBest": false,
+          "benchLeaderIndex": 74.4,
+          "aaIndexV51": 51.06
         },
         {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 73.5
+          "benchLeaderIndex": 73.5,
+          "aaIndexV51": 51.79
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": false,
-          "isBest": false,
-          "benchLeaderIndex": 74.3
+          "isBest": true,
+          "benchLeaderIndex": 74.3,
+          "aaIndexV51": 53.81
         }
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
@@ -1101,42 +1179,48 @@
           "labelIt": "Nessuno",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 57.0
+          "benchLeaderIndex": 57.0,
+          "aaIndexV51": 28.21
         },
         {
           "level": "low",
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 62.2
+          "benchLeaderIndex": 62.2,
+          "aaIndexV51": 25.02
         },
         {
           "level": "medium",
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 66.5
+          "benchLeaderIndex": 66.5,
+          "aaIndexV51": 33.7
         },
         {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 67.7
+          "benchLeaderIndex": 67.7,
+          "aaIndexV51": 37.93
         },
         {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 66.4
+          "benchLeaderIndex": 66.4,
+          "aaIndexV51": 41.07
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 69.6
+          "benchLeaderIndex": 69.6,
+          "aaIndexV51": 46.99
         }
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
@@ -1160,7 +1244,7 @@
       "ttftSeconds": 2.22,
       "scores": {
         "benchleader": 67.1,
-        "hle_diamond": 29.1,
+        "hle_diamond": 33.1,
         "terminal_bench": 19.7,
         "terminal_bench_science": 10.48,
         "vals_science": 35.76,
@@ -1343,7 +1427,8 @@
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 66.6
+          "benchLeaderIndex": 66.6,
+          "aaIndexV51": 43.06
         }
       ],
       "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-23)",
@@ -1487,14 +1572,16 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 56.5
+          "benchLeaderIndex": 56.5,
+          "aaIndexV51": 36.88
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 64.3
+          "benchLeaderIndex": 64.3,
+          "aaIndexV51": 42.71
         }
       ],
       "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-23)",
@@ -1566,14 +1653,16 @@
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 59.1
+          "benchLeaderIndex": 59.1,
+          "aaIndexV51": 35.59
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 64.5
+          "benchLeaderIndex": 64.5,
+          "aaIndexV51": 37.67
         }
       ],
       "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-23)",
@@ -1601,7 +1690,9 @@
         "livebench_language": 77.31,
         "livebench_reasoning": 77.6,
         "livebench_coding": 63.4,
-        "livebench": 63.64
+        "livebench": 63.64,
+        "hle_diamond": 18.2,
+        "terminal_bench": 32.83
       },
       "providers": [
         {
@@ -1672,7 +1763,8 @@
         "vals_science": 35.3,
         "livebench": 67.06,
         "livebench_reasoning": 82.7,
-        "livebench_coding": 50.3
+        "livebench_coding": 50.3,
+        "lmarena": 1441.0
       },
       "providers": [
         {
@@ -1712,14 +1804,16 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 60.5
+          "benchLeaderIndex": 60.5,
+          "aaIndexV51": 27.81
         },
         {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 63.6
+          "benchLeaderIndex": 63.6,
+          "aaIndexV51": 33.31
         },
         {
           "level": "xhigh",
@@ -1816,7 +1910,10 @@
         "vals_science": 38.98,
         "swe_pro": 52.94,
         "livebench_reasoning": 82.4,
-        "livebench_coding": 68.8
+        "livebench_coding": 68.8,
+        "aa_intel": 31.21,
+        "lmarena": 1423.0,
+        "livebench_language": 63.52
       },
       "providers": [
         {
@@ -1856,14 +1953,16 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 52.6
+          "benchLeaderIndex": 52.6,
+          "aaIndexV51": 17.17
         },
         {
           "level": "medium",
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 55.0
+          "benchLeaderIndex": 55.0,
+          "aaIndexV51": 22.1
         },
         {
           "level": "high",
@@ -1876,14 +1975,15 @@
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": false,
-          "isBest": false,
-          "benchLeaderIndex": 61.7
+          "isBest": true,
+          "benchLeaderIndex": 61.7,
+          "aaIndexV51": 31.21
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": true,
-          "isBest": true,
+          "isBest": false,
           "benchLeaderIndex": 63.0
         }
       ],
@@ -1954,14 +2054,16 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 53.6
+          "benchLeaderIndex": 53.6,
+          "aaIndexV51": 26.55
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 63.0
+          "benchLeaderIndex": 63.0,
+          "aaIndexV51": 37.17
         }
       ],
       "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-23)",
@@ -2058,10 +2160,10 @@
       "ttftSeconds": 1.7,
       "scores": {
         "benchleader": 62.1,
-        "hle_diamond": 29.0,
+        "hle_diamond": 30.0,
         "livebench": 70.4,
         "terminal_bench": 54.04,
-        "terminal_bench_science": 27.14,
+        "terminal_bench_science": 28.57,
         "vals_index": 61.72,
         "aa_intel": 37.09,
         "livebench_reasoning": 90.6,
@@ -2102,18 +2204,27 @@
       "tier": "Flash",
       "reasoningLevels": [
         {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "aaIndexV51": 33.57
+        },
+        {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": false,
-          "isBest": true,
-          "benchLeaderIndex": 62.1
+          "isBest": false,
+          "benchLeaderIndex": 62.1,
+          "aaIndexV51": 35.44
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 62.1
+          "benchLeaderIndex": 62.1,
+          "aaIndexV51": 37.09
         }
       ],
       "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-23)",
@@ -2278,7 +2389,10 @@
         "hle_diamond": 22.2,
         "livebench": 61.84,
         "livebench_reasoning": 81.8,
-        "livebench_coding": 58.1
+        "livebench_coding": 58.1,
+        "terminal_bench": 8.08,
+        "terminal_bench_science": 5.24,
+        "aa_intel": 20.57
       },
       "providers": [
         {
@@ -2318,41 +2432,46 @@
           "labelIt": "Nessuno",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 43.6
+          "benchLeaderIndex": 43.6,
+          "aaIndexV51": 9.0
         },
         {
           "level": "low",
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 50.6
+          "benchLeaderIndex": 50.6,
+          "aaIndexV51": 8.92
         },
         {
           "level": "medium",
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 54.9
+          "benchLeaderIndex": 54.9,
+          "aaIndexV51": 16.28
         },
         {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 56.0
+          "benchLeaderIndex": 56.0,
+          "aaIndexV51": 18.77
         },
         {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": false,
-          "isBest": false,
-          "benchLeaderIndex": 57.3
+          "isBest": true,
+          "benchLeaderIndex": 57.3,
+          "aaIndexV51": 20.57
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": true,
-          "isBest": true,
+          "isBest": false,
           "benchLeaderIndex": 58.9
         }
       ],
@@ -2514,7 +2633,9 @@
       "ttftSeconds": 0.65,
       "scores": {
         "benchleader": 55.3,
-        "lmarena": 1455.3
+        "lmarena": 1455.3,
+        "hle_diamond": 9.9,
+        "terminal_bench": 1.01
       },
       "providers": [
         {
@@ -2625,14 +2746,16 @@
           "labelIt": "Nessuno",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 43.8
+          "benchLeaderIndex": 43.8,
+          "aaIndexV51": 14.02
         },
         {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 52.6
+          "benchLeaderIndex": 52.6,
+          "aaIndexV51": 23.92
         }
       ],
       "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-23)",

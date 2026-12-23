@@ -276,8 +276,15 @@ class ScoringEngineTest {
         assertTrue(scoreOf("gemini-4-hydrogen", "high") > scoreOf("gemini-4-hydrogen", "medium"))
         assertTrue(scoreOf("gemini-4-hydrogen", "medium") > scoreOf("gemini-4-hydrogen", "low"))
 
+        assertTrue(scoreOf("claude-opus-5-6", "max") > scoreOf("claude-opus-5-6", "xhigh"))
         assertTrue(scoreOf("claude-opus-5-6", "xhigh") > scoreOf("claude-opus-5-6", "high"))
-        assertTrue(scoreOf("claude-opus-5-6", "high") > scoreOf("claude-opus-5-6", "low"))
+        assertTrue(scoreOf("claude-opus-5-6", "high") > scoreOf("claude-opus-5-6", "medium"))
+        assertTrue(scoreOf("claude-opus-5-6", "medium") > scoreOf("claude-opus-5-6", "low"))
+
+        assertTrue(scoreOf("claude-sonnet-5-6", "max") > scoreOf("claude-sonnet-5-6", "xhigh"))
+        assertTrue(scoreOf("claude-sonnet-5-6", "xhigh") > scoreOf("claude-sonnet-5-6", "high"))
+        assertTrue(scoreOf("claude-sonnet-5-6", "high") > scoreOf("claude-sonnet-5-6", "medium"))
+        assertTrue(scoreOf("claude-sonnet-5-6", "medium") > scoreOf("claude-sonnet-5-6", "low"))
     }
 
     @Test
