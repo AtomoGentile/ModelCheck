@@ -79,10 +79,7 @@ class ScoringEngineTest {
             "gemini-4-hydrogen",
             "gemini-4-argon",
             "gemini-3-8-flash",
-            "gemini-3-6-flash",
-            "gemini-3-5-flash",
             "gemini-3-5-flash-lite",
-            "gemini-3-1-pro",
             "gemma-4-31b"
         )
         for (id in requiredGoogleModels) {
@@ -97,7 +94,6 @@ class ScoringEngineTest {
         val flashIds = flashFiltered.map { it.model.id }.toSet()
         assertTrue("gemini-helium" in flashIds)
         assertTrue("gemini-3-8-flash" in flashIds)
-        assertTrue("gemini-3-6-flash" in flashIds)
         assertTrue("gemini-3-5-flash-lite" in flashIds)
         assertTrue("mistral-5-flash" in flashIds)
         assertTrue("deepseek-v4-1-flash" in flashIds)
@@ -227,7 +223,7 @@ class ScoringEngineTest {
         )
 
         val expandedByModel = expanded.filter { it.isExpandedEffort }.groupBy { it.model.id }
-        assertTrue("Expected at least 14 multi-effort models expanded", expandedByModel.size >= 14)
+        assertTrue("Expected at least 11 multi-effort models expanded, got ${expandedByModel.size}", expandedByModel.size >= 11)
 
         for ((modelId, entries) in expandedByModel) {
             val sources = entries.map { it.effortSourceLabel }.toSet()
@@ -280,8 +276,8 @@ class ScoringEngineTest {
         assertTrue(scoreOf("gemini-4-hydrogen", "high") > scoreOf("gemini-4-hydrogen", "medium"))
         assertTrue(scoreOf("gemini-4-hydrogen", "medium") > scoreOf("gemini-4-hydrogen", "low"))
 
-        assertTrue(scoreOf("claude-opus-5-5", "max") > scoreOf("claude-opus-5-5", "xhigh"))
-        assertTrue(scoreOf("claude-opus-5-5", "xhigh") > scoreOf("claude-opus-5-5", "high"))
+        assertTrue(scoreOf("claude-opus-5-6", "xhigh") > scoreOf("claude-opus-5-6", "high"))
+        assertTrue(scoreOf("claude-opus-5-6", "high") > scoreOf("claude-opus-5-6", "low"))
     }
 
     @Test
@@ -348,7 +344,7 @@ class ScoringEngineTest {
         )
         val coveredReasoning = reasoning.filter { it.coveredBenchmarks > 0 }
         assertTrue("Reasoning domain must have >= 15 covered models, got ${coveredReasoning.size}", coveredReasoning.size >= 15)
-        assertEquals("Claude Fable 5.2 (81.4% HLE Diamond) must lead Reasoning", "claude-fable-5-2", reasoning.first().model.id)
+        assertEquals("Claude Opus 5.6 (2/2: 92.1 LB Reasoning + 75.9% HLE-Diamond) must lead Reasoning", "claude-opus-5-6", reasoning.first().model.id)
 
         val chat = ScoringEngine.rankModels(
             models = ModelDataset.models,
@@ -360,6 +356,47 @@ class ScoringEngineTest {
         )
         assertEquals("Gemini 4 Carbon (1527 Elo) must lead Chat ahead of Fable (1502 Elo)", "gemini-4-carbon", chat.first().model.id)
         assertEquals("Unpopulated livebench_language must not inflate Chat totalSelectedBenchmarks", 1, chat.first().totalSelectedBenchmarks)
+    }
+
+    @Test
+    fun lowCoverageModelsAreConservativelyShrunkAndCannotLeapfrogFullFlagships() {
+        val template = ModelDataset.models.first { it.id == "gemini-4-carbon" }
+        val oneBenchCherryPicked = template.copy(
+            id = "synthetic-one-bench",
+            name = "Synthetic 1-Bench",
+            scores = mapOf("lmarena" to 1525.0, "benchleader" to 78.0),
+            reasoningLevels = emptyList()
+        )
+        val zeroBenchOnlyBl = template.copy(
+            id = "synthetic-zero-bench",
+            name = "Synthetic 0-Bench",
+            scores = mapOf("benchleader" to 78.0),
+            reasoningLevels = emptyList()
+        )
+
+        val ranked = ScoringEngine.rankModels(
+            models = ModelDataset.models + listOf(oneBenchCherryPicked, zeroBenchOnlyBl),
+            benchmarks = ModelDataset.benchmarks,
+            config = ScoringConfig(activeDomain = DomainSection.OVERALL)
+        )
+
+        val carbon = ranked.first { it.model.id == "gemini-4-carbon" }
+        val helium = ranked.first { it.model.id == "gemini-helium" }
+        val oneBench = ranked.first { it.model.id == "synthetic-one-bench" }
+        val zeroBench = ranked.first { it.model.id == "synthetic-zero-bench" }
+
+        assertTrue(
+            "4/4 Gemini 4 Carbon (${carbon.performanceScore}) must clearly beat 1/4 Synthetic (${oneBench.performanceScore})",
+            carbon.performanceScore > oneBench.performanceScore + 8.0
+        )
+        assertTrue(
+            "4/4 Gemini Helium (${helium.performanceScore}) must clearly beat 1/4 Synthetic (${oneBench.performanceScore})",
+            helium.performanceScore > oneBench.performanceScore + 3.0
+        )
+        assertTrue(
+            "4/4 Gemini Helium (${helium.performanceScore}) must clearly beat 0/4 BenchLeader-only (${zeroBench.performanceScore})",
+            helium.performanceScore > zeroBench.performanceScore + 5.0
+        )
     }
 }
 

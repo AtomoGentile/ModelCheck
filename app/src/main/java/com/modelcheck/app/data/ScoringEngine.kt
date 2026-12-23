@@ -34,6 +34,8 @@ import kotlin.math.pow
  */
 object ScoringEngine {
 
+    private const val CONSERVATIVE_PRIOR_BASELINE = 56.0
+
     fun detectOverlaps(
         selectedBenchmarkIds: Set<String>,
         benchmarks: List<BenchmarkSource>
@@ -323,14 +325,24 @@ object ScoringEngine {
                 val observedAvg = weightedSum / coveredWeight
                 val missingWeight = (totalPossibleWeight - coveredWeight).coerceAtLeast(0.0)
                 if (missingWeight > 0.0) {
+                    val coverageRatio = (coveredWeight / totalPossibleWeight).coerceIn(0.0, 1.0)
                     val anchor = referenceAnchor(model, aaToBl)
-                    val prior = anchor ?: min(observedAvg, 60.0)
-                    ((weightedSum + missingWeight * prior) / totalPossibleWeight).coerceIn(5.0, 100.0)
+                    // Never allow an unobserved anchor to lift a model above its observed domain performance
+                    val boundedRef = if (anchor != null) min(observedAvg, anchor) else min(observedAvg, 60.0)
+                    // Empirical-Bayes confidence shrinkage: missing benchmarks pull progressively toward
+                    // the conservative baseline so 1/4 or 2/4 models cannot leapfrog 3/4 or 4/4 flagships.
+                    val trustFactor = coverageRatio.pow(1.15).coerceIn(0.0, 1.0)
+                    val priorFloor = min(CONSERVATIVE_PRIOR_BASELINE, boundedRef)
+                    val imputedSlot = boundedRef * trustFactor + priorFloor * (1.0 - trustFactor)
+                    ((weightedSum + missingWeight * imputedSlot) / totalPossibleWeight).coerceIn(5.0, 100.0)
                 } else {
                     observedAvg.coerceIn(5.0, 100.0)
                 }
             } else {
-                blLine.apply(fallbackBenchLeader!!).coerceIn(5.0, 100.0)
+                // 0 direct domain benchmarks (BenchLeader-only fallback): apply strong conservative shrinkage
+                val blCal = blLine.apply(fallbackBenchLeader!!)
+                val priorFloor = min(CONSERVATIVE_PRIOR_BASELINE, blCal)
+                (blCal * 0.40 + priorFloor * 0.60).coerceIn(5.0, 100.0)
             }
 
             val speedScore = computeSpeedScore(model.outputTokensPerSec, model.ttftSeconds)

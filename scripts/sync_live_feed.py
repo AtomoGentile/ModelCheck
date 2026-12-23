@@ -75,40 +75,29 @@ TRACKED_CREATORS = {
     "NVIDIA",
 }
 
-# Always include core ModelCheck models even if ranked deeper than top 60
+# Always include current-generation core ModelCheck models
 MUST_INCLUDE_MODEL_IDS = {
     "claude-opus-5-6",
     "claude-sonnet-5-6",
     "claude-fable-5-2",
-    "claude-opus-5-5",
-    "claude-sonnet-5-5",
     "claude-haiku-5-5",
     "gpt-6-3-astra",
-    "gpt-6-2-astra",
     "gpt-6-2-sol",
-    "gpt-6-1-sol",
     "gpt-6-1-terra",
     "gpt-6-luna",
-    "gpt-ada",
     "gemini-4-neon",
     "gemini-4-carbon",
     "gemini-helium",
     "gemini-4-hydrogen",
     "gemini-4-argon",
     "gemini-3-8-flash",
-    "gemini-3-6-flash",
-    "gemini-3-5-flash",
     "gemini-3-5-flash-lite",
-    "gemini-3-1-pro",
     "gemma-4-31b",
     "deepseek-v4-1-flash-1214",
-    "deepseek-v4-1-flash-1017",
-    "deepseek-v4-1-flash",
     "kimi-k3-2-flash",
     "kimi-k3-1-pro",
     "mistral-5-flash",
     "mistral-5-nano",
-    "mistral-large-4",
     "muse-wonder-full",
     "muse-ember-1-1",
     "muse-glimmer-1-5",
@@ -121,6 +110,16 @@ MUST_INCLUDE_MODEL_IDS = {
     "ergo-1-0",
     "step-5",
 }
+
+# Active current-tier models that have no direct successor yet even if older than 150 days
+EVERGREEN_CURRENT_TIER_IDS = {
+    "gemma-4-31b",
+    "gemini-3-5-flash-lite",
+    "gemini-3-8-flash",
+    "glm-5-3-flash",
+}
+
+OVERALL_BENCHMARK_KEYS = {"aa_intel", "vals_index", "lmarena", "livebench"}
 
 LEADING_CREATOR_PREFIXES = (
     "openai ",
@@ -717,6 +716,7 @@ def build_live_feed() -> dict[str, Any]:
                 "creator": creator,
                 "family": creator,
                 "releaseDate": format_release_date_it(release_iso),
+                "_release_iso": release_iso or "",
                 "openWeights": open_weights,
                 "reasoningCapable": reasoning_cap,
                 "multimodal": multimodal,
@@ -743,6 +743,7 @@ def build_live_feed() -> dict[str, Any]:
             }
         )
 
+    models_out = prune_obsolete_and_duplicate_models(models_out, now_utc.date())
     models_out.sort(key=lambda m: (m["scores"].get("benchleader") or 0.0), reverse=True)
     return {
         "schema_version": 1,
@@ -753,6 +754,156 @@ def build_live_feed() -> dict[str, Any]:
         "model_count": len(models_out),
         "models": models_out,
     }
+
+
+def _lineage_and_version(name: str) -> tuple[str, tuple[int, ...]] | None:
+    """
+    Extracts (family_lineage, comparable_version_tuple) for automatic generational pruning so
+    older minor/major releases of the exact same model line are retired automatically.
+    """
+    n = normalize_key(name)
+
+    # Anthropic lines: Claude Opus / Sonnet / Fable / Haiku
+    m = re.match(r"^claude (opus|sonnet|fable|haiku) (\d+)(?: (\d+))?$", n)
+    if m:
+        return (f"claude-{m.group(1)}", (int(m.group(2)), int(m.group(3) or 0)))
+
+    # OpenAI GPT lines: GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna
+    m = re.match(r"^gpt (\d+)(?: (\d+))? (astra|sol|terra|luna)$", n)
+    if m:
+        return (f"gpt-{m.group(3)}", (int(m.group(1)), int(m.group(2) or 0)))
+
+    # OpenAI legacy GPT-5.x (Pro, Codex, base) -> superseded once GPT-6 exists
+    m = re.match(r"^gpt 5(?:\b| .*)", n)
+    if m:
+        return ("gpt-legacy-5", (5, 0))
+
+    # Google Gemini Flash-Lite vs Flash vs Pro
+    m = re.match(r"^gemini (\d+)(?: (\d+))? flash lite$", n)
+    if m:
+        return ("gemini-flash-lite", (int(m.group(1)), int(m.group(2) or 0)))
+    m = re.match(r"^gemini (\d+)(?: (\d+))? flash$", n)
+    if m:
+        return ("gemini-flash", (int(m.group(1)), int(m.group(2) or 0)))
+    m = re.match(r"^gemini (\d+)(?: (\d+))? pro$", n)
+    if m:
+        return ("gemini-pro", (int(m.group(1)), int(m.group(2) or 0)))
+
+    # DeepSeek V4.1 Flash checkpoints: keep latest MMDD checkpoint (and drop undated alias)
+    m = re.match(r"^deepseek v(\d+)(?: (\d+))? flash(?: (\d{4}))?$", n)
+    if m:
+        ckpt = int(m.group(3)) if m.group(3) else 0
+        return (f"deepseek-v{m.group(1)}-flash", (int(m.group(1)), int(m.group(2) or 0), ckpt))
+
+    # Meta Muse lines
+    m = re.match(r"^muse ember(?: (\d+)(?: (\d+))?)?$", n)
+    if m:
+        return ("muse-ember", (int(m.group(1) or 1), int(m.group(2) or 0)))
+    m = re.match(r"^muse glimmer(?: (\d+)(?: (\d+))?)?$", n)
+    if m:
+        return ("muse-glimmer", (int(m.group(1) or 1), int(m.group(2) or 0)))
+    if n.startswith("muse spark"):
+        return ("muse-spark-legacy", (1, 0))
+    if n == "muse wonder":
+        return ("muse-wonder", (1, 0))
+    if n == "muse wonder full":
+        return ("muse-wonder", (2, 0))
+
+    # Alibaba Qwen Max line (Qwen3.8 Max -> Qwen4 Max)
+    m = re.match(r"^qwen ?(\d+)(?: (\d+))? max$", n)
+    if m:
+        return ("qwen-max", (int(m.group(1)), int(m.group(2) or 0)))
+
+    # Moonshot Kimi Pro vs Flash
+    m = re.match(r"^kimi k(\d+)(?: (\d+))?(?: pro)?$", n)
+    if m:
+        return ("kimi-pro", (int(m.group(1)), int(m.group(2) or 0)))
+    m = re.match(r"^kimi k(\d+)(?: (\d+))? flash$", n)
+    if m:
+        return ("kimi-flash", (int(m.group(1)), int(m.group(2) or 0)))
+
+    # Grok line
+    m = re.match(r"^grok (\d+)(?: (\d+))?$", n)
+    if m:
+        return ("grok", (int(m.group(1)), int(m.group(2) or 0)))
+
+    # Mistral Large 4 (legacy)
+    if n == "mistral large 4":
+        return ("mistral-legacy-4", (4, 0))
+
+    return None
+
+
+def prune_obsolete_and_duplicate_models(models: list[dict[str, Any]], today: dt.date) -> list[dict[str, Any]]:
+    # 1. Deduplicate by normalized name (keep richer score set)
+    deduped: dict[str, dict[str, Any]] = {}
+    for m in models:
+        key = normalize_key(m["name"])
+        prev = deduped.get(key)
+        if prev is None or len(m["scores"]) > len(prev["scores"]):
+            deduped[key] = m
+    candidates = list(deduped.values())
+
+    # 2. Compute highest version per lineage
+    best_ver_by_lineage: dict[str, tuple[int, ...]] = {}
+    has_gpt6 = any(normalize_key(m["name"]).startswith("gpt 6") for m in candidates)
+    has_gemini4 = any(normalize_key(m["name"]).startswith("gemini 4") for m in candidates)
+    has_mistral5 = any(normalize_key(m["name"]).startswith("mistral 5") for m in candidates)
+    has_muse_next = any(normalize_key(m["name"]).startswith(("muse wonder", "muse ember", "muse glimmer")) for m in candidates)
+
+    for m in candidates:
+        lv = _lineage_and_version(m["name"])
+        if lv is not None:
+            lin, ver = lv
+            if lin not in best_ver_by_lineage or ver > best_ver_by_lineage[lin]:
+                best_ver_by_lineage[lin] = ver
+
+    cutoff_150d = today - dt.timedelta(days=150)
+    cutoff_21d = today - dt.timedelta(days=21)
+    kept: list[dict[str, Any]] = []
+
+    for m in candidates:
+        mid = m["id"]
+        rel_iso = m.pop("_release_iso", "")
+        rel_date: dt.date | None = None
+        if rel_iso:
+            try:
+                rel_date = dt.date.fromisoformat(rel_iso[:10])
+            except ValueError:
+                rel_date = None
+
+        lv = _lineage_and_version(m["name"])
+        if lv is not None:
+            lin, ver = lv
+            if lin == "gpt-legacy-5" and has_gpt6:
+                continue
+            if lin == "gemini-pro" and ver < (4, 0) and has_gemini4:
+                continue
+            if lin == "mistral-legacy-4" and has_mistral5:
+                continue
+            if lin == "muse-spark-legacy" and has_muse_next:
+                continue
+            if ver < best_ver_by_lineage.get(lin, ver):
+                continue
+
+        # Age cutoff: drop models older than 150 days unless still the active evergreen tier
+        if rel_date is not None and rel_date < cutoff_150d and mid not in EVERGREEN_CURRENT_TIER_IDS:
+            continue
+
+        # Minimum benchmark evidence: require at least 1 active OVERALL benchmark (or >= 2 total scores)
+        # unless brand-new (< 21 days) or an active evergreen tier (e.g. Gemini 3.5 Flash-Lite)
+        scores = m.get("scores") or {}
+        overall_hits = sum(1 for k in OVERALL_BENCHMARK_KEYS if k in scores)
+        is_brand_new = rel_date is not None and rel_date >= cutoff_21d
+        if overall_hits == 0 and mid not in EVERGREEN_CURRENT_TIER_IDS:
+            if not (is_brand_new and len(scores) >= 1):
+                continue
+        if len(scores) < 2 and mid not in EVERGREEN_CURRENT_TIER_IDS and not is_brand_new:
+            continue
+
+        kept.append(m)
+
+    return kept
 
 
 def main() -> int:

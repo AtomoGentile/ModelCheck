@@ -26,9 +26,9 @@ enum class DomainSection(
     OVERALL(
         id = "overall",
         titleIt = "Generale",
-        subtitleIt = "5 valutatori indipendenti senza sovrapposizioni",
-        benchmarkIds = setOf("aa_intel", "vals_index", "lmarena", "livebench", "swe_pro"),
-        siteMappingIt = "AA Index v5.1 · Vals v2.3 · LMArena · LiveBench 2.0 · SWE-bench Pro"
+        subtitleIt = "4 valutatori indipendenti attivi senza sovrapposizioni",
+        benchmarkIds = setOf("aa_intel", "vals_index", "lmarena", "livebench"),
+        siteMappingIt = "AA Index v5.1 · Vals v2.3 · LMArena · LiveBench 2.0"
     ),
     CODING(
         id = "coding",
@@ -221,7 +221,7 @@ enum class PresetProfile(
     BALANCED(
         id = "balanced",
         titleIt = "Generale",
-        subtitleIt = "Prestazioni pure sui 5 valutatori indipendenti",
+        subtitleIt = "Prestazioni pure sui 4 valutatori indipendenti",
         domain = DomainSection.OVERALL,
         viewMode = RankingViewMode.PERFORMANCE
     ),

@@ -172,7 +172,6 @@ class AutoDiscoveryTest {
 
         val ids = ranked.map { it.model.id }.toSet()
         assertTrue("Existing checkpoint 1214 must remain", "deepseek-v4-1-flash" in ids)
-        assertTrue("Existing checkpoint 1017 must remain", "deepseek-v4-1-flash-1017" in ids)
         assertTrue("New auto-discovered checkpoint 1219 must enter leaderboard", newCkpt.id in ids)
 
         val entry1219 = ranked.first { it.model.id == newCkpt.id }
@@ -345,11 +344,12 @@ class AutoDiscoveryTest {
         assertTrue("Expected generated data/live-feed.json to exist", feedFile != null)
 
         val parsed = LiveDataFetcher.parseLiveFeedPayload(feedFile!!.readText())
-        assertTrue("Live feed must contain >= 40 models, got ${parsed.models.size}", parsed.models.size >= 40)
+        assertTrue("Live feed must contain >= 25 active models, got ${parsed.models.size}", parsed.models.size >= 25)
         assertTrue("Live feed must include as_of date", !parsed.asOf.isNullOrBlank())
 
         val merged = LiveDataFetcher.mergeLiveFeedModels(ModelDataset.models, parsed.models)
-        val byName = merged.models.associateBy { it.name.lowercase() }
+        val pruned = LiveDataFetcher.pruneSupersededModels(merged.models)
+        val byName = pruned.associateBy { it.name.lowercase() }
 
         // Previously missing/N/D screenshot models must now have real benchmark scores
         for (expected in listOf("claude opus 5.6", "claude sonnet 5.6", "step 5", "ergo 1.0", "mistral 5 nano", "muse glimmer 1.5", "qwen4 35b a3b")) {
@@ -358,9 +358,44 @@ class AutoDiscoveryTest {
             assertTrue("Expected $expected to have >= 3 verified scores, got ${m!!.scores}", m.scores.size >= 3)
         }
 
-        // Muse Ember 1.1 must never be duplicated
-        val emberCount = merged.models.count { it.name.equals("Muse Ember 1.1", ignoreCase = true) }
-        assertEquals("Muse Ember 1.1 must appear exactly once", 1, emberCount)
+        // Legacy / superseded models must NOT clutter the leaderboard
+        for (obsolete in listOf("gpt-5 pro", "gpt-5.4 pro", "claude opus 4.6", "claude opus 5", "claude fable 5", "gemini 3.1 pro", "gemini 3.6 flash", "mistral large 4")) {
+            assertFalse("Obsolete model $obsolete must be pruned", obsolete in byName)
+        }
+
+        // Muse Ember 1.1 and Qwen4 Max must never be duplicated
+        assertEquals("Muse Ember 1.1 must appear exactly once", 1, pruned.count { it.name.equals("Muse Ember 1.1", ignoreCase = true) })
+        assertEquals("Qwen4 Max must appear exactly once", 1, pruned.count { it.name.equals("Qwen4 Max", ignoreCase = true) })
+    }
+
+    @Test
+    fun pruneSupersededModelsDropsLegacyGenerationsAutomatically() {
+        val sample = ModelDataset.models.first()
+        val withLegacy = ModelDataset.models + listOf(
+            sample.copy(id = "gpt-5-pro", name = "GPT-5 Pro"),
+            sample.copy(id = "claude-opus-4-6", name = "Claude Opus 4.6"),
+            sample.copy(id = "claude-opus-5-5", name = "Claude Opus 5.5"),
+            sample.copy(id = "gemini-3-6-flash", name = "Gemini 3.6 Flash"),
+            sample.copy(id = "muse-spark-1-3", name = "Muse Spark 1.3"),
+            sample.copy(id = "qwen3-8-max", name = "Qwen3.8 Max"),
+            sample.copy(id = "mistral-large-4", name = "Mistral Large 4")
+        )
+        val cleaned = LiveDataFetcher.pruneSupersededModels(withLegacy)
+        val names = cleaned.map { it.name }.toSet()
+
+        assertTrue("Claude Opus 5.6" in names)
+        assertTrue("GPT-6.3 Astra" in names)
+        assertTrue("Gemini 3.8 Flash" in names)
+        assertTrue("Qwen4 Max" in names)
+        assertTrue("Mistral 5 Flash" in names)
+
+        assertFalse("GPT-5 Pro" in names)
+        assertFalse("Claude Opus 4.6" in names)
+        assertFalse("Claude Opus 5.5" in names)
+        assertFalse("Gemini 3.6 Flash" in names)
+        assertFalse("Muse Spark 1.3" in names)
+        assertFalse("Qwen3.8 Max" in names)
+        assertFalse("Mistral Large 4" in names)
     }
 }
 

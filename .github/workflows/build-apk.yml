@@ -79,12 +79,11 @@ jobs:
 
           App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) firmata con chiave persistente e aggiornamenti automatici in-app.
 
-          ### Novità in questa Beta (v1.3.0-beta.3)
-          - **Sync Benchmark 100% Automatico senza API Key**: ModelCheck scarica ora automaticamente all'avvio il **Feed Live schedulato ogni 6 ore** su GitHub (`data/live-feed.json`, con punteggi aggiornati da AA v5.1, Vals Index, Vals Science, LMArena, LiveBench 2.0, Terminal-Bench 4.1, HLE-Diamond, TB-Science e BenchLeader) più i dati orari **BenchLeader Open Data (CC BY 4.0)** e i prezzi live OpenRouter — niente più modelli fermi su `In attesa bench / N/D`!
-          - **Nuovi modelli Dicembre 2026 subito inclusi**: **Claude Opus 5.6** (#1 assoluto: `64.82` AA v5.1, `88.59` LiveBench 2.0, `87.6` BenchLeader), **Claude Sonnet 5.6** (`84.6` BenchLeader, `88.1` LiveBench Coding), **Kimi K3.2 Flash**, **Step 5**, **Amazon Ergo 1.0**, **Mistral 5 Nano**, **Muse Glimmer 1.5** e **Qwen4 35B A3B** con punteggi completi.
-          - **Zero duplicati e zero rumore da OpenRouter**: rimossi i doppioni come `Muse Ember 1.1` (normalizzazione prefissi `"Creator: "`), filtrate automaticamente le varianti infrastrutturali `(TEE)` / `:tee` e i router `~`, ed esclusi i modelli non-LLM di generazione audio/immagini (`Lyria 4`, `Nano Banana 3`, ecc.).
-          - **Artificial Analysis API v2 aggiornata**: per chi usa anche la propria chiave AA, supporto a `/api/v2/language/models/free` con paginazione e nuovi campi `performance_v3` (velocità/TTFT) e `terminalbench_v4_1`.
-          - **Aggiornamento diretto in-place** da `v1.3.0-beta.2` / `v1.2.x` tramite l'updater in-app (stessa firma persistente).
+          ### Novità in questa Beta (v1.3.0-beta.4)
+          - **Stop al vantaggio ingiusto per i modelli con pochi benchmark**: introdotta la **calibrazione conservativa Empirical-Bayes** in `ScoringEngine` — i modelli con solo `0/4`, `1/4` o `2/4` test misurati vengono tirati conservativamente verso la baseline e non possono più scavalcare i flagship valutati su `3/4` o `4/4` benchmark indipendenti (sia in Prestazioni che in Qualità/Prezzo).
+          - **Generale sui 4 valutatori attivi**: rimosso il saturo `SWE-bench Pro` dalla vista Generale (resta in Coding), così tutti i nuovi modelli Dicembre 2026 vengono confrontati equamente su **AA v5.1, Vals Index, LMArena e LiveBench 2.0**.
+          - **Pulizia automatica dei modelli vecchi e superati**: rimossi modelli legacy/obsoleti (`GPT-5.x`, `Claude Opus 4.x/5/5.5`, `Claude Fable 5/5.1`, `Claude Sonnet 5.5`, `GPT-6.2 Astra`, `GPT-6.1 Sol`, `Gemini 3.1 Pro`, `Gemini 3.5/3.6/3.7 Flash`, `Muse Spark`, `Qwen3.8 Max`, `Mistral Large 4`, vecchi checkpoint) sia dallo snapshot offline sia dal feed live ogni 6 ore e dal sync BenchLeader in-app.
+          - **Aggiornamento diretto in-place** da `v1.3.0-beta.3` tramite l'updater in-app (stessa firma persistente).
           EOF
 
           gh release create "$TAG" "$APK_FILE" \

@@ -372,8 +372,10 @@ class LiveDataFetcher(
             }
         }
 
+        val prunedModels = pruneSupersededModels(currentModels)
+
         LiveSyncOutcome(
-            updatedModels = currentModels,
+            updatedModels = prunedModels,
             openRouterMatches = orCount,
             aaMatches = aaCount,
             autoAddedCount = autoAdded,
@@ -849,11 +851,128 @@ class LiveDataFetcher(
                 addedCount++
             }
 
+            val pruned = pruneSupersededModels(updatedModels)
+            val prunedIds = pruned.map { it.id }.toSet()
+            val baseIds = baseModels.map { it.id }.toSet()
+            val netAdded = prunedIds.count { it !in baseIds }
+
             return MergeResult(
-                models = updatedModels,
+                models = pruned,
                 matchedCount = matchedCount,
-                addedCount = addedCount
+                addedCount = netAdded
             )
+        }
+
+        private data class ModelLineage(
+            val family: String,
+            val major: Int,
+            val minor: Int,
+            val patch: Int = 0
+        ) : Comparable<ModelLineage> {
+            override fun compareTo(other: ModelLineage): Int {
+                if (major != other.major) return major.compareTo(other.major)
+                if (minor != other.minor) return minor.compareTo(other.minor)
+                return patch.compareTo(other.patch)
+            }
+        }
+
+        private val RE_CLAUDE_LINE = Regex("^claude (opus|sonnet|fable|haiku) (\\d+)(?: (\\d+))?$")
+        private val RE_GPT_NAMED = Regex("^gpt (\\d+)(?: (\\d+))? (astra|sol|terra|luna)$")
+        private val RE_GPT_LEGACY_5 = Regex("^gpt 5(?:\\b| .*)")
+        private val RE_GEMINI_FLASH_LITE = Regex("^gemini (\\d+)(?: (\\d+))? flash lite$")
+        private val RE_GEMINI_FLASH = Regex("^gemini (\\d+)(?: (\\d+))? flash$")
+        private val RE_GEMINI_PRO = Regex("^gemini (\\d+)(?: (\\d+))? pro$")
+        private val RE_DEEPSEEK_FLASH = Regex("^deepseek v(\\d+)(?: (\\d+))? flash(?: (\\d{4}))?$")
+        private val RE_MUSE_EMBER = Regex("^muse ember(?: (\\d+)(?: (\\d+))?)?$")
+        private val RE_MUSE_GLIMMER = Regex("^muse glimmer(?: (\\d+)(?: (\\d+))?)?$")
+        private val RE_QWEN_MAX = Regex("^qwen ?(\\d+)(?: (\\d+))? max$")
+        private val RE_KIMI_PRO = Regex("^kimi k(\\d+)(?: (\\d+))?(?: pro)?$")
+        private val RE_KIMI_FLASH = Regex("^kimi k(\\d+)(?: (\\d+))? flash$")
+        private val RE_GROK = Regex("^grok (\\d+)(?: (\\d+))?$")
+
+        private fun extractModelLineage(name: String): ModelLineage? {
+            val n = normalizeKey(name)
+            RE_CLAUDE_LINE.matchEntire(n)?.let { m ->
+                return ModelLineage("claude-${m.groupValues[1]}", m.groupValues[2].toInt(), m.groupValues[3].toIntOrNull() ?: 0)
+            }
+            RE_GPT_NAMED.matchEntire(n)?.let { m ->
+                return ModelLineage("gpt-${m.groupValues[3]}", m.groupValues[1].toInt(), m.groupValues[2].toIntOrNull() ?: 0)
+            }
+            if (RE_GPT_LEGACY_5.matches(n)) return ModelLineage("gpt-legacy-5", 5, 0)
+            RE_GEMINI_FLASH_LITE.matchEntire(n)?.let { m ->
+                return ModelLineage("gemini-flash-lite", m.groupValues[1].toInt(), m.groupValues[2].toIntOrNull() ?: 0)
+            }
+            RE_GEMINI_FLASH.matchEntire(n)?.let { m ->
+                return ModelLineage("gemini-flash", m.groupValues[1].toInt(), m.groupValues[2].toIntOrNull() ?: 0)
+            }
+            RE_GEMINI_PRO.matchEntire(n)?.let { m ->
+                return ModelLineage("gemini-pro", m.groupValues[1].toInt(), m.groupValues[2].toIntOrNull() ?: 0)
+            }
+            RE_DEEPSEEK_FLASH.matchEntire(n)?.let { m ->
+                return ModelLineage(
+                    "deepseek-v${m.groupValues[1]}-flash",
+                    m.groupValues[1].toInt(),
+                    m.groupValues[2].toIntOrNull() ?: 0,
+                    m.groupValues[3].toIntOrNull() ?: 0
+                )
+            }
+            RE_MUSE_EMBER.matchEntire(n)?.let { m ->
+                return ModelLineage("muse-ember", m.groupValues[1].toIntOrNull() ?: 1, m.groupValues[2].toIntOrNull() ?: 0)
+            }
+            RE_MUSE_GLIMMER.matchEntire(n)?.let { m ->
+                return ModelLineage("muse-glimmer", m.groupValues[1].toIntOrNull() ?: 1, m.groupValues[2].toIntOrNull() ?: 0)
+            }
+            if (n.startsWith("muse spark")) return ModelLineage("muse-spark-legacy", 1, 0)
+            if (n == "muse wonder") return ModelLineage("muse-wonder", 1, 0)
+            if (n == "muse wonder full") return ModelLineage("muse-wonder", 2, 0)
+            RE_QWEN_MAX.matchEntire(n)?.let { m ->
+                return ModelLineage("qwen-max", m.groupValues[1].toInt(), m.groupValues[2].toIntOrNull() ?: 0)
+            }
+            RE_KIMI_PRO.matchEntire(n)?.let { m ->
+                return ModelLineage("kimi-pro", m.groupValues[1].toInt(), m.groupValues[2].toIntOrNull() ?: 0)
+            }
+            RE_KIMI_FLASH.matchEntire(n)?.let { m ->
+                return ModelLineage("kimi-flash", m.groupValues[1].toInt(), m.groupValues[2].toIntOrNull() ?: 0)
+            }
+            RE_GROK.matchEntire(n)?.let { m ->
+                return ModelLineage("grok", m.groupValues[1].toInt(), m.groupValues[2].toIntOrNull() ?: 0)
+            }
+            if (n == "mistral large 4") return ModelLineage("mistral-legacy-4", 4, 0)
+            return null
+        }
+
+        /**
+         * Automatically removes superseded older-generation models (e.g. GPT-5.x when GPT-6 exists,
+         * Claude Opus 4.x/5.0/5.5 when Opus 5.6 exists, Gemini 3.5/3.6/3.7 Flash when 3.8 Flash exists,
+         * old DeepSeek checkpoints, Muse Spark legacy) so the leaderboard stays focused on active models.
+         */
+        fun pruneSupersededModels(models: List<AiModel>): List<AiModel> {
+            val hasGpt6 = models.any { normalizeKey(it.name).startsWith("gpt 6") }
+            val hasGemini4 = models.any { normalizeKey(it.name).startsWith("gemini 4") }
+            val hasMistral5 = models.any { normalizeKey(it.name).startsWith("mistral 5") }
+            val hasMuseNext = models.any {
+                val k = normalizeKey(it.name)
+                k.startsWith("muse wonder") || k.startsWith("muse ember") || k.startsWith("muse glimmer")
+            }
+
+            val bestByFamily = mutableMapOf<String, ModelLineage>()
+            for (m in models) {
+                val lin = extractModelLineage(m.name) ?: continue
+                val prev = bestByFamily[lin.family]
+                if (prev == null || lin > prev) {
+                    bestByFamily[lin.family] = lin
+                }
+            }
+
+            return models.filter { m ->
+                val lin = extractModelLineage(m.name) ?: return@filter true
+                if (lin.family == "gpt-legacy-5" && hasGpt6) return@filter false
+                if (lin.family == "gemini-pro" && lin.major < 4 && hasGemini4) return@filter false
+                if (lin.family == "mistral-legacy-4" && hasMistral5) return@filter false
+                if (lin.family == "muse-spark-legacy" && hasMuseNext) return@filter false
+                val best = bestByFamily[lin.family]
+                best == null || lin >= best
+            }
         }
 
         fun cleanOpenRouterDisplayName(rawDisplayName: String, remoteId: String): String {
