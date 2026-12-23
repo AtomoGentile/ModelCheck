@@ -20,7 +20,7 @@ import com.modelcheck.app.model.ReasoningEffortProfile
  */
 object ModelDataset {
 
-    const val SNAPSHOT_DATE = "20 Dic 2026"
+    const val SNAPSHOT_DATE = "23 Dic 2026"
 
     val benchmarks: List<BenchmarkSource> = listOf(
         // --- GENERALE / COMPOSITE ---
@@ -263,6 +263,114 @@ object ModelDataset {
 
     val models: List<AiModel> = listOf(
         // ==================== FRONTIER ====================
+        AiModel(
+            id = "claude-opus-5-6",
+            name = "Claude Opus 5.6",
+            creator = "Anthropic",
+            family = "Claude 5",
+            releaseDate = "21 Dic 2026",
+            openWeights = false,
+            reasoningCapable = true,
+            multimodal = true,
+            contextWindowTokens = 1_000_000,
+            maxOutputTokens = 128_000,
+            inputPricePer1M = 4.00,
+            outputPricePer1M = 20.00,
+            outputTokensPerSec = 129.0,
+            ttftSeconds = 1.20,
+            scores = mapOf(
+                "aa_intel" to 64.82,
+                "vals_index" to 70.03,
+                "livebench" to 88.59,
+                "livebench_coding" to 88.5,
+                "livebench_reasoning" to 92.1,
+                "terminal_bench" to 73.23,
+                "hle_diamond" to 75.9,
+                "terminal_bench_science" to 77.62,
+                "benchleader" to 87.6
+            ),
+            providers = listOf(
+                ProviderEndpoint("Anthropic API", 4.00, 20.00, 129.0, 1.20, isOfficial = true, badge = "Metà prezzo vs Fable"),
+                ProviderEndpoint("AWS Bedrock", 4.00, 20.00, 118.0, 1.32, badge = "Enterprise"),
+                ProviderEndpoint("Google Vertex AI", 4.00, 20.00, 120.0, 1.28, badge = "EU Region"),
+                ProviderEndpoint("OpenRouter", 4.00, 20.00, 125.0, 1.35)
+            ),
+            bestForTag = "#1 Assoluto · AA 64.8 & LiveBench 88.6",
+            taglineIt = "Nuovo #1 assoluto (21 Dic 2026): 64.82 AA v5.1, 88.59 LiveBench 2.0, 73.23% TermBench 4.1 e 87.6 BenchLeader a metà prezzo di Fable.",
+            strengthsIt = listOf(
+                "#1 assoluto su AA v5.1 (64.82), BenchLeader (87.6), LiveBench 2.0 (88.59) e Terminal-Bench 4.1 (73.23%)",
+                "Prezzo dimezzato rispetto a Fable 5.2: $4/$20 ($8/1M blended) con 1M contesto e 129 tok/s",
+                "Forte anche su Vals Index (70.03%), HLE-Diamond (75.9%) e TB-Science (77.62%)"
+            ),
+            caveatsIt = listOf(
+                "LMArena Text Elo non ancora consolidato (N/D)"
+            ),
+            openRouterId = "anthropic/claude-opus-5.6",
+            aaSlug = "claude-opus-5-6",
+            accentHex = 0xFFD97706,
+            tier = "Frontier",
+            reasoningLevels = listOf(
+                ReasoningEffortProfile("low", "Basso", benchLeaderIndex = 86.3),
+                ReasoningEffortProfile("medium", "Medio", benchLeaderIndex = 86.7),
+                ReasoningEffortProfile("high", "Alto", isDefault = true, benchLeaderIndex = 86.8),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", isBest = true, benchLeaderIndex = 87.6),
+                ReasoningEffortProfile("max", "Max", benchLeaderIndex = 85.2)
+            )
+        ),
+        AiModel(
+            id = "claude-sonnet-5-6",
+            name = "Claude Sonnet 5.6",
+            creator = "Anthropic",
+            family = "Claude 5",
+            releaseDate = "21 Dic 2026",
+            openWeights = false,
+            reasoningCapable = true,
+            multimodal = true,
+            contextWindowTokens = 1_000_000,
+            maxOutputTokens = 128_000,
+            inputPricePer1M = 2.00,
+            outputPricePer1M = 10.00,
+            outputTokensPerSec = 165.0,
+            ttftSeconds = 0.85,
+            scores = mapOf(
+                "aa_intel" to 59.14,
+                "vals_index" to 68.28,
+                "livebench" to 83.29,
+                "livebench_coding" to 88.1,
+                "livebench_reasoning" to 89.2,
+                "terminal_bench" to 62.63,
+                "hle_diamond" to 65.7,
+                "terminal_bench_science" to 70.48,
+                "benchleader" to 84.6
+            ),
+            providers = listOf(
+                ProviderEndpoint("Anthropic API", 2.00, 10.00, 165.0, 0.85, isOfficial = true, badge = "Frontier Value"),
+                ProviderEndpoint("AWS Bedrock", 2.00, 10.00, 152.0, 0.95),
+                ProviderEndpoint("Google Vertex AI", 2.00, 10.00, 155.0, 0.92),
+                ProviderEndpoint("OpenRouter", 2.00, 10.00, 160.0, 0.98)
+            ),
+            bestForTag = "Frontier a $4/1M · 88.1 LB Coding",
+            taglineIt = "Pari a Fable 5.2 su BenchLeader (84.6), 59.14 AA v5.1 e 88.1 LiveBench Coding a soli $2/$10 ($4/1M blended) e 165 tok/s.",
+            strengthsIt = listOf(
+                "Qualità da flagship (84.6 BenchLeader, 59.14 AA v5.1) a 1/4 del prezzo di Fable 5.2",
+                "Eccezionale su coding (88.1 LiveBench Coding) e veloce (165 tok/s)",
+                "Contesto da 1M token con 5 livelli di ragionamento"
+            ),
+            caveatsIt = listOf(
+                "LMArena Text Elo non ancora consolidato (N/D)"
+            ),
+            openRouterId = "anthropic/claude-sonnet-5.6",
+            aaSlug = "claude-sonnet-5-6",
+            accentHex = 0xFFF59E0B,
+            tier = "Frontier",
+            reasoningLevels = listOf(
+                ReasoningEffortProfile("low", "Basso", benchLeaderIndex = 76.4),
+                ReasoningEffortProfile("medium", "Medio", benchLeaderIndex = 79.4),
+                ReasoningEffortProfile("high", "Alto", isDefault = true, benchLeaderIndex = 83.0),
+                ReasoningEffortProfile("xhigh", "Extra-Alto", isBest = true, benchLeaderIndex = 84.6),
+                ReasoningEffortProfile("max", "Max", benchLeaderIndex = 80.6)
+            )
+        ),
         AiModel(
             id = "claude-fable-5-2",
             name = "Claude Fable 5.2",
@@ -1342,7 +1450,7 @@ object ModelDataset {
             caveatsIt = listOf(
                 "Contesto limitato a 128K token"
             ),
-            openRouterId = "meta-llama/muse-ember-1.1",
+            openRouterId = "meta/muse-ember-1.1",
             aaSlug = "muse-ember-1-1",
             accentHex = 0xFF06B6D4,
             tier = "Flash"
@@ -1754,11 +1862,11 @@ object ModelDataset {
     )
 
     val popularMatchups: List<Pair<String, String>> = listOf(
-        "claude-fable-5-2" to "gpt-6-3-astra",
+        "claude-opus-5-6" to "gpt-6-3-astra",
+        "claude-opus-5-6" to "claude-sonnet-5-6",
+        "claude-fable-5-2" to "gemini-4-neon",
         "gemini-4-neon" to "gemini-4-carbon",
         "gemini-helium" to "gemini-4-hydrogen",
-        "gemini-3-8-flash" to "mistral-5-flash",
-        "claude-fable-5-2" to "gemini-4-neon",
         "deepseek-v4-1-flash" to "kimi-k3-1-pro"
     )
 }

@@ -1,0 +1,59 @@
+name: Update Live Benchmark Feed
+
+on:
+  schedule:
+    # Refresh every 6 hours automatically (00:15, 06:15, 12:15, 18:15 UTC)
+    - cron: '15 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-live-feed
+  cancel-in-progress: true
+
+jobs:
+  sync-feed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch latest public benchmarks & pricing
+        run: python3 scripts/sync_live_feed.py
+
+      - name: Commit updated live-feed.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Compare models payload ignoring generated_at timestamp so we only commit on real data changes
+          if git show HEAD:data/live-feed.json > /tmp/prev-feed.json 2>/dev/null; then
+            CHANGED=$(python3 - <<'PY'
+          import json
+          with open("/tmp/prev-feed.json") as a, open("data/live-feed.json") as b:
+              ja, jb = json.load(a), json.load(b)
+          ja.pop("generated_at", None)
+          jb.pop("generated_at", None)
+          print("yes" if ja != jb else "no")
+          PY
+            )
+          else
+            CHANGED="yes"
+          fi
+
+          if [ "$CHANGED" = "yes" ]; then
+            git add data/live-feed.json
+            AS_OF=$(python3 -c 'import json; print(json.load(open("data/live-feed.json"))["as_of"])')
+            COUNT=$(python3 -c 'import json; print(json.load(open("data/live-feed.json"))["model_count"])')
+            git commit -m "chore(data): auto-sync live benchmark feed ($AS_OF · $COUNT models) [skip ci]"
+            git push
+          else
+            echo "No benchmark or pricing changes detected; skipping commit."
+          fi

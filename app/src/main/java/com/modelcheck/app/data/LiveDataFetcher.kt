@@ -7,7 +7,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
@@ -36,16 +38,22 @@ data class LiveSyncOutcome(
     val autoAddedCount: Int,
     val customFeedLoaded: Boolean,
     val statusNote: String,
-    val newlyDiscoveredModels: List<DiscoveredRemoteModel> = emptyList()
+    val newlyDiscoveredModels: List<DiscoveredRemoteModel> = emptyList(),
+    val benchLeaderMatches: Int = 0,
+    val feedAsOf: String? = null
 )
 
 /**
- * Fetches live pricing, context limits, speed, benchmarks, AND automatically adds
- * newly published models and dated checkpoints (e.g. DeepSeek 1214 / 1017, Mistral 1029)
- * directly into the leaderboard from:
- * 1. OpenRouter public API (no key required)
- * 2. Artificial Analysis Free Data API (optional user x-api-key — includes live benchmark scores!)
- * 3. Optional custom ModelCheck JSON feed URL
+ * Fully automatic, keyless live synchronization pipeline for ModelCheck:
+ * 1. Auto-updated ModelCheck Live Feed on GitHub (refreshed every 6h via GitHub Actions with
+ *    all official benchmarks: AA v5.1, Vals, LMArena, LiveBench 2.0, SWE-bench Pro, Terminal-Bench,
+ *    HLE-Diamond, BenchLeader + effort profiles) — or user's custom JSON feed URL.
+ * 2. BenchLeader Open Data JSON (https://www.benchleader.com/data/leaderboard.json, CC BY 4.0,
+ *    no API key required, updated hourly) for instant hourly rankings, efforts, speeds & prices.
+ * 3. OpenRouter public API (no key required) for live pricing, context windows & clean LLM
+ *    discovery (filtering out non-LLM image/audio models, TEE/router suffixes & duplicates).
+ * 4. Artificial Analysis Data API v2 (/api/v2/language/models/free paginated + performance_v3,
+ *    optional user x-api-key).
  */
 class LiveDataFetcher(
     private val client: OkHttpClient = OkHttpClient.Builder()
@@ -63,36 +71,93 @@ class LiveDataFetcher(
         var currentModels = baseModels.toMutableList()
         var orCount = 0
         var aaCount = 0
+        var blCount = 0
         var autoAdded = 0
         var customLoaded = false
+        var feedAsOf: String? = null
         val notes = mutableListOf<String>()
         val newlyDiscovered = mutableListOf<DiscoveredRemoteModel>()
 
-        // 1. Optional Custom JSON Feed
-        if (customFeedUrl.isNotBlank()) {
-            runCatching {
-                val req = Request.Builder().url(customFeedUrl.trim()).get().build()
-                client.newCall(req).execute().use { resp ->
-                    if (resp.isSuccessful) {
-                        val body = resp.body?.string().orEmpty()
-                        val parsed = json.decodeFromString<List<AiModel>>(body)
-                        if (parsed.isNotEmpty()) {
-                            currentModels = parsed.toMutableList()
+        // 1. Live Feed: User custom JSON URL OR default automated GitHub Actions feed (keyless)
+        val hasCustomFeed = customFeedUrl.isNotBlank()
+        val feedUrl = if (hasCustomFeed) customFeedUrl.trim() else DEFAULT_LIVE_FEED_URL
+        runCatching {
+            val req = Request.Builder()
+                .url(feedUrl)
+                .header("Accept", "application/json")
+                .header("User-Agent", USER_AGENT)
+                .get()
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (resp.isSuccessful) {
+                    val body = resp.body?.string().orEmpty()
+                    val parsed = parseLiveFeedPayload(body, json)
+                    if (parsed.models.isNotEmpty()) {
+                        feedAsOf = parsed.asOf
+                        if (hasCustomFeed) {
+                            currentModels = parsed.models.toMutableList()
                             customLoaded = true
-                            notes += "Feed JSON (${parsed.size} modelli)"
+                            notes += "Feed JSON (${parsed.models.size} modelli)"
+                        } else {
+                            val merged = mergeLiveFeedModels(currentModels, parsed.models)
+                            currentModels = merged.models.toMutableList()
+                            autoAdded += merged.addedCount
+                            customLoaded = true
+                            val dateSuffix = parsed.asOf?.let { " $it" }.orEmpty()
+                            notes += if (merged.addedCount > 0) {
+                                "Feed Live$dateSuffix (${merged.matchedCount} agg., +${merged.addedCount})"
+                            } else {
+                                "Feed Live$dateSuffix (${merged.matchedCount} agg.)"
+                            }
                         }
                     }
+                } else if (hasCustomFeed) {
+                    notes += "Feed JSON HTTP ${resp.code}"
                 }
-            }.onFailure {
+            }
+        }.onFailure {
+            if (hasCustomFeed) {
                 notes += "Feed JSON non raggiungibile"
             }
         }
 
-        // 2. OpenRouter public pricing, context & automatic discovery (models + dated checkpoints)
+        // 2. BenchLeader Open Data JSON (CC BY 4.0, free, no API key, refreshed hourly)
         runCatching {
             val req = Request.Builder()
-                .url("https://openrouter.ai/api/v1/models")
+                .url(BENCHLEADER_OPEN_DATA_URL)
                 .header("Accept", "application/json")
+                .header("User-Agent", USER_AGENT)
+                .get()
+                .build()
+
+            client.newCall(req).execute().use { resp ->
+                if (resp.isSuccessful) {
+                    val body = resp.body?.string().orEmpty()
+                    val root = json.parseToJsonElement(body).jsonObject
+                    val asOf = root["as_of"]?.jsonPrimitive?.contentOrNull
+                    if (feedAsOf == null && asOf != null) feedAsOf = asOf
+                    val rows = root["rows"]?.jsonArray ?: JsonArray(emptyList())
+                    if (rows.isNotEmpty()) {
+                        val blResult = mergeBenchLeaderPayload(currentModels, rows, asOf)
+                        currentModels = blResult.models.toMutableList()
+                        blCount = blResult.matchedCount
+                        autoAdded += blResult.addedCount
+                        notes += if (blResult.addedCount > 0) {
+                            "BenchLeader ($blCount agg., +${blResult.addedCount})"
+                        } else {
+                            "BenchLeader ($blCount agg.)"
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. OpenRouter public pricing, context & clean LLM discovery (models + dated checkpoints)
+        runCatching {
+            val req = Request.Builder()
+                .url(OPENROUTER_MODELS_URL)
+                .header("Accept", "application/json")
+                .header("User-Agent", USER_AGENT)
                 .get()
                 .build()
 
@@ -102,24 +167,51 @@ class LiveDataFetcher(
                     val root = json.parseToJsonElement(body).jsonObject
                     val data = root["data"]?.jsonArray ?: JsonArray(emptyList())
                     val orById = mutableMapOf<String, JsonObject>()
-                    val orByNormName = mutableMapOf<String, JsonObject>()
+                    val orByCleanNormName = mutableMapOf<String, JsonObject>()
+                    val orByCanonicalKey = mutableMapOf<String, JsonObject>()
+
                     for (el in data) {
                         val obj = el.jsonObject
                         val id = obj["id"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US) ?: continue
+                        // Skip router aliases and endpoint modifier variants (:tee, :batch, :free, etc.)
+                        if (id.startsWith("~") || ":" in id) continue
                         orById[id] = obj
-                        val name = obj["name"]?.jsonPrimitive?.contentOrNull?.let(::normalizeKey)
-                        if (name != null) orByNormName[name] = obj
+                        val rawName = obj["name"]?.jsonPrimitive?.contentOrNull ?: continue
+                        val cleanName = cleanOpenRouterDisplayName(rawName, id)
+                        val cleanNorm = normalizeKey(cleanName)
+                        if (cleanNorm.isNotEmpty()) orByCleanNormName.putIfAbsent(cleanNorm, obj)
+                        val canon = canonicalMatchKey(cleanName)
+                        if (canon.isNotEmpty()) orByCanonicalKey.putIfAbsent(canon, obj)
                     }
 
                     val matchedOrIds = mutableSetOf<String>()
                     val existingIds = mutableSetOf<String>()
 
                     currentModels = currentModels.map { model ->
-                        // Match strictly by exact OpenRouter ID or exact normalized full name so dated
-                        // checkpoints (e.g. 1214 vs 1017) never collide or overwrite each other.
-                        val matchEntry = model.openRouterId?.lowercase(Locale.US)?.let { id -> orById[id]?.let { id to it } }
-                            ?: orByNormName[normalizeKey(model.name)]?.let { obj ->
+                        val modelCleanNorm = normalizeKey(model.name)
+                        val modelCanon = canonicalMatchKey(model.name)
+                        val modelSlugTail = model.aaSlug?.lowercase(Locale.US)
+
+                        val matchEntry = model.openRouterId?.lowercase(Locale.US)
+                            ?.let { id -> orById[id]?.let { id to it } }
+                            ?: orByCleanNormName[modelCleanNorm]?.let { obj ->
                                 (obj["id"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US) ?: "") to obj
+                            }
+                            ?: orByCanonicalKey[modelCanon]?.let { obj ->
+                                val candidateId = obj["id"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US) ?: ""
+                                val candidateName = obj["name"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                                if (hasConflictingCheckpointDate(model.name, candidateName) ||
+                                    hasConflictingCheckpointDate(model.openRouterId.orEmpty(), candidateId)
+                                ) {
+                                    null
+                                } else {
+                                    candidateId to obj
+                                }
+                            }
+                            ?: modelSlugTail?.let { slug ->
+                                orById.entries.firstOrNull { (orId, _) ->
+                                    orId.substringAfter("/").replace(".", "-") == slug
+                                }?.let { it.key to it.value }
                             }
 
                         if (matchEntry != null) {
@@ -133,6 +225,7 @@ class LiveDataFetcher(
 
                             val newIn = promptPerToken?.takeIf { it >= 0.0 }?.times(1_000_000.0)
                             val newOut = completionPerToken?.takeIf { it >= 0.0 }?.times(1_000_000.0)
+                            val resolvedOrId = model.openRouterId ?: matchEntry.first
 
                             if (newIn != null && newOut != null && (newIn > 0.0 || newOut > 0.0)) {
                                 orCount++
@@ -145,6 +238,7 @@ class LiveDataFetcher(
                                     defaultTtft = model.ttftSeconds
                                 )
                                 model.copy(
+                                    openRouterId = resolvedOrId,
                                     inputPricePer1M = newIn,
                                     outputPricePer1M = newOut,
                                     contextWindowTokens = ctx?.takeIf { it > 0 } ?: model.contextWindowTokens,
@@ -152,9 +246,12 @@ class LiveDataFetcher(
                                 )
                             } else if (ctx != null && ctx > 0) {
                                 orCount++
-                                model.copy(contextWindowTokens = ctx)
+                                model.copy(
+                                    openRouterId = resolvedOrId,
+                                    contextWindowTokens = ctx
+                                )
                             } else {
-                                model
+                                model.copy(openRouterId = resolvedOrId)
                             }
                         } else {
                             existingIds += model.id
@@ -164,7 +261,8 @@ class LiveDataFetcher(
 
                     val knownOrIds = currentModels.mapNotNull { it.openRouterId?.lowercase(Locale.US) }.toSet()
                     val knownNormNames = currentModels.map { normalizeKey(it.name) }.toSet()
-                    val thirtyDaysAgoSec = (System.currentTimeMillis() / 1000L) - (30L * 86400L)
+                    val knownCanonKeys = currentModels.map { canonicalMatchKey(it.name) }.toSet()
+                    val fourteenDaysAgoSec = (System.currentTimeMillis() / 1000L) - (14L * 86400L)
 
                     val autoDiscoveredFromOr = mutableListOf<AiModel>()
                     for (el in data) {
@@ -172,12 +270,32 @@ class LiveDataFetcher(
                         val id = obj["id"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US) ?: continue
                         if (id in matchedOrIds || id in knownOrIds) continue
                         val createdSec = obj["created"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: continue
-                        if (createdSec < thirtyDaysAgoSec) continue
-                        val displayName = obj["name"]?.jsonPrimitive?.contentOrNull ?: id
-                        if (normalizeKey(displayName) in knownNormNames) continue
+                        if (createdSec < fourteenDaysAgoSec) continue
 
-                        val isCkpt = isCheckpointIdentifier(id) || isCheckpointIdentifier(displayName)
-                        if (!shouldAutoAddOpenRouterModel(id, displayName, isCkpt)) continue
+                        val rawDisplayName = obj["name"]?.jsonPrimitive?.contentOrNull ?: id
+                        val cleanName = cleanOpenRouterDisplayName(rawDisplayName, id)
+                        val cleanNorm = normalizeKey(cleanName)
+                        val cleanCanon = canonicalMatchKey(cleanName)
+                        if (cleanNorm in knownNormNames) continue
+                        if (cleanCanon in knownCanonKeys && !isCheckpointIdentifier(id) && !isCheckpointIdentifier(cleanName)) continue
+
+                        val arch = obj["architecture"]?.jsonObject
+                        val modality = arch?.get("modality")?.jsonPrimitive?.contentOrNull.orEmpty()
+                        val tokenizer = arch?.get("tokenizer")?.jsonPrimitive?.contentOrNull.orEmpty()
+                        val outputModalities = arch?.get("output_modalities")?.jsonArray
+                            ?.mapNotNull { it.jsonPrimitive.contentOrNull }
+                            .orEmpty()
+
+                        val isCkpt = isCheckpointIdentifier(id) || isCheckpointIdentifier(cleanName)
+                        if (!shouldAutoAddOpenRouterModel(
+                                remoteId = id,
+                                displayName = rawDisplayName,
+                                isCheckpoint = isCkpt,
+                                modality = modality,
+                                outputModalities = outputModalities,
+                                tokenizer = tokenizer
+                            )
+                        ) continue
 
                         val providerSlug = id.substringBefore("/", "")
                         val pricing = obj["pricing"]?.jsonObject
@@ -185,14 +303,13 @@ class LiveDataFetcher(
                         val pOut = pricing?.get("completion")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()?.times(1_000_000.0)
                         val ctx = obj["context_length"]?.jsonPrimitive?.intOrNull ?: 128_000
                         val maxOut = obj["top_provider"]?.jsonObject?.get("max_completion_tokens")?.jsonPrimitive?.intOrNull ?: 32_000
-                        val modality = obj["architecture"]?.jsonObject?.get("modality")?.jsonPrimitive?.contentOrNull.orEmpty()
                         val blended = if (pIn != null && pOut != null && (pIn > 0.0 || pOut > 0.0)) {
                             (3.0 * pIn + pOut) / 4.0
                         } else null
 
                         newlyDiscovered += DiscoveredRemoteModel(
                             remoteId = id,
-                            displayName = displayName,
+                            displayName = cleanName,
                             providerSlug = providerSlug,
                             sourceName = "OpenRouter",
                             blendedPricePer1M = blended
@@ -200,7 +317,7 @@ class LiveDataFetcher(
 
                         val built = buildDiscoveredOpenRouterModel(
                             remoteId = id,
-                            rawDisplayName = displayName,
+                            rawDisplayName = rawDisplayName,
                             createdEpochSec = createdSec,
                             inputPricePer1M = pIn?.coerceAtLeast(0.0) ?: 0.0,
                             outputPricePer1M = pOut?.coerceAtLeast(0.0) ?: 0.0,
@@ -214,10 +331,10 @@ class LiveDataFetcher(
                         }
                     }
 
-                    // Cap auto-added unscored models per sync to keep the list snappy and relevant
+                    // Keep unscored OpenRouter-only stubs tightly bounded (most models are already scored via Stages 1-2)
                     val selectedNewOr = autoDiscoveredFromOr
                         .sortedByDescending { it.isCheckpoint }
-                        .take(30)
+                        .take(10)
                     currentModels.addAll(selectedNewOr)
                     autoAdded += selectedNewOr.size
 
@@ -234,37 +351,24 @@ class LiveDataFetcher(
             notes += "OpenRouter offline"
         }
 
-        // 3. Optional Artificial Analysis Data API overlay + effort-aware auto-add
+        // 4. Optional Artificial Analysis Data API v2 overlay (Free/Pro/Commercial + pagination + performance_v3)
         if (artificialAnalysisApiKey.isNotBlank()) {
             runCatching {
-                val req = Request.Builder()
-                    .url("https://artificialanalysis.ai/api/v2/data/llms/models")
-                    .header("x-api-key", artificialAnalysisApiKey.trim())
-                    .header("Accept", "application/json")
-                    .get()
-                    .build()
+                val allAaItems = fetchArtificialAnalysisModels(artificialAnalysisApiKey.trim())
+                if (allAaItems.isNotEmpty()) {
+                    val mergeResult = mergeArtificialAnalysisPayload(currentModels, JsonArray(allAaItems))
+                    currentModels = mergeResult.models.toMutableList()
+                    aaCount = mergeResult.matchedCount
+                    autoAdded += mergeResult.addedCount
 
-                client.newCall(req).execute().use { resp ->
-                    if (resp.isSuccessful) {
-                        val body = resp.body?.string().orEmpty()
-                        val root = json.parseToJsonElement(body).jsonObject
-                        val data = root["data"]?.jsonArray ?: JsonArray(emptyList())
-                        val mergeResult = mergeArtificialAnalysisPayload(currentModels, data)
-                        currentModels = mergeResult.models.toMutableList()
-                        aaCount = mergeResult.matchedCount
-                        autoAdded += mergeResult.addedCount
-
-                        notes += if (mergeResult.addedCount > 0) {
-                            "AA API ($aaCount agg., +${mergeResult.addedCount} nuovi)"
-                        } else {
-                            "AA API ($aaCount agg.)"
-                        }
+                    notes += if (mergeResult.addedCount > 0) {
+                        "AA API ($aaCount agg., +${mergeResult.addedCount} nuovi)"
                     } else {
-                        notes += "AA API HTTP ${resp.code}"
+                        "AA API ($aaCount agg.)"
                     }
                 }
-            }.onFailure {
-                notes += "AA API non raggiungibile"
+            }.onFailure { err ->
+                notes += err.message?.takeIf { it.startsWith("AA API HTTP") } ?: "AA API non raggiungibile"
             }
         }
 
@@ -275,23 +379,486 @@ class LiveDataFetcher(
             autoAddedCount = autoAdded,
             customFeedLoaded = customLoaded,
             statusNote = if (notes.isEmpty()) "Snapshot locale" else notes.joinToString(" · "),
-            newlyDiscoveredModels = newlyDiscovered.take(25)
+            newlyDiscoveredModels = newlyDiscovered.take(25),
+            benchLeaderMatches = blCount,
+            feedAsOf = feedAsOf
         )
     }
 
+    private fun fetchArtificialAnalysisModels(apiKey: String): List<JsonElement> {
+        val collected = mutableListOf<JsonElement>()
+        var page = 1
+        var maxPages = 5
+        while (page <= maxPages) {
+            val req = Request.Builder()
+                .url("$AA_FREE_MODELS_URL?page=$page")
+                .header("x-api-key", apiKey)
+                .header("Accept", "application/json")
+                .header("User-Agent", USER_AGENT)
+                .get()
+                .build()
+
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    if (page == 1 && resp.code == 404) {
+                        return fetchLegacyArtificialAnalysisModels(apiKey)
+                    }
+                    if (page == 1) {
+                        throw IllegalStateException("AA API HTTP ${resp.code}")
+                    }
+                    return collected
+                }
+                val body = resp.body?.string().orEmpty()
+                val root = json.parseToJsonElement(body).jsonObject
+                val data = root["data"]?.jsonArray ?: JsonArray(emptyList())
+                collected.addAll(data)
+
+                val pagination = root["pagination"]?.jsonObject
+                val hasMore = pagination?.get("has_more")?.jsonPrimitive?.booleanOrNull ?: false
+                val totalPages = pagination?.get("total_pages")?.jsonPrimitive?.intOrNull
+                if (totalPages != null) {
+                    maxPages = minOf(totalPages, 5)
+                }
+                if (!hasMore || data.isEmpty()) {
+                    return collected
+                }
+            }
+            page++
+        }
+        return collected
+    }
+
+    private fun fetchLegacyArtificialAnalysisModels(apiKey: String): List<JsonElement> {
+        val req = Request.Builder()
+            .url("https://artificialanalysis.ai/api/v2/data/llms/models")
+            .header("x-api-key", apiKey)
+            .header("Accept", "application/json")
+            .header("User-Agent", USER_AGENT)
+            .get()
+            .build()
+        client.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) throw IllegalStateException("AA API HTTP ${resp.code}")
+            val body = resp.body?.string().orEmpty()
+            val root = json.parseToJsonElement(body).jsonObject
+            return root["data"]?.jsonArray?.toList() ?: emptyList()
+        }
+    }
+
     companion object {
+        const val DEFAULT_LIVE_FEED_URL =
+            "https://raw.githubusercontent.com/AtomoGentile/ModelCheck/main/data/live-feed.json"
+        const val BENCHLEADER_OPEN_DATA_URL =
+            "https://www.benchleader.com/data/leaderboard.json"
+        const val OPENROUTER_MODELS_URL =
+            "https://openrouter.ai/api/v1/models"
+        const val AA_FREE_MODELS_URL =
+            "https://artificialanalysis.ai/api/v2/language/models/free"
+        private const val USER_AGENT = "ModelCheck-Android/1.3"
+
         private val CHECKPOINT_DATE_REGEX = Regex("(?:-|\\s)(?:20\\d{2}[-_]?\\d{2}[-_]?\\d{2}|\\d{4})(?:$|[^0-9a-zA-Z])")
+        private val CHECKPOINT_TOKEN_REGEX = Regex("(?:^|[^0-9])(20\\d{6}|\\d{4})(?:$|[^0-9])")
         private val TRACKED_LAB_SLUGS = setOf(
             "openai", "anthropic", "google", "deepseek", "x-ai", "meta", "meta-llama",
             "mistralai", "moonshotai", "qwen", "z-ai", "minimax", "nvidia", "amazon",
             "tencent", "stepfun"
         )
         private val IGNORED_SUBSTRINGS = listOf(
-            ":free", ":batch", ":nitro", ":floor", ":extended", ":thinking",
+            ":free", ":batch", ":nitro", ":floor", ":extended", ":thinking", ":tee", ":online", ":exacto",
+            "(tee)", "-tee", "(batch)",
             "tts", "whisper", "embed", "rerank", "guard", "moderation",
             "realtime", "audio-only", "image-gen", "text-to-image", "text-to-video",
-            "s2s", "transcribe"
+            "s2s", "transcribe",
+            // Native image, video & music generation models (not text LLMs)
+            "lyria", "nano-banana", "nano banana", "imagen", "veo-", "veo ", "sora",
+            "gpt-image", "dall-e", "flux", "stable-diffusion", "midjourney", "music"
         )
+        private val NON_TEXT_OUTPUT_MODALITIES = setOf("image", "audio", "video")
+        private val LEADING_CREATOR_PREFIXES = listOf(
+            "openai ", "anthropic ", "google ", "deepseek ", "meta ", "mistral ai ",
+            "moonshot ai ", "alibaba ", "amazon ", "stepfun ", "z ai ", "zhipu ",
+            "minimax ", "nvidia ", "xai ", "spacexsi ", "tencent "
+        )
+
+        data class ParsedLiveFeed(
+            val models: List<AiModel>,
+            val asOf: String? = null
+        )
+
+        data class MergeResult(
+            val models: List<AiModel>,
+            val matchedCount: Int,
+            val addedCount: Int
+        )
+
+        fun parseLiveFeedPayload(
+            body: String,
+            jsonParser: Json = Json { ignoreUnknownKeys = true; isLenient = true }
+        ): ParsedLiveFeed {
+            val trimmed = body.trim()
+            if (trimmed.isEmpty()) return ParsedLiveFeed(emptyList(), null)
+            return if (trimmed.startsWith("[")) {
+                ParsedLiveFeed(
+                    models = jsonParser.decodeFromString<List<AiModel>>(trimmed),
+                    asOf = null
+                )
+            } else {
+                val root = jsonParser.parseToJsonElement(trimmed).jsonObject
+                val asOf = root["as_of"]?.jsonPrimitive?.contentOrNull
+                    ?: root["asOf"]?.jsonPrimitive?.contentOrNull
+                val modelsEl = root["models"] ?: return ParsedLiveFeed(emptyList(), asOf)
+                val parsedModels = jsonParser.decodeFromJsonElement(
+                    kotlinx.serialization.builtins.ListSerializer(AiModel.serializer()),
+                    modelsEl
+                )
+                ParsedLiveFeed(models = parsedModels, asOf = asOf)
+            }
+        }
+
+        fun mergeLiveFeedModels(
+            baseModels: List<AiModel>,
+            feedModels: List<AiModel>
+        ): MergeResult {
+            val feedById = feedModels.associateBy { it.id.lowercase(Locale.US) }
+            val feedByOrId = feedModels.mapNotNull { m ->
+                m.openRouterId?.lowercase(Locale.US)?.let { it to m }
+            }.toMap()
+            val feedByNormName = feedModels.associateBy { normalizeKey(it.name) }
+            val feedByCanon = feedModels.associateBy { canonicalMatchKey(it.name) }
+
+            val matchedFeedIds = mutableSetOf<String>()
+            var matchedCount = 0
+
+            val updated = baseModels.map { base ->
+                val match = feedById[base.id.lowercase(Locale.US)]
+                    ?: base.openRouterId?.lowercase(Locale.US)?.let { feedByOrId[it] }
+                    ?: feedByNormName[normalizeKey(base.name)]
+                    ?: feedByCanon[canonicalMatchKey(base.name)]?.takeIf {
+                        !hasConflictingCheckpointDate(base.name, it.name)
+                    }
+
+                if (match == null) {
+                    base
+                } else {
+                    matchedCount++
+                    matchedFeedIds += match.id.lowercase(Locale.US)
+
+                    val mergedScores = base.scores.toMutableMap().apply {
+                        match.scores.forEach { (k, v) -> if (v > 0.0) put(k, v) }
+                    }
+                    val mergedLevels = mergeReasoningLevels(base.reasoningLevels, match.reasoningLevels)
+                    val mergedProviders = if (match.providers.isNotEmpty()) {
+                        val byName = base.providers.associateBy { it.providerName.lowercase(Locale.US) }.toMutableMap()
+                        match.providers.forEach { incoming ->
+                            val key = incoming.providerName.lowercase(Locale.US)
+                            val existing = byName[key]
+                            byName[key] = if (existing == null) {
+                                incoming
+                            } else {
+                                existing.copy(
+                                    inputPricePer1M = incoming.inputPricePer1M.takeIf { it > 0.0 } ?: existing.inputPricePer1M,
+                                    outputPricePer1M = incoming.outputPricePer1M.takeIf { it > 0.0 } ?: existing.outputPricePer1M,
+                                    outputTokensPerSec = incoming.outputTokensPerSec.takeIf { it > 0.0 } ?: existing.outputTokensPerSec,
+                                    ttftSeconds = incoming.ttftSeconds.takeIf { it > 0.0 } ?: existing.ttftSeconds
+                                )
+                            }
+                        }
+                        byName.values.toList()
+                    } else base.providers
+
+                    base.copy(
+                        scores = mergedScores,
+                        reasoningLevels = mergedLevels,
+                        inputPricePer1M = match.inputPricePer1M.takeIf { it > 0.0 } ?: base.inputPricePer1M,
+                        outputPricePer1M = match.outputPricePer1M.takeIf { it > 0.0 } ?: base.outputPricePer1M,
+                        outputTokensPerSec = match.outputTokensPerSec.takeIf { it > 0.0 } ?: base.outputTokensPerSec,
+                        ttftSeconds = match.ttftSeconds.takeIf { it > 0.0 } ?: base.ttftSeconds,
+                        contextWindowTokens = maxOf(base.contextWindowTokens, match.contextWindowTokens),
+                        maxOutputTokens = maxOf(base.maxOutputTokens, match.maxOutputTokens),
+                        openRouterId = match.openRouterId ?: base.openRouterId,
+                        aaSlug = match.aaSlug ?: base.aaSlug,
+                        providers = mergedProviders,
+                        statusNoteIt = if (base.isAutoDiscovered && mergedScores.isNotEmpty()) {
+                            match.statusNoteIt ?: "Aggiornato live · Benchmark ufficiali"
+                        } else base.statusNoteIt
+                    )
+                }
+            }.toMutableList()
+
+            val existingIds = updated.map { it.id.lowercase(Locale.US) }.toMutableSet()
+            val existingNames = updated.map { normalizeKey(it.name) }.toMutableSet()
+            var addedCount = 0
+
+            for (feedModel in feedModels) {
+                val idKey = feedModel.id.lowercase(Locale.US)
+                val normName = normalizeKey(feedModel.name)
+                if (idKey in matchedFeedIds || idKey in existingIds || normName in existingNames) continue
+                existingIds += idKey
+                existingNames += normName
+                updated += feedModel
+                addedCount++
+            }
+
+            return MergeResult(models = updated, matchedCount = matchedCount, addedCount = addedCount)
+        }
+
+        private fun mergeReasoningLevels(
+            existing: List<ReasoningEffortProfile>,
+            incoming: List<ReasoningEffortProfile>
+        ): List<ReasoningEffortProfile> {
+            if (incoming.isEmpty()) return existing
+            if (existing.isEmpty()) return incoming
+            val byKey = existing.associateBy { it.level.lowercase(Locale.US) }.toMutableMap()
+            for (inc in incoming) {
+                val key = inc.level.lowercase(Locale.US)
+                val old = byKey[key]
+                byKey[key] = if (old == null) {
+                    inc
+                } else {
+                    old.copy(
+                        aaIndexV51 = inc.aaIndexV51 ?: old.aaIndexV51,
+                        benchLeaderIndex = inc.benchLeaderIndex ?: old.benchLeaderIndex,
+                        costPerTaskUsd = inc.costPerTaskUsd ?: old.costPerTaskUsd,
+                        tokensPerTaskK = inc.tokensPerTaskK ?: old.tokensPerTaskK,
+                        timePerTaskMinutes = inc.timePerTaskMinutes ?: old.timePerTaskMinutes
+                    )
+                }
+            }
+            val peakAa = byKey.values.mapNotNull { it.aaIndexV51 }.maxOrNull()
+            val peakBl = byKey.values.mapNotNull { it.benchLeaderIndex }.maxOrNull()
+            return byKey.values
+                .sortedBy { lvl ->
+                    val idx = EFFORT_ORDER.indexOf(lvl.level.lowercase(Locale.US))
+                    if (idx >= 0) idx else EFFORT_ORDER.size
+                }
+                .map { lvl ->
+                    val best = when {
+                        peakAa != null -> lvl.aaIndexV51 == peakAa
+                        peakBl != null -> lvl.benchLeaderIndex == peakBl
+                        else -> lvl.isBest
+                    }
+                    lvl.copy(isBest = best)
+                }
+        }
+
+        private data class ParsedBenchLeaderRow(
+            val baseModelId: String,
+            val modelName: String,
+            val provider: String,
+            val effort: String?,
+            val index: Double,
+            val openWeights: Boolean,
+            val inputPrice: Double?,
+            val outputPrice: Double?,
+            val outputTokensPerSec: Double?,
+            val ttfaSeconds: Double?
+        )
+
+        /**
+         * Merges BenchLeader Open Data (`/data/leaderboard.json`, CC BY 4.0, updated hourly, no API key)
+         * into [baseModels]:
+         * - Groups model x reasoning-effort rows under ONE model.
+         * - Updates `scores["benchleader"]` and `reasoningLevels[*].benchLeaderIndex`.
+         * - Adds top newly ranked models (e.g. Claude Opus 5.6, Claude Sonnet 5.6, Kimi K3.2 Flash)
+         *   with real index scores, pricing, speeds and reasoning efforts.
+         */
+        fun mergeBenchLeaderPayload(
+            baseModels: List<AiModel>,
+            rows: JsonArray,
+            asOf: String? = null
+        ): MergeResult {
+            val parsed = mutableListOf<ParsedBenchLeaderRow>()
+            for (el in rows) {
+                val obj = el.jsonObject
+                val modelName = obj["model"]?.jsonPrimitive?.contentOrNull?.trim() ?: continue
+                val index = obj["index"]?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 } ?: continue
+                val configId = obj["configuration_id"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US).orEmpty()
+                val baseId = configId.substringBefore("@").ifBlank {
+                    modelName.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "-").trim('-')
+                }
+                val provider = obj["provider"]?.jsonPrimitive?.contentOrNull
+                    ?: obj["developer"]?.jsonPrimitive?.contentOrNull
+                    ?: "AI Lab"
+                val effortRaw = obj["effort"]?.jsonPrimitive?.contentOrNull
+                val effort = effortRaw?.let(::canonicalEffortLevel)
+                val openWeights = obj["open_weights"]?.jsonPrimitive?.booleanOrNull ?: false
+                val pIn = obj["price_input_usd_per_mtok"]?.jsonPrimitive?.doubleOrNull?.takeIf { it >= 0.0 }
+                val pOut = obj["price_output_usd_per_mtok"]?.jsonPrimitive?.doubleOrNull?.takeIf { it >= 0.0 }
+                val tps = obj["output_tokens_per_second"]?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
+                val ttfa = obj["time_to_first_answer_s"]?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
+
+                parsed += ParsedBenchLeaderRow(
+                    baseModelId = baseId,
+                    modelName = modelName,
+                    provider = canonicalLabName(provider),
+                    effort = effort,
+                    index = index,
+                    openWeights = openWeights,
+                    inputPrice = pIn,
+                    outputPrice = pOut,
+                    outputTokensPerSec = tps,
+                    ttfaSeconds = ttfa
+                )
+            }
+
+            val groupsById = parsed.groupBy { it.baseModelId }
+            val groupsByNormName = parsed.groupBy { normalizeKey(it.modelName) }
+            val groupsByCanon = parsed.groupBy { canonicalMatchKey(it.modelName) }
+            val matchedGroupIds = mutableSetOf<String>()
+            var matchedCount = 0
+
+            val updatedModels = baseModels.map { model ->
+                val group = groupsById[model.id.lowercase(Locale.US)]
+                    ?: model.aaSlug?.lowercase(Locale.US)?.let { groupsById[it] }
+                    ?: groupsByNormName[normalizeKey(model.name)]
+                    ?: groupsByCanon[canonicalMatchKey(model.name)]?.takeIf { grp ->
+                        grp.none { hasConflictingCheckpointDate(model.name, it.modelName) }
+                    }
+
+                if (group.isNullOrEmpty()) {
+                    model
+                } else {
+                    matchedCount++
+                    group.forEach { matchedGroupIds += it.baseModelId }
+                    val peakRow = group.maxBy { it.index }
+                    val newScores = model.scores.toMutableMap()
+                    newScores["benchleader"] = peakRow.index
+
+                    val incomingLevels = group.mapNotNull { row ->
+                        row.effort?.let { eff ->
+                            ReasoningEffortProfile(
+                                level = eff,
+                                labelIt = effortLabelIt(eff),
+                                isBest = row.index == peakRow.index,
+                                benchLeaderIndex = row.index
+                            )
+                        }
+                    }
+                    val mergedLevels = mergeReasoningLevels(model.reasoningLevels, incomingLevels)
+
+                    val updatedIn = if (model.inputPricePer1M <= 0.0 && peakRow.inputPrice != null) {
+                        peakRow.inputPrice
+                    } else model.inputPricePer1M
+                    val updatedOut = if (model.outputPricePer1M <= 0.0 && peakRow.outputPrice != null) {
+                        peakRow.outputPrice
+                    } else model.outputPricePer1M
+                    val updatedTps = if (model.outputTokensPerSec <= 0.0 && peakRow.outputTokensPerSec != null) {
+                        peakRow.outputTokensPerSec
+                    } else model.outputTokensPerSec
+
+                    model.copy(
+                        scores = newScores,
+                        reasoningLevels = mergedLevels,
+                        inputPricePer1M = updatedIn,
+                        outputPricePer1M = updatedOut,
+                        outputTokensPerSec = updatedTps,
+                        statusNoteIt = if (model.isAutoDiscovered) {
+                            "Aggiornato live · BenchLeader Index (${asOf ?: "Live"})"
+                        } else model.statusNoteIt
+                    )
+                }
+            }.toMutableList()
+
+            val existingIds = updatedModels.map { it.id.lowercase(Locale.US) }.toMutableSet()
+            val existingNormNames = updatedModels.map { normalizeKey(it.name) }.toMutableSet()
+            var addedCount = 0
+
+            for ((baseId, group) in groupsById) {
+                if (baseId in matchedGroupIds) continue
+                val peakRow = group.maxBy { it.index }
+                val normName = normalizeKey(peakRow.modelName)
+                val newId = "bl-$baseId"
+                if (newId in existingIds || baseId in existingIds || normName in existingNormNames) continue
+
+                val isCkpt = isCheckpointIdentifier(baseId) || isCheckpointIdentifier(peakRow.modelName)
+                val isFlash = peakRow.modelName.contains("flash", ignoreCase = true) ||
+                    peakRow.modelName.contains("lite", ignoreCase = true) ||
+                    peakRow.modelName.contains("mini", ignoreCase = true) ||
+                    peakRow.modelName.contains("nano", ignoreCase = true) ||
+                    peakRow.modelName.contains("haiku", ignoreCase = true) ||
+                    peakRow.modelName.contains("ember", ignoreCase = true)
+
+                val effortProfiles = group
+                    .mapNotNull { r -> r.effort?.let { it to r.index } }
+                    .groupBy { it.first }
+                    .map { (lvl, items) ->
+                        val bestIdx = items.maxOf { it.second }
+                        ReasoningEffortProfile(
+                            level = lvl,
+                            labelIt = effortLabelIt(lvl),
+                            isBest = bestIdx == peakRow.index,
+                            benchLeaderIndex = bestIdx
+                        )
+                    }
+                    .sortedBy { lvl ->
+                        val idx = EFFORT_ORDER.indexOf(lvl.level)
+                        if (idx >= 0) idx else EFFORT_ORDER.size
+                    }
+
+                val pIn = peakRow.inputPrice ?: 0.0
+                val pOut = peakRow.outputPrice ?: 0.0
+                val tps = peakRow.outputTokensPerSec ?: 0.0
+                val ttft = 0.0
+
+                val built = AiModel(
+                    id = newId,
+                    name = peakRow.modelName,
+                    creator = peakRow.provider,
+                    family = peakRow.provider,
+                    releaseDate = asOf ?: "Live",
+                    openWeights = peakRow.openWeights,
+                    reasoningCapable = effortProfiles.isNotEmpty() || peakRow.index >= 60.0,
+                    multimodal = true,
+                    contextWindowTokens = 256_000,
+                    maxOutputTokens = 32_000,
+                    inputPricePer1M = pIn,
+                    outputPricePer1M = pOut,
+                    outputTokensPerSec = tps,
+                    ttftSeconds = ttft,
+                    scores = mapOf("benchleader" to peakRow.index),
+                    providers = listOf(
+                        ProviderEndpoint(
+                            providerName = "${peakRow.provider} API",
+                            inputPricePer1M = pIn,
+                            outputPricePer1M = pOut,
+                            outputTokensPerSec = tps,
+                            ttftSeconds = ttft,
+                            isOfficial = true,
+                            badge = "Live BenchLeader"
+                        )
+                    ),
+                    bestForTag = "BenchLeader ${String.format(Locale.US, "%.1f", peakRow.index)}",
+                    taglineIt = "Aggiunto live da BenchLeader Open Data (CC BY 4.0): indice ${String.format(Locale.US, "%.1f", peakRow.index)} su 78 benchmark indipendenti.",
+                    strengthsIt = listOf(
+                        "BenchLeader Index v1.9 live: ${String.format(Locale.US, "%.1f", peakRow.index)}"
+                    ),
+                    caveatsIt = listOf(
+                        "Punteggi sui singoli sotto-benchmark in aggiornamento automatico col prossimo sync completo"
+                    ),
+                    aaSlug = baseId,
+                    accentHex = accentForLab(peakRow.provider),
+                    tier = if (isFlash) "Flash" else if (peakRow.openWeights) "Open" else "Frontier",
+                    reasoningLevels = effortProfiles,
+                    statusNoteIt = "Aggiornato live · BenchLeader Open Data (${asOf ?: "orario"})",
+                    isAutoDiscovered = true,
+                    isCheckpoint = isCkpt
+                )
+
+                existingIds += newId
+                existingNormNames += normName
+                updatedModels += built
+                addedCount++
+            }
+
+            return MergeResult(
+                models = updatedModels,
+                matchedCount = matchedCount,
+                addedCount = addedCount
+            )
+        }
+
+        fun cleanOpenRouterDisplayName(rawDisplayName: String, remoteId: String): String {
+            return rawDisplayName.substringAfter(": ").trim().ifBlank { remoteId.substringAfter("/") }
+        }
 
         fun isCheckpointIdentifier(raw: String): Boolean {
             val lower = raw.lowercase(Locale.US)
@@ -301,13 +868,38 @@ class LiveDataFetcher(
                 lower.contains("checkpoint")
         }
 
+        private fun hasConflictingCheckpointDate(a: String, b: String): Boolean {
+            val tokensA = CHECKPOINT_TOKEN_REGEX.findAll(a).map { it.groupValues[1] }.toSet()
+            val tokensB = CHECKPOINT_TOKEN_REGEX.findAll(b).map { it.groupValues[1] }.toSet()
+            return tokensA != tokensB && (tokensA.isNotEmpty() || tokensB.isNotEmpty())
+        }
+
         fun shouldAutoAddOpenRouterModel(
             remoteId: String,
             displayName: String,
-            isCheckpoint: Boolean = isCheckpointIdentifier(remoteId) || isCheckpointIdentifier(displayName)
+            isCheckpoint: Boolean = isCheckpointIdentifier(remoteId) || isCheckpointIdentifier(displayName),
+            modality: String = "",
+            outputModalities: List<String> = emptyList(),
+            tokenizer: String = ""
         ): Boolean {
-            val lowerId = remoteId.lowercase(Locale.US)
-            val lowerName = displayName.lowercase(Locale.US)
+            val lowerId = remoteId.lowercase(Locale.US).trim()
+            val lowerName = displayName.lowercase(Locale.US).trim()
+
+            // Exclude OpenRouter router aliases (~...) and endpoint modifier variants (:tee, :batch, :free, etc.)
+            if (lowerId.startsWith("~") || ":" in lowerId) return false
+            if (tokenizer.equals("Router", ignoreCase = true)) return false
+
+            // Exclude non-LLM audio/music/image/video generators by OpenRouter architecture metadata
+            if (outputModalities.isNotEmpty()) {
+                val lowerOuts = outputModalities.map { it.lowercase(Locale.US).trim() }.toSet()
+                if ("text" !in lowerOuts) return false
+                if (lowerOuts.any { it in NON_TEXT_OUTPUT_MODALITIES }) return false
+            } else if ("->" in modality) {
+                val outPart = modality.substringAfter("->").lowercase(Locale.US)
+                if ("text" !in outPart) return false
+                if (NON_TEXT_OUTPUT_MODALITIES.any { it in outPart }) return false
+            }
+
             if (IGNORED_SUBSTRINGS.any { it in lowerId || it in lowerName }) return false
             val labSlug = lowerId.substringBefore("/", "")
             return labSlug in TRACKED_LAB_SLUGS || isCheckpoint
@@ -319,16 +911,17 @@ class LiveDataFetcher(
                 "anthropic" -> "Anthropic"
                 "google" -> "Google"
                 "deepseek" -> "DeepSeek"
-                "x-ai", "xai", "spacexai" -> "xAI"
+                "x-ai", "xai", "spacexai", "spacexsi" -> "xAI"
                 "meta", "meta-llama" -> "Meta"
-                "mistralai", "mistral" -> "Mistral AI"
-                "moonshotai", "moonshot" -> "Moonshot AI"
+                "mistralai", "mistral", "mistral ai" -> "Mistral AI"
+                "moonshotai", "moonshot", "moonshot ai" -> "Moonshot AI"
                 "qwen", "alibaba" -> "Alibaba"
-                "z-ai", "zhipu", "zhipu ai" -> "Z.AI"
+                "z-ai", "z.ai", "zhipu", "zhipu ai" -> "Z.AI"
                 "minimax" -> "MiniMax"
                 "nvidia" -> "NVIDIA"
                 "amazon" -> "Amazon"
                 "tencent" -> "Tencent"
+                "stepfun" -> "StepFun"
                 else -> slugOrName.replaceFirstChar { it.titlecase(Locale.US) }
             }
         }
@@ -345,6 +938,8 @@ class LiveDataFetcher(
             "xai" -> 0xFF64748B
             "z.ai" -> 0xFF14B8A6
             "minimax" -> 0xFFEC4899
+            "amazon" -> 0xFFF59E0B
+            "stepfun" -> 0xFF6366F1
             else -> 0xFF4F46E5
         }
 
@@ -360,7 +955,7 @@ class LiveDataFetcher(
         ): AiModel {
             val labSlug = remoteId.substringBefore("/", "other")
             val creator = canonicalLabName(labSlug)
-            val cleanName = rawDisplayName.substringAfter(": ").trim().ifBlank { remoteId.substringAfter("/") }
+            val cleanName = cleanOpenRouterDisplayName(rawDisplayName, remoteId)
             val isCkpt = isCheckpointIdentifier(remoteId) || isCheckpointIdentifier(cleanName)
             val isFlash = cleanName.contains("flash", ignoreCase = true) ||
                 cleanName.contains("lite", ignoreCase = true) ||
@@ -403,9 +998,9 @@ class LiveDataFetcher(
                     )
                 ),
                 bestForTag = if (isCkpt) "Nuovo Checkpoint Live" else "Nuovo Modello Live",
-                taglineIt = "Rilevato automaticamente su OpenRouter il $releaseLabel. In attesa di punteggi benchmark ufficiali.",
-                strengthsIt = listOf("Aggiunto automaticamente alla classifica appena pubblicato su OpenRouter"),
-                caveatsIt = listOf("Punteggi benchmark non ancora disponibili (N/D); configura la chiave AA API per sincronizzarli automaticamente"),
+                taglineIt = "Rilevato automaticamente su OpenRouter il $releaseLabel. I punteggi entreranno automaticamente appena pubblicati dai valutatori indipendenti.",
+                strengthsIt = listOf("Aggiunto automaticamente appena pubblicato su OpenRouter"),
+                caveatsIt = listOf("Non ancora valutato dai benchmark indipendenti pubblici (N/D)"),
                 openRouterId = remoteId.lowercase(Locale.US),
                 accentHex = accentForLab(creator),
                 tier = if (isFlash) "Flash" else if (openWeights) "Open" else "Frontier",
@@ -414,12 +1009,6 @@ class LiveDataFetcher(
                 isCheckpoint = isCkpt
             )
         }
-
-        data class AaMergeResult(
-            val models: List<AiModel>,
-            val matchedCount: Int,
-            val addedCount: Int
-        )
 
         data class ParsedAaEntry(
             val rawSlug: String,
@@ -513,17 +1102,42 @@ class LiveDataFetcher(
             return null
         }
 
+        private fun extractAaThroughput(obj: JsonObject): Double? {
+            val perfV3 = obj["performance_v3"]?.jsonObject
+            val v3Tps = perfV3?.get("mean_output_tokens_per_second")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
+            if (v3Tps != null) return v3Tps
+            val perfOld = obj["performance"]?.jsonObject
+            return perfOld?.get("median_output_tokens_per_second")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
+                ?: obj["median_output_tokens_per_second"]?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
+        }
+
+        private fun extractAaTtft(obj: JsonObject): Double? {
+            val perfV3 = obj["performance_v3"]?.jsonObject
+            val v3Ttft = perfV3?.get("mean_time_to_first_token_seconds")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
+            if (v3Ttft != null) return v3Ttft
+            val perfOld = obj["performance"]?.jsonObject
+            return perfOld?.get("median_time_to_first_token_seconds")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
+                ?: obj["median_time_to_first_token_seconds"]?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
+        }
+
+        private fun extractAaCostPerTask(obj: JsonObject): Double? {
+            return obj["artificial_analysis_intelligence_index_cost"]?.jsonObject
+                ?.get("cost_per_task")?.jsonObject
+                ?.get("total_cost")?.jsonPrimitive?.doubleOrNull
+                ?.takeIf { it > 0.0 }
+        }
+
         /**
-         * Merges an Artificial Analysis `/api/v2/data/llms/models` array into [baseModels]:
-         * - Groups effort-suffixed entries (e.g. `claude-fable-5-2-low`, `claude-fable-5-2-max`)
-         *   under a single base model instead of duplicating them as 1-benchmark models.
-         * - Updates matching `reasoningLevels` entries per effort level.
-         * - Updates `scores["aa_intel"]` ONLY with the peak effort's score (never overwrites peak with low/medium).
+         * Merges an Artificial Analysis `/api/v2/language/models/free` (or Pro/legacy) array into [baseModels]:
+         * - Groups effort-suffixed entries under a single base model instead of duplicating them.
+         * - Updates matching `reasoningLevels` entries per effort level (including cost_per_task).
+         * - Updates `scores["aa_intel"]` ONLY with the peak effort's score.
+         * - Reads `performance_v3` throughput & TTFT (with legacy fallback).
          */
         fun mergeArtificialAnalysisPayload(
             baseModels: List<AiModel>,
             data: JsonArray
-        ): AaMergeResult {
+        ): MergeResult {
             val parsedEntries = mutableListOf<ParsedAaEntry>()
             for (el in data) {
                 val obj = el.jsonObject
@@ -533,7 +1147,6 @@ class LiveDataFetcher(
                 parsedEntries += parsed.copy(obj = obj)
             }
 
-            // Group entries by base slug (and index by normalized base name as fallback)
             val groupsByBaseSlug = parsedEntries.groupBy { it.baseSlug }
             val groupsByNormBaseName = parsedEntries.groupBy { normalizeKey(it.baseName) }
             val matchedRawSlugs = mutableSetOf<String>()
@@ -565,8 +1178,9 @@ class LiveDataFetcher(
                         val aaIntel = evals?.get("artificial_analysis_intelligence_index")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
                         val aaCoding = evals?.get("artificial_analysis_coding_index")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
                         val hle = extractEvalPercent(evals, "hle_diamond", "hle")
-                        val tb = extractEvalPercent(evals, "terminalbench_hard", "terminal_bench")
-                        val tbSci = extractEvalPercent(evals, "terminal_bench_science")
+                        val tb = extractEvalPercent(evals, "terminalbench_v4_1", "terminalbench_hard", "terminal_bench")
+                        val tbSci = extractEvalPercent(evals, "terminalbench_science", "terminal_bench_science")
+                        val costPerTask = extractAaCostPerTask(entry.obj)
 
                         if (aaIntel != null && aaIntel > bestAaIntel) {
                             bestAaIntel = aaIntel
@@ -580,17 +1194,18 @@ class LiveDataFetcher(
                         val effort = entry.effortLevel
                         if (effort != null && aaIntel != null) {
                             val existingLvl = levelsByKey[effort]
-                            levelsByKey[effort] = existingLvl?.copy(aaIndexV51 = aaIntel)
-                                ?: ReasoningEffortProfile(
-                                    level = effort,
-                                    labelIt = effortLabelIt(effort),
-                                    aaIndexV51 = aaIntel
-                                )
+                            levelsByKey[effort] = existingLvl?.copy(
+                                aaIndexV51 = aaIntel,
+                                costPerTaskUsd = costPerTask ?: existingLvl.costPerTaskUsd
+                            ) ?: ReasoningEffortProfile(
+                                level = effort,
+                                labelIt = effortLabelIt(effort),
+                                aaIndexV51 = aaIntel,
+                                costPerTaskUsd = costPerTask
+                            )
                         }
                     }
 
-                    // Keep peak aa_intel across updated reasoning levels so a partial payload with only
-                    // low/medium efforts never downgrades a model's verified peak score.
                     val peakFromLevels = levelsByKey.values.mapNotNull { it.aaIndexV51 }.maxOrNull()
                     val finalPeakAa = listOfNotNull(
                         bestAaIntel.takeIf { it > 0.0 },
@@ -618,8 +1233,8 @@ class LiveDataFetcher(
                     } else model.reasoningLevels
 
                     val refObj = bestEntry ?: group.first().obj
-                    val tps = refObj["median_output_tokens_per_second"]?.jsonPrimitive?.doubleOrNull
-                    val ttft = refObj["median_time_to_first_token_seconds"]?.jsonPrimitive?.doubleOrNull
+                    val tps = extractAaThroughput(refObj)
+                    val ttft = extractAaTtft(refObj)
                     val pricing = refObj["pricing"]?.jsonObject
                     val pIn = pricing?.get("price_1m_input_tokens")?.jsonPrimitive?.doubleOrNull
                     val pOut = pricing?.get("price_1m_output_tokens")?.jsonPrimitive?.doubleOrNull
@@ -627,8 +1242,8 @@ class LiveDataFetcher(
                     model.copy(
                         scores = newScores,
                         reasoningLevels = updatedLevels,
-                        outputTokensPerSec = tps?.takeIf { it > 0.0 } ?: model.outputTokensPerSec,
-                        ttftSeconds = ttft?.takeIf { it > 0.0 } ?: model.ttftSeconds,
+                        outputTokensPerSec = tps ?: model.outputTokensPerSec,
+                        ttftSeconds = ttft ?: model.ttftSeconds,
                         inputPricePer1M = pIn?.takeIf { it >= 0.0 } ?: model.inputPricePer1M,
                         outputPricePer1M = pOut?.takeIf { it >= 0.0 } ?: model.outputPricePer1M,
                         statusNoteIt = if (model.isAutoDiscovered && finalPeakAa != null) {
@@ -638,7 +1253,6 @@ class LiveDataFetcher(
                 }
             }.toMutableList()
 
-            // Consolidate genuinely new AA models (grouping all effort variants into ONE AiModel)
             val existingIds = updatedModels.map { it.id }.toMutableSet()
             val existingNormNames = updatedModels.map { normalizeKey(it.name) }.toMutableSet()
             val aaAdded = mutableListOf<AiModel>()
@@ -655,7 +1269,7 @@ class LiveDataFetcher(
             }
 
             updatedModels.addAll(aaAdded)
-            return AaMergeResult(
+            return MergeResult(
                 models = updatedModels,
                 matchedCount = matchedCount,
                 addedCount = aaAdded.size
@@ -679,13 +1293,13 @@ class LiveDataFetcher(
             val evals = obj["evaluations"]?.jsonObject
             val aaCoding = evals?.get("artificial_analysis_coding_index")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }
             val hle = extractEvalPercent(evals, "hle_diamond", "hle")
-            val tb = extractEvalPercent(evals, "terminalbench_hard", "terminal_bench")
-            val tbSci = extractEvalPercent(evals, "terminal_bench_science")
+            val tb = extractEvalPercent(evals, "terminalbench_v4_1", "terminalbench_hard", "terminal_bench")
+            val tbSci = extractEvalPercent(evals, "terminalbench_science", "terminal_bench_science")
 
             val creatorRaw = obj["model_creator"]?.jsonObject?.get("name")?.jsonPrimitive?.contentOrNull ?: "AI Lab"
             val creator = canonicalLabName(creatorRaw)
-            val tps = obj["median_output_tokens_per_second"]?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 } ?: 0.0
-            val ttft = obj["median_time_to_first_token_seconds"]?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 } ?: 0.0
+            val tps = extractAaThroughput(obj) ?: 0.0
+            val ttft = extractAaTtft(obj) ?: 0.0
             val pricing = obj["pricing"]?.jsonObject
             val pIn = pricing?.get("price_1m_input_tokens")?.jsonPrimitive?.doubleOrNull?.coerceAtLeast(0.0) ?: 0.0
             val pOut = pricing?.get("price_1m_output_tokens")?.jsonPrimitive?.doubleOrNull?.coerceAtLeast(0.0) ?: 0.0
@@ -700,15 +1314,16 @@ class LiveDataFetcher(
             }
 
             val effortProfiles = scoredEntries
-                .mapNotNull { (e, score) -> e.effortLevel?.let { it to score } }
+                .mapNotNull { (e, score) -> e.effortLevel?.let { Triple(it, score, extractAaCostPerTask(e.obj)) } }
                 .groupBy { it.first }
                 .map { (lvl, items) ->
-                    val maxScore = items.maxOf { it.second }
+                    val bestItem = items.maxBy { it.second }
                     ReasoningEffortProfile(
                         level = lvl,
                         labelIt = effortLabelIt(lvl),
-                        isBest = maxScore == peakAaIntel,
-                        aaIndexV51 = maxScore
+                        isBest = bestItem.second == peakAaIntel,
+                        aaIndexV51 = bestItem.second,
+                        costPerTaskUsd = bestItem.third
                     )
                 }
                 .sortedBy { lvl ->
@@ -757,10 +1372,23 @@ class LiveDataFetcher(
             )
         }
 
-        private fun normalizeKey(raw: String): String {
+        fun normalizeKey(raw: String): String {
             return raw.lowercase(Locale.US)
                 .replace(Regex("[^a-z0-9]+"), " ")
                 .trim()
+        }
+
+        fun canonicalMatchKey(raw: String): String {
+            var norm = normalizeKey(raw.substringAfter(": "))
+            for (prefix in LEADING_CREATOR_PREFIXES) {
+                if (norm.startsWith(prefix) && norm.length > prefix.length + 1) {
+                    norm = norm.removePrefix(prefix).trim()
+                    break
+                }
+            }
+            // Strip redundant trailing "1 0" minor version (e.g. "ergo 1 0" <-> "ergo")
+            norm = norm.replace(Regex("\\s+1\\s+0$"), "").trim()
+            return norm
         }
     }
 

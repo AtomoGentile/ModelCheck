@@ -186,7 +186,7 @@ data class UserSettings(
 
 data class DataSyncState(
     val isSyncing: Boolean = false,
-    val lastSyncLabel: String = "Verificato · 20 Dic 2026",
+    val lastSyncLabel: String = "Verificato · 23 Dic 2026",
     val syncedOpenRouterCount: Int = 0,
     val syncedAaCount: Int = 0,
     val errorMessage: String? = null

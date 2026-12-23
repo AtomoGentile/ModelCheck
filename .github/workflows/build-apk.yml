@@ -79,13 +79,12 @@ jobs:
 
           App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) firmata con chiave persistente e aggiornamenti automatici in-app.
 
-          ### Novità in questa Beta (v1.3.0-beta.2)
-          - **Livelli di Ragionamento coerenti (zero inversioni)**: tutti gli effort di uno stesso modello vengono ora calcolati da una **singola fonte coerente** (**AA Intelligence Index v5.1** sulla stessa suite di 9 benchmark, o **BenchLeader** come fallback univoco), eliminando i mix tra fonti che causavano inversioni in classifica (es. `Claude Fable 5.2 [max]`, `Gemini 4 Carbon [high]`, `Gemini 4 Hydrogen [xhigh]`).
-          - **Dataset verificato (snapshot 20 Dic 2026)**: completati i punteggi AA v5.1, costo/task e tempo/task per tutti i 14 modelli multi-effort (inclusi `DeepSeek V4.1 Flash 1214` e `Grok 4.7 [high]`) e popolati i benchmark verificati per **Scienza** (`Terminal-Bench Science`, 21 modelli), **Ragionamento** (`HLE Diamond`, 21 modelli), `AA Coding` e `LiveBench`.
-          - **Calibrazione equa dei domini**: esclusi automaticamente i benchmark con 0 modelli popolati dal calcolo dei domini (`Scienza`, `Chat`) e sostituita la calibrazione additiva con regressione empirica OLS senza doppie penalizzazioni.
-          - **Sync live Artificial Analysis consolidato**: le varianti effort provenienti dall'API AA (`-low`, `-medium`, `-high`, `-xhigh`, `-max`) vengono accorpate sotto un unico modello base aggiornando `reasoningLevels` e mantenendo sempre lo score di picco, evitando duplicati con un solo benchmark.
-          - **UI, Grafici e Confronto 1v1 allineati**: unità di costo coerenti (`$/M` in vista compatta, `$/task` in vista espansa), formula Qualità/Prezzo unificata tra vista compatta ed espansa, apertura scheda dettaglio sull'effort esatto selezionato, barre uniformi per tutti i livelli e confronti 1v1 basati sempre sull'effort di picco.
-          - **Aggiornamento diretto in-place** da `v1.3.0-beta.1` / `v1.2.x` tramite l'updater in-app (stessa firma persistente).
+          ### Novità in questa Beta (v1.3.0-beta.3)
+          - **Sync Benchmark 100% Automatico senza API Key**: ModelCheck scarica ora automaticamente all'avvio il **Feed Live schedulato ogni 6 ore** su GitHub (`data/live-feed.json`, con punteggi aggiornati da AA v5.1, Vals Index, Vals Science, LMArena, LiveBench 2.0, Terminal-Bench 4.1, HLE-Diamond, TB-Science e BenchLeader) più i dati orari **BenchLeader Open Data (CC BY 4.0)** e i prezzi live OpenRouter — niente più modelli fermi su `In attesa bench / N/D`!
+          - **Nuovi modelli Dicembre 2026 subito inclusi**: **Claude Opus 5.6** (#1 assoluto: `64.82` AA v5.1, `88.59` LiveBench 2.0, `87.6` BenchLeader), **Claude Sonnet 5.6** (`84.6` BenchLeader, `88.1` LiveBench Coding), **Kimi K3.2 Flash**, **Step 5**, **Amazon Ergo 1.0**, **Mistral 5 Nano**, **Muse Glimmer 1.5** e **Qwen4 35B A3B** con punteggi completi.
+          - **Zero duplicati e zero rumore da OpenRouter**: rimossi i doppioni come `Muse Ember 1.1` (normalizzazione prefissi `"Creator: "`), filtrate automaticamente le varianti infrastrutturali `(TEE)` / `:tee` e i router `~`, ed esclusi i modelli non-LLM di generazione audio/immagini (`Lyria 4`, `Nano Banana 3`, ecc.).
+          - **Artificial Analysis API v2 aggiornata**: per chi usa anche la propria chiave AA, supporto a `/api/v2/language/models/free` con paginazione e nuovi campi `performance_v3` (velocità/TTFT) e `terminalbench_v4_1`.
+          - **Aggiornamento diretto in-place** da `v1.3.0-beta.2` / `v1.2.x` tramite l'updater in-app (stessa firma persistente).
           EOF
 
           gh release create "$TAG" "$APK_FILE" \

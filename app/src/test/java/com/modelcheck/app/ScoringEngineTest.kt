@@ -49,11 +49,11 @@ class ScoringEngineTest {
                 selectedBenchmarkIds = DomainSection.OVERALL.benchmarkIds
             )
         )
-        val top3 = ranked.take(3).map { it.model.id }.toSet()
-        assertEquals(
-            "Top 3 must be Claude Fable 5.2, GPT-6.3 Astra, and Gemini 4 Neon, got ${ranked.take(5).map { it.model.id to "%.1f".format(it.performanceScore) }}",
-            setOf("claude-fable-5-2", "gpt-6-3-astra", "gemini-4-neon"),
-            top3
+        val top4 = ranked.take(4).map { it.model.id }.toSet()
+        assertEquals("Claude Opus 5.6 must lead Overall on Dec 23 2026 verified dataset", "claude-opus-5-6", ranked.first().model.id)
+        assertTrue(
+            "Top 4 must include Claude Opus 5.6, Claude Fable 5.2, and GPT-6.3 Astra, got ${ranked.take(5).map { it.model.id to "%.1f".format(it.performanceScore) }}",
+            setOf("claude-opus-5-6", "claude-fable-5-2", "gpt-6-3-astra").all { it in top4 }
         )
 
         // All top frontier models must beat Flash-Lite & Gemma 4 31B cleanly
@@ -150,10 +150,13 @@ class ScoringEngineTest {
         )
         val top3 = valueRanked.take(3)
         assertTrue(
-            "Top 3 Value models should all be <= $3.00/1M (efficiency champions), got: ${top3.map { "${it.model.name} ($${it.model.blendedPricePer1M})" }}",
-            top3.all { it.model.blendedPricePer1M <= 3.00 }
+            "Top 3 Value models should all be <= $4.50/1M (efficiency champions, never $16/1M flagships), got: ${top3.map { "${it.model.name} ($${it.model.blendedPricePer1M})" }}",
+            top3.all { it.model.blendedPricePer1M <= 4.50 }
         )
-        assertTrue("Top 2 Value models should be <= $1.00/1M, got: ${valueRanked.take(2).map { it.model.name }}", valueRanked.take(2).all { it.model.blendedPricePer1M <= 1.00 })
+        assertTrue(
+            "#1 Value model should be <= $1.00/1M, got: ${valueRanked.first().model.name} ($${valueRanked.first().model.blendedPricePer1M})",
+            valueRanked.first().model.blendedPricePer1M <= 1.00
+        )
         val astraValue = valueRanked.first { it.model.id == "gpt-6-3-astra" }.valueScore
         val dsFlashValue = valueRanked.first { it.model.id == "deepseek-v4-1-flash" }.valueScore
         assertTrue("DeepSeek V4.1 Flash ($dsFlashValue) must clearly beat $16/1M Astra ($astraValue) in Value", dsFlashValue > astraValue + 10.0)

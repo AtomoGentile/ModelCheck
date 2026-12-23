@@ -179,5 +179,188 @@ class AutoDiscoveryTest {
         assertEquals(0.0, entry1219.performanceScore, 0.001)
         assertEquals(0, entry1219.coveredBenchmarks)
     }
+
+    @Test
+    fun filtersOutTeeVariantsRoutersAndNonLlmAudioImageModels() {
+        // TEE variants and colon modifiers must be rejected
+        assertFalse(LiveDataFetcher.shouldAutoAddOpenRouterModel("deepseek/deepseek-v4.1-flash-1214:tee", "DeepSeek: DeepSeek V4.1 Flash 1214 (TEE)"))
+        assertFalse(LiveDataFetcher.shouldAutoAddOpenRouterModel("qwen/qwen4-35b-a3b:tee", "Qwen: Qwen4 35B A3B (TEE)"))
+        assertFalse(LiveDataFetcher.shouldAutoAddOpenRouterModel("amazon/ergo-1.0:tee", "Amazon Ergo (TEE)"))
+        assertFalse(LiveDataFetcher.shouldAutoAddOpenRouterModel("amazon/ergo-1.0-tee", "Amazon Ergo (TEE)"))
+
+        // Router aliases (~...) must be rejected
+        assertFalse(LiveDataFetcher.shouldAutoAddOpenRouterModel("~deepseek/deepseek-flash-latest", "DeepSeek Flash Latest", tokenizer = "Router"))
+
+        // Non-LLM music/audio & image generation models must be rejected by both modality and name
+        assertFalse(
+            LiveDataFetcher.shouldAutoAddOpenRouterModel(
+                remoteId = "google/lyria-4",
+                displayName = "Google: Lyria 4",
+                modality = "text+image->text+audio",
+                outputModalities = listOf("text", "audio")
+            )
+        )
+        assertFalse(
+            LiveDataFetcher.shouldAutoAddOpenRouterModel(
+                remoteId = "google/gemini-nano-banana-3",
+                displayName = "Google: Nano Banana 3",
+                modality = "text+image->text+image",
+                outputModalities = listOf("image", "text")
+            )
+        )
+        // Even if modality metadata is missing, explicit non-LLM media names must be filtered
+        assertFalse(LiveDataFetcher.shouldAutoAddOpenRouterModel("google/lyria-4", "Google: Lyria 4"))
+        assertFalse(LiveDataFetcher.shouldAutoAddOpenRouterModel("google/nano-banana-3", "Google: Nano Banana 3"))
+
+        // Real multimodal-input text-output LLMs must STILL be accepted
+        assertTrue(
+            LiveDataFetcher.shouldAutoAddOpenRouterModel(
+                remoteId = "anthropic/claude-opus-5.7",
+                displayName = "Anthropic: Claude Opus 5.7",
+                modality = "text+image->text",
+                outputModalities = listOf("text")
+            )
+        )
+    }
+
+    @Test
+    fun canonicalNameMatchingDeduplicatesPrefixedOpenRouterAndVendorNames() {
+        assertEquals("Muse Ember 1.1", LiveDataFetcher.cleanOpenRouterDisplayName("Meta: Muse Ember 1.1", "meta/muse-ember-1.1"))
+        assertEquals(
+            LiveDataFetcher.canonicalMatchKey("Muse Ember 1.1"),
+            LiveDataFetcher.canonicalMatchKey("Meta: Muse Ember 1.1")
+        )
+        assertEquals(
+            LiveDataFetcher.canonicalMatchKey("Amazon Ergo"),
+            LiveDataFetcher.canonicalMatchKey("Ergo 1.0")
+        )
+    }
+
+    @Test
+    fun mergeBenchLeaderPayloadUpdatesExistingAndConsolidatesNewModelsKeylessly() {
+        val rowsJson = """
+            [
+              {
+                "rank": 1,
+                "model": "Claude Opus 5.6",
+                "effort": "xhigh",
+                "configuration_id": "claude-opus-5-6@xhigh",
+                "provider": "Anthropic",
+                "open_weights": false,
+                "index": 88.2,
+                "price_input_usd_per_mtok": 4.0,
+                "price_output_usd_per_mtok": 20.0,
+                "output_tokens_per_second": 131.0
+              },
+              {
+                "rank": 28,
+                "model": "Kimi K3.2 Flash",
+                "effort": "max",
+                "configuration_id": "kimi-k3-2-flash@max",
+                "provider": "Moonshot AI",
+                "open_weights": false,
+                "index": 66.9,
+                "price_input_usd_per_mtok": 0.3,
+                "price_output_usd_per_mtok": 1.2,
+                "output_tokens_per_second": 180.0
+              },
+              {
+                "rank": 40,
+                "model": "Kimi K3.2 Flash",
+                "effort": "low",
+                "configuration_id": "kimi-k3-2-flash@low",
+                "provider": "Moonshot AI",
+                "open_weights": false,
+                "index": 60.1,
+                "price_input_usd_per_mtok": 0.3,
+                "price_output_usd_per_mtok": 1.2,
+                "output_tokens_per_second": 180.0
+              }
+            ]
+        """.trimIndent()
+
+        val rows = Json.parseToJsonElement(rowsJson).jsonArray
+        val res = LiveDataFetcher.mergeBenchLeaderPayload(ModelDataset.models, rows, asOf = "2026-12-23")
+
+        assertEquals(1, res.matchedCount)
+        assertEquals(1, res.addedCount)
+
+        val opus56 = res.models.first { it.id == "claude-opus-5-6" }
+        assertEquals(88.2, opus56.scores["benchleader"]!!, 0.001)
+
+        val kimi32 = res.models.first { it.id == "bl-kimi-k3-2-flash" }
+        assertEquals("Moonshot AI", kimi32.creator)
+        assertEquals(66.9, kimi32.scores["benchleader"]!!, 0.001)
+        assertEquals(listOf("low", "max"), kimi32.reasoningLevels.map { it.level })
+        assertEquals(180.0, kimi32.outputTokensPerSec, 0.001)
+    }
+
+    @Test
+    fun artificialAnalysisV2PerformanceV3AndTerminalBench41ParseCleanly() {
+        val payloadJson = """
+            [
+              {
+                "slug": "claude-opus-5-6-max",
+                "name": "Claude Opus 5.6 (Max)",
+                "evaluations": {
+                  "artificial_analysis_intelligence_index": 65.1,
+                  "terminalbench_v4_1": 0.742,
+                  "terminalbench_science": 0.781
+                },
+                "artificial_analysis_intelligence_index_cost": {
+                  "cost_per_task": { "total_cost": 14.5 }
+                },
+                "performance": {
+                  "median_output_tokens_per_second": null,
+                  "median_time_to_first_token_seconds": null
+                },
+                "performance_v3": {
+                  "mean_output_tokens_per_second": 135.4,
+                  "mean_time_to_first_token_seconds": 1.15
+                }
+              }
+            ]
+        """.trimIndent()
+
+        val res = LiveDataFetcher.mergeArtificialAnalysisPayload(
+            ModelDataset.models,
+            Json.parseToJsonElement(payloadJson).jsonArray
+        )
+        val opus = res.models.first { it.id == "claude-opus-5-6" }
+        assertEquals(65.1, opus.scores["aa_intel"]!!, 0.001)
+        assertEquals(74.2, opus.scores["terminal_bench"]!!, 0.01)
+        assertEquals(78.1, opus.scores["terminal_bench_science"]!!, 0.01)
+        assertEquals(135.4, opus.outputTokensPerSec, 0.01)
+        assertEquals(1.15, opus.ttftSeconds, 0.01)
+        assertEquals(14.5, opus.reasoningLevels.first { it.level == "max" }.costPerTaskUsd!!, 0.01)
+    }
+
+    @Test
+    fun repoLiveFeedJsonParsesAndMergesCleanlyWithDataset() {
+        val candidates = listOf(
+            java.io.File("data/live-feed.json"),
+            java.io.File("../data/live-feed.json")
+        )
+        val feedFile = candidates.firstOrNull { it.exists() }
+        assertTrue("Expected generated data/live-feed.json to exist", feedFile != null)
+
+        val parsed = LiveDataFetcher.parseLiveFeedPayload(feedFile!!.readText())
+        assertTrue("Live feed must contain >= 40 models, got ${parsed.models.size}", parsed.models.size >= 40)
+        assertTrue("Live feed must include as_of date", !parsed.asOf.isNullOrBlank())
+
+        val merged = LiveDataFetcher.mergeLiveFeedModels(ModelDataset.models, parsed.models)
+        val byName = merged.models.associateBy { it.name.lowercase() }
+
+        // Previously missing/N/D screenshot models must now have real benchmark scores
+        for (expected in listOf("claude opus 5.6", "claude sonnet 5.6", "step 5", "ergo 1.0", "mistral 5 nano", "muse glimmer 1.5", "qwen4 35b a3b")) {
+            val m = byName[expected]
+            assertTrue("Expected $expected to be present after live feed merge", m != null)
+            assertTrue("Expected $expected to have >= 3 verified scores, got ${m!!.scores}", m.scores.size >= 3)
+        }
+
+        // Muse Ember 1.1 must never be duplicated
+        val emberCount = merged.models.count { it.name.equals("Muse Ember 1.1", ignoreCase = true) }
+        assertEquals("Muse Ember 1.1 must appear exactly once", 1, emberCount)
+    }
 }
 

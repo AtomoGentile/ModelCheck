@@ -1,0 +1,5228 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-23",
+  "generated_at": "2026-12-23T14:09:08Z",
+  "livebench_release": "20261216",
+  "attribution": "BenchLeader Index & category scores: CC BY 4.0 (https://www.benchleader.com); LiveBench 2.0 (https://livebench.ai); OpenRouter (https://openrouter.ai).",
+  "model_count": 68,
+  "models": [
+    {
+      "id": "claude-opus-5-6",
+      "name": "Claude Opus 5.6",
+      "creator": "Anthropic",
+      "family": "Anthropic",
+      "releaseDate": "21 Dic 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 4.0,
+      "outputPricePer1M": 20.0,
+      "outputTokensPerSec": 129.2,
+      "ttftSeconds": 3.11,
+      "scores": {
+        "benchleader": 87.6,
+        "hle_diamond": 75.9,
+        "terminal_bench": 73.23,
+        "aa_intel": 64.82,
+        "terminal_bench_science": 77.62,
+        "vals_index": 70.03,
+        "vals_science": 68.44,
+        "livebench": 88.59,
+        "livebench_reasoning": 92.1,
+        "livebench_coding": 88.5
+      },
+      "providers": [
+        {
+          "providerName": "Anthropic API",
+          "inputPricePer1M": 4.0,
+          "outputPricePer1M": 20.0,
+          "outputTokensPerSec": 129.2,
+          "ttftSeconds": 3.11,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 4.0,
+          "outputPricePer1M": 20.0,
+          "outputTokensPerSec": 129.2,
+          "ttftSeconds": 3.11,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 64.8 · BL: 87.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 87.6 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 64.8",
+        "Vals Index: 70.03%",
+        "LiveBench 2.0: 88.6"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "anthropic/claude-opus-5.6",
+      "aaSlug": "claude-opus-5-6",
+      "accentHex": 4292441862,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 86.3
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 86.7
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 86.8
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 87.6
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 85.2
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "claude-fable-5-2",
+      "name": "Claude Fable 5.2",
+      "creator": "Anthropic",
+      "family": "Anthropic",
+      "releaseDate": "9 Nov 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 8.0,
+      "outputPricePer1M": 40.0,
+      "outputTokensPerSec": 110.0,
+      "ttftSeconds": 3.82,
+      "scores": {
+        "benchleader": 84.6,
+        "hle_diamond": 80.2,
+        "livebench": 85.76,
+        "terminal_bench": 61.62,
+        "terminal_bench_science": 73.33,
+        "aa_intel": 61.62,
+        "vals_index": 70.35,
+        "vals_science": 65.17,
+        "lmarena": 1505.9,
+        "livebench_reasoning": 88.8,
+        "livebench_coding": 79.2
+      },
+      "providers": [
+        {
+          "providerName": "Anthropic API",
+          "inputPricePer1M": 8.0,
+          "outputPricePer1M": 40.0,
+          "outputTokensPerSec": 110.0,
+          "ttftSeconds": 3.82,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 8.0,
+          "outputPricePer1M": 40.0,
+          "outputTokensPerSec": 110.0,
+          "ttftSeconds": 3.82,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 61.6 · BL: 84.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 84.6 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 61.6",
+        "Vals Index: 70.35%",
+        "LiveBench 2.0: 85.8"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "anthropic/claude-fable-5.2",
+      "aaSlug": "claude-fable-5-2",
+      "accentHex": 4292441862,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 76.8
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 79.3
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 78.6
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 84.6
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 77.3
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "name": "Claude Sonnet 5.6",
+      "creator": "Anthropic",
+      "family": "Anthropic",
+      "releaseDate": "21 Dic 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 10.0,
+      "outputTokensPerSec": 164.5,
+      "ttftSeconds": 2.62,
+      "scores": {
+        "benchleader": 84.6,
+        "hle_diamond": 65.7,
+        "terminal_bench": 62.63,
+        "terminal_bench_science": 70.48,
+        "aa_intel": 59.14,
+        "vals_index": 68.28,
+        "vals_science": 66.14,
+        "livebench": 83.29,
+        "livebench_reasoning": 89.2,
+        "livebench_coding": 88.1
+      },
+      "providers": [
+        {
+          "providerName": "Anthropic API",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 10.0,
+          "outputTokensPerSec": 164.5,
+          "ttftSeconds": 2.62,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 10.0,
+          "outputTokensPerSec": 164.5,
+          "ttftSeconds": 2.62,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 59.1 · BL: 84.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 84.6 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 59.1",
+        "Vals Index: 68.28%",
+        "LiveBench 2.0: 83.3"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "anthropic/claude-sonnet-5.6",
+      "aaSlug": "claude-sonnet-5-6",
+      "accentHex": 4292441862,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 76.4
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 79.4
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 83.0
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 84.6
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 80.6
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-6-3-astra",
+      "name": "GPT-6.3 Astra",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "11 Dic 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 8.0,
+      "outputPricePer1M": 40.0,
+      "outputTokensPerSec": 52.0,
+      "ttftSeconds": 2.3,
+      "scores": {
+        "benchleader": 81.2,
+        "hle_diamond": 74.6,
+        "terminal_bench": 66.67,
+        "terminal_bench_science": 82.86,
+        "aa_intel": 61.46,
+        "vals_index": 71.74,
+        "vals_science": 73.83,
+        "lmarena": 1551.5,
+        "livebench": 86.31,
+        "livebench_reasoning": 90.1,
+        "livebench_coding": 88.6
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 8.0,
+          "outputPricePer1M": 40.0,
+          "outputTokensPerSec": 52.0,
+          "ttftSeconds": 2.3,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 8.0,
+          "outputPricePer1M": 40.0,
+          "outputTokensPerSec": 52.0,
+          "ttftSeconds": 2.3,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 61.5 · BL: 81.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 81.2 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 61.5",
+        "Vals Index: 71.74%",
+        "LiveBench 2.0: 86.3"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "openai/gpt-6.3-astra",
+      "aaSlug": "gpt-6-3-astra",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 68.0
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 78.1
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 80.4
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 81.2
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 80.8
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "creator": "Google",
+      "family": "Google",
+      "releaseDate": "18 Nov 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 3.0,
+      "outputPricePer1M": 15.0,
+      "outputTokensPerSec": 129.8,
+      "ttftSeconds": 3.87,
+      "scores": {
+        "benchleader": 80.7,
+        "hle_diamond": 71.3,
+        "terminal_bench": 65.15,
+        "terminal_bench_science": 70.0,
+        "aa_intel": 59.1,
+        "vals_index": 69.76,
+        "vals_science": 64.54,
+        "lmarena": 1514.0,
+        "livebench": 86.9,
+        "livebench_reasoning": 89.6,
+        "livebench_coding": 79.0
+      },
+      "providers": [
+        {
+          "providerName": "Google API",
+          "inputPricePer1M": 3.0,
+          "outputPricePer1M": 15.0,
+          "outputTokensPerSec": 129.8,
+          "ttftSeconds": 3.87,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 3.0,
+          "outputPricePer1M": 15.0,
+          "outputTokensPerSec": 129.8,
+          "ttftSeconds": 3.87,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 59.1 · BL: 80.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 80.7 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 59.1",
+        "Vals Index: 69.76%",
+        "LiveBench 2.0: 86.9"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "google/gemini-4-neon",
+      "aaSlug": "gemini-4-neon",
+      "accentHex": 4280640491,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 80.7
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 78.6
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "claude-opus-5-5",
+      "name": "Claude Opus 5.5",
+      "creator": "Anthropic",
+      "family": "Anthropic",
+      "releaseDate": "22 Set 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 4.0,
+      "outputPricePer1M": 20.0,
+      "outputTokensPerSec": 119.7,
+      "ttftSeconds": 2.86,
+      "scores": {
+        "benchleader": 77.4,
+        "hle_diamond": 67.9,
+        "livebench": 83.77,
+        "aa_intel": 55.13,
+        "vals_index": 68.6,
+        "vals_science": 59.6,
+        "lmarena": 1503.4,
+        "terminal_bench": 59.6,
+        "terminal_bench_science": 61.9,
+        "livebench_language": 86.27,
+        "livebench_reasoning": 92.2,
+        "livebench_coding": 79.3
+      },
+      "providers": [
+        {
+          "providerName": "Anthropic API",
+          "inputPricePer1M": 4.0,
+          "outputPricePer1M": 20.0,
+          "outputTokensPerSec": 119.7,
+          "ttftSeconds": 2.86,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 4.0,
+          "outputPricePer1M": 20.0,
+          "outputTokensPerSec": 119.7,
+          "ttftSeconds": 2.86,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 55.1 · BL: 77.4",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 77.4 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 55.1",
+        "Vals Index: 68.60%",
+        "LiveBench 2.0: 83.8"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "anthropic/claude-opus-5.5",
+      "aaSlug": "claude-opus-5-5",
+      "accentHex": 4292441862,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 64.9
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 71.0
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 70.9
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 76.3
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 77.4
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 12 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gemini-4-carbon",
+      "name": "Gemini 4 Carbon",
+      "creator": "Google",
+      "family": "Google",
+      "releaseDate": "28 Ott 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 4.0,
+      "outputPricePer1M": 20.0,
+      "outputTokensPerSec": 92.9,
+      "ttftSeconds": 6.41,
+      "scores": {
+        "benchleader": 77.4,
+        "lmarena": 1528.3,
+        "hle_diamond": 69.1,
+        "livebench": 83.64,
+        "terminal_bench": 66.16,
+        "terminal_bench_science": 64.76,
+        "aa_intel": 55.12,
+        "vals_index": 69.27,
+        "livebench_reasoning": 90.6,
+        "livebench_coding": 83.3
+      },
+      "providers": [
+        {
+          "providerName": "Google API",
+          "inputPricePer1M": 4.0,
+          "outputPricePer1M": 20.0,
+          "outputTokensPerSec": 92.9,
+          "ttftSeconds": 6.41,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 4.0,
+          "outputPricePer1M": 20.0,
+          "outputTokensPerSec": 92.9,
+          "ttftSeconds": 6.41,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 55.1 · BL: 77.4",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 77.4 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 55.1",
+        "Vals Index: 69.27%",
+        "LiveBench 2.0: 83.6"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "google/gemini-4-carbon",
+      "aaSlug": "gemini-4-carbon",
+      "accentHex": 4280640491,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 70.4
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 75.8
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 77.4
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-6-2-astra",
+      "name": "GPT-6.2 Astra",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "17 Nov 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 8.0,
+      "outputPricePer1M": 40.0,
+      "outputTokensPerSec": 57.4,
+      "ttftSeconds": 0.0,
+      "scores": {
+        "benchleader": 77.3,
+        "hle_diamond": 72.2,
+        "terminal_bench_science": 78.57,
+        "terminal_bench": 66.16,
+        "vals_index": 66.91,
+        "vals_science": 71.77
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 8.0,
+          "outputPricePer1M": 40.0,
+          "outputTokensPerSec": 57.4,
+          "ttftSeconds": 0.0,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 8.0,
+          "outputPricePer1M": 40.0,
+          "outputTokensPerSec": 57.4,
+          "ttftSeconds": 0.0,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 77.3",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 77.3 (aggiornato al 2026-12-23)",
+        "Vals Index: 66.91%"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "openai/gpt-6.2-astra",
+      "aaSlug": "gpt-6-2-astra",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 70.9
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 77.3
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 77.1
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 76.7
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 75.1
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "claude-fable-5",
+      "name": "Claude Fable 5",
+      "creator": "Anthropic",
+      "family": "Anthropic",
+      "releaseDate": "9 Giu 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 10.0,
+      "outputPricePer1M": 50.0,
+      "outputTokensPerSec": 57.0,
+      "ttftSeconds": 3.44,
+      "scores": {
+        "benchleader": 76.7,
+        "lmarena": 1504.1,
+        "livebench_language": 90.68
+      },
+      "providers": [
+        {
+          "providerName": "Anthropic API",
+          "inputPricePer1M": 10.0,
+          "outputPricePer1M": 50.0,
+          "outputTokensPerSec": 57.0,
+          "ttftSeconds": 3.44,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 10.0,
+          "outputPricePer1M": 50.0,
+          "outputTokensPerSec": 57.0,
+          "ttftSeconds": 3.44,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 76.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 76.7 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1504"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "anthropic/claude-fable-5",
+      "aaSlug": "claude-fable-5",
+      "accentHex": 4292441862,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": true,
+          "benchLeaderIndex": 67.9
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 67.8
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gemini-helium",
+      "name": "Gemini Helium",
+      "creator": "Google",
+      "family": "Google",
+      "releaseDate": "18 Dic 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 65536,
+      "inputPricePer1M": 1.5,
+      "outputPricePer1M": 7.5,
+      "outputTokensPerSec": 234.4,
+      "ttftSeconds": 1.79,
+      "scores": {
+        "benchleader": 75.3,
+        "lmarena": 1496.6,
+        "hle_diamond": 64.7,
+        "livebench": 83.06,
+        "terminal_bench": 61.62,
+        "terminal_bench_science": 59.05,
+        "aa_intel": 54.76,
+        "vals_index": 63.55,
+        "livebench_reasoning": 90.2,
+        "livebench_coding": 73.8
+      },
+      "providers": [
+        {
+          "providerName": "Google API",
+          "inputPricePer1M": 1.5,
+          "outputPricePer1M": 7.5,
+          "outputTokensPerSec": 234.4,
+          "ttftSeconds": 1.79,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.5,
+          "outputPricePer1M": 7.5,
+          "outputTokensPerSec": 234.4,
+          "ttftSeconds": 1.79,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 54.8 · BL: 75.3",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 75.3 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 54.8",
+        "Vals Index: 63.55%",
+        "LiveBench 2.0: 83.1"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "google/gemini-helium",
+      "aaSlug": "gemini-helium",
+      "accentHex": 4280640491,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 75.3
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-6-astra",
+      "name": "GPT-6 Astra",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "2 Set 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 10.0,
+      "outputPricePer1M": 50.0,
+      "outputTokensPerSec": 68.3,
+      "ttftSeconds": 2.4,
+      "scores": {
+        "benchleader": 75.2,
+        "hle_diamond": 63.8,
+        "terminal_bench_science": 63.33,
+        "terminal_bench": 60.1,
+        "swe_pro": 90.2,
+        "vals_science": 66.99,
+        "livebench_language": 89.43
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 10.0,
+          "outputPricePer1M": 50.0,
+          "outputTokensPerSec": 68.3,
+          "ttftSeconds": 2.4,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 10.0,
+          "outputPricePer1M": 50.0,
+          "outputTokensPerSec": 68.3,
+          "ttftSeconds": 2.4,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 75.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 75.2 (aggiornato al 2026-12-23)"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "openai/gpt-6-astra",
+      "aaSlug": "gpt-6-astra",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 70.3
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 73.2
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 75.2
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 74.3
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 71.9
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 7 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "name": "Gemini 4 Hydrogen",
+      "creator": "Google",
+      "family": "Google",
+      "releaseDate": "12 Nov 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 1.5,
+      "outputPricePer1M": 7.5,
+      "outputTokensPerSec": 199.4,
+      "ttftSeconds": 2.13,
+      "scores": {
+        "benchleader": 75.1,
+        "hle_diamond": 58.8,
+        "terminal_bench": 56.06,
+        "terminal_bench_science": 49.52,
+        "aa_intel": 49.93,
+        "vals_index": 67.3,
+        "lmarena": 1495.1,
+        "livebench": 77.7,
+        "livebench_reasoning": 88.6,
+        "livebench_coding": 68.6
+      },
+      "providers": [
+        {
+          "providerName": "Google API",
+          "inputPricePer1M": 1.5,
+          "outputPricePer1M": 7.5,
+          "outputTokensPerSec": 199.4,
+          "ttftSeconds": 2.13,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.5,
+          "outputPricePer1M": 7.5,
+          "outputTokensPerSec": 199.4,
+          "ttftSeconds": 2.13,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 49.9 · BL: 75.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 75.1 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 49.9",
+        "Vals Index: 67.30%",
+        "LiveBench 2.0: 77.7"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "google/gemini-4-hydrogen",
+      "aaSlug": "gemini-4-hydrogen",
+      "accentHex": 4280640491,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 58.7
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 69.1
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 75.1
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 72.8
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-ada",
+      "name": "GPT-Ada",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "21 Dic 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 200000,
+      "maxOutputTokens": 32000,
+      "inputPricePer1M": 0.0,
+      "outputPricePer1M": 0.0,
+      "outputTokensPerSec": 0.0,
+      "ttftSeconds": 0.0,
+      "scores": {
+        "benchleader": 75.0
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 0.0,
+          "outputPricePer1M": 0.0,
+          "outputTokensPerSec": 0.0,
+          "ttftSeconds": 0.0,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        }
+      ],
+      "bestForTag": "BenchLeader 75.0",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 75.0 (aggiornato al 2026-12-23)"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": null,
+      "aaSlug": "gpt-ada",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 75.0
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 1 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "claude-fable-5-1",
+      "name": "Claude Fable 5.1",
+      "creator": "Anthropic",
+      "family": "Anthropic",
+      "releaseDate": "1 Set 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 10.0,
+      "outputPricePer1M": 50.0,
+      "outputTokensPerSec": 87.3,
+      "ttftSeconds": 2.77,
+      "scores": {
+        "benchleader": 74.7,
+        "hle_diamond": 60.1,
+        "terminal_bench": 55.56,
+        "terminal_bench_science": 43.33,
+        "lmarena": 1501.3,
+        "swe_pro": 92.2,
+        "livebench_language": 89.5
+      },
+      "providers": [
+        {
+          "providerName": "Anthropic API",
+          "inputPricePer1M": 10.0,
+          "outputPricePer1M": 50.0,
+          "outputTokensPerSec": 87.3,
+          "ttftSeconds": 2.77,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 10.0,
+          "outputPricePer1M": 50.0,
+          "outputTokensPerSec": 87.3,
+          "ttftSeconds": 2.77,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 74.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 74.7 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1501"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "anthropic/claude-fable-5.1",
+      "aaSlug": "claude-fable-5-1",
+      "accentHex": 4292441862,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 67.4
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 71.0
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 72.2
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 74.7
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 70.6
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 7 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-6-2-sol",
+      "name": "GPT-6.2 Sol",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "17 Nov 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 10.0,
+      "outputTokensPerSec": 67.8,
+      "ttftSeconds": 1.67,
+      "scores": {
+        "benchleader": 74.4,
+        "hle_diamond": 64.0,
+        "terminal_bench_science": 67.62,
+        "terminal_bench": 60.1,
+        "aa_intel": 53.81,
+        "vals_index": 65.0,
+        "vals_science": 60.62,
+        "livebench": 82.17,
+        "livebench_reasoning": 90.6,
+        "livebench_coding": 77.8
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 10.0,
+          "outputTokensPerSec": 67.8,
+          "ttftSeconds": 1.67,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 10.0,
+          "outputTokensPerSec": 67.8,
+          "ttftSeconds": 1.67,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 53.8 · BL: 74.4",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 74.4 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 53.8",
+        "Vals Index: 65.00%",
+        "LiveBench 2.0: 82.2"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "openai/gpt-6.2-sol",
+      "aaSlug": "gpt-6-2-sol",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 66.2
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 74.0
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 74.4
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 73.5
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 74.3
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5",
+      "creator": "Anthropic",
+      "family": "Anthropic",
+      "releaseDate": "28 Set 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 10.0,
+      "outputTokensPerSec": 153.2,
+      "ttftSeconds": 1.22,
+      "scores": {
+        "benchleader": 73.2,
+        "hle_diamond": 53.3,
+        "livebench": 77.27,
+        "terminal_bench": 65.15,
+        "aa_intel": 51.96,
+        "vals_index": 69.67,
+        "vals_science": 60.07,
+        "swe_pro": 70.59,
+        "terminal_bench_science": 53.33,
+        "livebench_language": 83.43,
+        "livebench_reasoning": 91.6,
+        "livebench_coding": 68.7
+      },
+      "providers": [
+        {
+          "providerName": "Anthropic API",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 10.0,
+          "outputTokensPerSec": 153.2,
+          "ttftSeconds": 1.22,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 10.0,
+          "outputTokensPerSec": 153.2,
+          "ttftSeconds": 1.22,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 52.0 · BL: 73.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 73.2 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 52.0",
+        "Vals Index: 69.67%",
+        "LiveBench 2.0: 77.3"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "anthropic/claude-sonnet-5.5",
+      "aaSlug": "claude-sonnet-5-5",
+      "accentHex": 4292441862,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 55.6
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 57.8
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 66.5
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 68.1
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 73.2
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 12 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-6-1-sol",
+      "name": "GPT-6.1 Sol",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "29 Set 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 10.0,
+      "outputTokensPerSec": 48.9,
+      "ttftSeconds": 3.23,
+      "scores": {
+        "benchleader": 72.7,
+        "hle_diamond": 58.8,
+        "terminal_bench": 56.57,
+        "terminal_bench_science": 58.1,
+        "vals_index": 62.55,
+        "vals_science": 61.06,
+        "livebench_language": 90.13
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 10.0,
+          "outputTokensPerSec": 48.9,
+          "ttftSeconds": 3.23,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 10.0,
+          "outputTokensPerSec": 48.9,
+          "ttftSeconds": 3.23,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 72.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 72.7 (aggiornato al 2026-12-23)",
+        "Vals Index: 62.55%"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "openai/gpt-6.1-sol",
+      "aaSlug": "gpt-6-1-sol",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 67.1
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 70.8
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 72.7
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 70.3
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 71.7
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 7 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gemini-4-argon",
+      "name": "Gemini 4 Argon",
+      "creator": "Google",
+      "family": "Google",
+      "releaseDate": "30 Set 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 4.0,
+      "outputPricePer1M": 20.0,
+      "outputTokensPerSec": 95.9,
+      "ttftSeconds": 3.99,
+      "scores": {
+        "benchleader": 71.1,
+        "lmarena": 1523.0,
+        "hle_diamond": 56.7,
+        "vals_science": 56.79,
+        "swe_pro": 92.16,
+        "terminal_bench": 58.08,
+        "terminal_bench_science": 52.86
+      },
+      "providers": [
+        {
+          "providerName": "Google API",
+          "inputPricePer1M": 4.0,
+          "outputPricePer1M": 20.0,
+          "outputTokensPerSec": 95.9,
+          "ttftSeconds": 3.99,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 4.0,
+          "outputPricePer1M": 20.0,
+          "outputTokensPerSec": 95.9,
+          "ttftSeconds": 3.99,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 71.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 71.1 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1523"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "google/gemini-4-argon",
+      "aaSlug": "gemini-4-argon",
+      "accentHex": 4280640491,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 70.9
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 71.1
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 7 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "muse-wonder-full",
+      "name": "Muse Wonder Full",
+      "creator": "Meta",
+      "family": "Meta",
+      "releaseDate": "12 Ott 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 32000,
+      "inputPricePer1M": 0.0,
+      "outputPricePer1M": 0.0,
+      "outputTokensPerSec": 0.0,
+      "ttftSeconds": 0.0,
+      "scores": {
+        "benchleader": 70.8,
+        "hle_diamond": 48.5,
+        "terminal_bench": 55.56,
+        "terminal_bench_science": 37.14,
+        "aa_intel": 46.49,
+        "vals_science": 49.01
+      },
+      "providers": [
+        {
+          "providerName": "Meta API",
+          "inputPricePer1M": 0.0,
+          "outputPricePer1M": 0.0,
+          "outputTokensPerSec": 0.0,
+          "ttftSeconds": 0.0,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        }
+      ],
+      "bestForTag": "AA v5.1: 46.5 · BL: 70.8",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 70.8 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 46.5"
+      ],
+      "caveatsIt": [],
+      "openRouterId": null,
+      "aaSlug": "muse-wonder-full",
+      "accentHex": 4278630100,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 70.8
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-5-4-pro",
+      "name": "GPT-5.4 Pro",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "4 Mar 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 30.0,
+      "outputPricePer1M": 180.0,
+      "outputTokensPerSec": 8.0,
+      "ttftSeconds": 6.76,
+      "scores": {
+        "benchleader": 70.1
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 30.0,
+          "outputPricePer1M": 180.0,
+          "outputTokensPerSec": 8.0,
+          "ttftSeconds": 6.76,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 30.0,
+          "outputPricePer1M": 180.0,
+          "outputTokensPerSec": 8.0,
+          "ttftSeconds": 6.76,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 70.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 70.1 (aggiornato al 2026-12-23)"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": "openai/gpt-5.4-pro",
+      "aaSlug": "gpt-5-4-pro",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": true,
+          "benchLeaderIndex": 68.3
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 1 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-6-1-terra",
+      "name": "GPT-6.1 Terra",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "26 Ott 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 1.0,
+      "outputPricePer1M": 5.0,
+      "outputTokensPerSec": 63.4,
+      "ttftSeconds": 1.97,
+      "scores": {
+        "benchleader": 69.6,
+        "lmarena": 1475.5,
+        "hle_diamond": 47.3,
+        "livebench": 79.6,
+        "terminal_bench": 56.57,
+        "terminal_bench_science": 57.62,
+        "aa_intel": 46.99,
+        "vals_index": 59.84,
+        "livebench_reasoning": 88.7,
+        "livebench_coding": 77.7
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 1.0,
+          "outputPricePer1M": 5.0,
+          "outputTokensPerSec": 63.4,
+          "ttftSeconds": 1.97,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.0,
+          "outputPricePer1M": 5.0,
+          "outputTokensPerSec": 63.4,
+          "ttftSeconds": 1.97,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 47.0 · BL: 69.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 69.6 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 47.0",
+        "Vals Index: 59.84%",
+        "LiveBench 2.0: 79.6"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "openai/gpt-6.1-terra",
+      "aaSlug": "gpt-6-1-terra",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "none",
+          "labelIt": "Nessuno",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 57.0
+        },
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 62.2
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 66.5
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 67.7
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 66.4
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 69.6
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-5-6-sol",
+      "name": "GPT-5.6 Sol",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "9 Lug 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 5.0,
+      "outputPricePer1M": 30.0,
+      "outputTokensPerSec": 114.2,
+      "ttftSeconds": 1.3,
+      "scores": {
+        "benchleader": 69.1,
+        "livebench_language": 87.68,
+        "vals_science": 42.91,
+        "lmarena": 1485.3,
+        "swe_pro": 82.4
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 5.0,
+          "outputPricePer1M": 30.0,
+          "outputTokensPerSec": 114.2,
+          "ttftSeconds": 1.3,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 5.0,
+          "outputPricePer1M": 30.0,
+          "outputTokensPerSec": 114.2,
+          "ttftSeconds": 1.3,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 69.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 69.1 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1485"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "openai/gpt-5.6-sol",
+      "aaSlug": "gpt-5-6-sol",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 63.3
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 67.8
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 65.9
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 69.1
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "claude-opus-5",
+      "name": "Claude Opus 5",
+      "creator": "Anthropic",
+      "family": "Anthropic",
+      "releaseDate": "24 Lug 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 5.0,
+      "outputPricePer1M": 25.0,
+      "outputTokensPerSec": 83.3,
+      "ttftSeconds": 2.44,
+      "scores": {
+        "benchleader": 68.8,
+        "lmarena": 1489.7,
+        "hle_diamond": 44.8,
+        "vals_science": 47.93,
+        "swe_pro": 98.0,
+        "terminal_bench": 48.99,
+        "terminal_bench_science": 28.57,
+        "livebench_language": 88.69
+      },
+      "providers": [
+        {
+          "providerName": "Anthropic API",
+          "inputPricePer1M": 5.0,
+          "outputPricePer1M": 25.0,
+          "outputTokensPerSec": 83.3,
+          "ttftSeconds": 2.44,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 5.0,
+          "outputPricePer1M": 25.0,
+          "outputTokensPerSec": 83.3,
+          "ttftSeconds": 2.44,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 68.8",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 68.8 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1490"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "anthropic/claude-opus-5",
+      "aaSlug": "claude-opus-5",
+      "accentHex": 4292441862,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 68.7
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 68.8
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-5-5",
+      "name": "GPT-5.5",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "23 Apr 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 5.0,
+      "outputPricePer1M": 30.0,
+      "outputTokensPerSec": 91.1,
+      "ttftSeconds": 1.49,
+      "scores": {
+        "benchleader": 67.7,
+        "livebench_language": 87.36
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 5.0,
+          "outputPricePer1M": 30.0,
+          "outputTokensPerSec": 91.1,
+          "ttftSeconds": 1.49,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 5.0,
+          "outputPricePer1M": 30.0,
+          "outputTokensPerSec": 91.1,
+          "ttftSeconds": 1.49,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 67.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 67.7 (aggiornato al 2026-12-23)"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": "openai/gpt-5.5",
+      "aaSlug": "gpt-5-5",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "none",
+          "labelIt": "Nessuno",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 51.6
+        },
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 60.5
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 65.7
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 67.7
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-6-sol",
+      "name": "GPT-6 Sol",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "22 Set 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 10.0,
+      "outputTokensPerSec": 136.3,
+      "ttftSeconds": 1.29,
+      "scores": {
+        "benchleader": 67.6,
+        "hle_diamond": 45.2,
+        "lmarena": 1459.8,
+        "vals_science": 45.48,
+        "terminal_bench_science": 30.0,
+        "livebench_language": 85.3
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 10.0,
+          "outputTokensPerSec": 136.3,
+          "ttftSeconds": 1.29,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 10.0,
+          "outputTokensPerSec": 136.3,
+          "ttftSeconds": 1.29,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 67.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 67.6 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1460"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "openai/gpt-6-sol",
+      "aaSlug": "gpt-6-sol",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 67.6
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "muse-spark-1-1",
+      "name": "Muse Spark 1.1",
+      "creator": "Meta",
+      "family": "Meta",
+      "releaseDate": "9 Lug 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 1.25,
+      "outputPricePer1M": 4.25,
+      "outputTokensPerSec": 239.5,
+      "ttftSeconds": 1.38,
+      "scores": {
+        "benchleader": 67.3,
+        "lmarena": 1491.5
+      },
+      "providers": [
+        {
+          "providerName": "Meta API",
+          "inputPricePer1M": 1.25,
+          "outputPricePer1M": 4.25,
+          "outputTokensPerSec": 239.5,
+          "ttftSeconds": 1.38,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.25,
+          "outputPricePer1M": 4.25,
+          "outputTokensPerSec": 239.5,
+          "ttftSeconds": 1.38,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 67.3",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 67.3 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1492"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": "meta/muse-spark-1.1",
+      "aaSlug": "muse-spark-1-1",
+      "accentHex": 4278630100,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": true,
+          "benchLeaderIndex": 61.8
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gemini-3-8-flash",
+      "name": "Gemini 3.8 Flash",
+      "creator": "Google",
+      "family": "Google",
+      "releaseDate": "2 Set 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 65536,
+      "inputPricePer1M": 0.75,
+      "outputPricePer1M": 3.75,
+      "outputTokensPerSec": 120.1,
+      "ttftSeconds": 2.26,
+      "scores": {
+        "benchleader": 67.1,
+        "hle_diamond": 29.1,
+        "terminal_bench": 19.7,
+        "terminal_bench_science": 10.48,
+        "vals_science": 35.76,
+        "lmarena": 1497.0,
+        "swe_pro": 58.8,
+        "livebench_language": 87.79
+      },
+      "providers": [
+        {
+          "providerName": "Google API",
+          "inputPricePer1M": 0.75,
+          "outputPricePer1M": 3.75,
+          "outputTokensPerSec": 120.1,
+          "ttftSeconds": 2.26,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.75,
+          "outputPricePer1M": 3.75,
+          "outputTokensPerSec": 120.1,
+          "ttftSeconds": 2.26,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 67.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 67.1 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1497"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "google/gemini-3.8-flash",
+      "aaSlug": "gemini-3-8-flash",
+      "accentHex": 4280640491,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 67.1
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 65.0
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "kimi-k3-2-flash",
+      "name": "Kimi K3.2 Flash",
+      "creator": "Moonshot AI",
+      "family": "Moonshot AI",
+      "releaseDate": "21 Dic 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 32000,
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 1.2,
+      "outputTokensPerSec": 0.0,
+      "ttftSeconds": 0.0,
+      "scores": {
+        "benchleader": 66.9,
+        "hle_diamond": 39.3,
+        "terminal_bench": 57.07,
+        "terminal_bench_science": 33.33,
+        "aa_intel": 42.86
+      },
+      "providers": [
+        {
+          "providerName": "Moonshot AI API",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 0.0,
+          "ttftSeconds": 0.0,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        }
+      ],
+      "bestForTag": "AA v5.1: 42.9 · BL: 66.9",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 66.9 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 42.9"
+      ],
+      "caveatsIt": [],
+      "openRouterId": null,
+      "aaSlug": "kimi-k3-2-flash",
+      "accentHex": 4287323382,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 66.9
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-5-3-codex",
+      "name": "GPT-5.3-Codex",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "5 Feb 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 400000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 1.75,
+      "outputPricePer1M": 14.0,
+      "outputTokensPerSec": 97.9,
+      "ttftSeconds": 2.07,
+      "scores": {
+        "benchleader": 66.8
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 1.75,
+          "outputPricePer1M": 14.0,
+          "outputTokensPerSec": 97.9,
+          "ttftSeconds": 2.07,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.75,
+          "outputPricePer1M": 14.0,
+          "outputTokensPerSec": 97.9,
+          "ttftSeconds": 2.07,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 66.8",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 66.8 (aggiornato al 2026-12-23)"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": "openai/gpt-5.3-codex",
+      "aaSlug": "gpt-5-3-codex",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 66.8
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 1 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "kimi-k3-1-pro",
+      "name": "Kimi K3.1 Pro",
+      "creator": "Moonshot AI",
+      "family": "Moonshot AI",
+      "releaseDate": "23 Ott 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 10.0,
+      "outputTokensPerSec": 33.1,
+      "ttftSeconds": 0.93,
+      "scores": {
+        "benchleader": 66.6,
+        "lmarena": 1484.8,
+        "hle_diamond": 37.3,
+        "livebench": 70.6,
+        "terminal_bench": 68.18,
+        "aa_intel": 43.06,
+        "vals_index": 61.15,
+        "vals_science": 45.32,
+        "terminal_bench_science": 34.29,
+        "livebench_reasoning": 91.1,
+        "livebench_coding": 51.0
+      },
+      "providers": [
+        {
+          "providerName": "Moonshot AI API",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 10.0,
+          "outputTokensPerSec": 33.1,
+          "ttftSeconds": 0.93,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 10.0,
+          "outputTokensPerSec": 33.1,
+          "ttftSeconds": 0.93,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 43.1 · BL: 66.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 66.6 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 43.1",
+        "Vals Index: 61.15%",
+        "LiveBench 2.0: 70.6"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "moonshotai/kimi-k3.1-pro",
+      "aaSlug": "kimi-k3-1-pro",
+      "accentHex": 4287323382,
+      "tier": "Open",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 66.6
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "qwen4-max",
+      "name": "Qwen4 Max",
+      "creator": "Alibaba",
+      "family": "Alibaba",
+      "releaseDate": "16 Nov 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 131072,
+      "inputPricePer1M": 1.413,
+      "outputPricePer1M": 4.24,
+      "outputTokensPerSec": 84.7,
+      "ttftSeconds": 1.11,
+      "scores": {
+        "benchleader": 66.5,
+        "hle_diamond": 44.9,
+        "livebench": 73.44,
+        "terminal_bench": 47.47,
+        "terminal_bench_science": 23.33,
+        "aa_intel": 39.24,
+        "livebench_reasoning": 92.2,
+        "livebench_coding": 47.1
+      },
+      "providers": [
+        {
+          "providerName": "Alibaba API",
+          "inputPricePer1M": 1.413,
+          "outputPricePer1M": 4.24,
+          "outputTokensPerSec": 84.7,
+          "ttftSeconds": 1.11,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.413,
+          "outputPricePer1M": 4.24,
+          "outputTokensPerSec": 84.7,
+          "ttftSeconds": 1.11,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 39.2 · BL: 66.5",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 66.5 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 39.2",
+        "LiveBench 2.0: 73.4"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "qwen/qwen4-max",
+      "aaSlug": "qwen4-max",
+      "accentHex": 4286331629,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 66.5
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "qwen4",
+      "name": "Qwen4 Max",
+      "creator": "Alibaba",
+      "family": "Alibaba",
+      "releaseDate": "16 Nov 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 131072,
+      "inputPricePer1M": 1.413,
+      "outputPricePer1M": 4.24,
+      "outputTokensPerSec": 84.7,
+      "ttftSeconds": 1.11,
+      "scores": {
+        "benchleader": 66.5,
+        "hle_diamond": 44.9,
+        "livebench": 73.44,
+        "terminal_bench": 47.47,
+        "terminal_bench_science": 23.33,
+        "aa_intel": 39.24,
+        "livebench_reasoning": 92.2,
+        "livebench_coding": 47.1
+      },
+      "providers": [
+        {
+          "providerName": "Alibaba API",
+          "inputPricePer1M": 1.413,
+          "outputPricePer1M": 4.24,
+          "outputTokensPerSec": 84.7,
+          "ttftSeconds": 1.11,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.413,
+          "outputPricePer1M": 4.24,
+          "outputTokensPerSec": 84.7,
+          "ttftSeconds": 1.11,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 39.2 · BL: 66.5",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 66.5 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 39.2",
+        "LiveBench 2.0: 73.4"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "qwen/qwen4-max",
+      "aaSlug": "qwen4",
+      "accentHex": 4286331629,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 66.5
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "muse-wonder",
+      "name": "Muse Wonder",
+      "creator": "Meta",
+      "family": "Meta",
+      "releaseDate": "12 Ott 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 4.0,
+      "outputPricePer1M": 20.0,
+      "outputTokensPerSec": 106.9,
+      "ttftSeconds": 1.77,
+      "scores": {
+        "benchleader": 66.4,
+        "lmarena": 1513.8,
+        "hle_diamond": 39.0,
+        "livebench": 67.77,
+        "terminal_bench": 53.54,
+        "aa_intel": 39.88,
+        "vals_index": 63.27,
+        "vals_science": 39.12,
+        "swe_pro": 90.2,
+        "livebench_language": 82.93
+      },
+      "providers": [
+        {
+          "providerName": "Meta API",
+          "inputPricePer1M": 4.0,
+          "outputPricePer1M": 20.0,
+          "outputTokensPerSec": 106.9,
+          "ttftSeconds": 1.77,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 4.0,
+          "outputPricePer1M": 20.0,
+          "outputTokensPerSec": 106.9,
+          "ttftSeconds": 1.77,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 39.9 · BL: 66.4",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 66.4 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 39.9",
+        "Vals Index: 63.27%",
+        "LiveBench 2.0: 67.8"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "meta/muse-wonder",
+      "aaSlug": "muse-wonder",
+      "accentHex": 4278630100,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 66.4
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-5-pro",
+      "name": "GPT-5 Pro",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "7 Ago 2025",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 400000,
+      "maxOutputTokens": 32000,
+      "inputPricePer1M": 15.0,
+      "outputPricePer1M": 120.0,
+      "outputTokensPerSec": 0.0,
+      "ttftSeconds": 0.0,
+      "scores": {
+        "benchleader": 66.3
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 15.0,
+          "outputPricePer1M": 120.0,
+          "outputTokensPerSec": 0.0,
+          "ttftSeconds": 0.0,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        }
+      ],
+      "bestForTag": "BenchLeader 66.3",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 66.3 (aggiornato al 2026-12-23)"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": null,
+      "aaSlug": "gpt-5-pro",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": true,
+          "benchLeaderIndex": 58.4
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 1 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "deepseek-v4-1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "creator": "DeepSeek",
+      "family": "DeepSeek",
+      "releaseDate": "10 Set 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 1.2,
+      "outputTokensPerSec": 171.0,
+      "ttftSeconds": 0.4,
+      "scores": {
+        "benchleader": 66.2,
+        "vals_science": 30.13
+      },
+      "providers": [
+        {
+          "providerName": "DeepSeek API",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 171.0,
+          "ttftSeconds": 0.4,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 171.0,
+          "ttftSeconds": 0.4,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 66.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 66.2 (aggiornato al 2026-12-23)"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": "deepseek/deepseek-v4.1-flash",
+      "aaSlug": "deepseek-v4-1-flash",
+      "accentHex": 4284704497,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "none",
+          "labelIt": "Nessuno",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 45.3
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 66.2
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 62.2
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "claude-opus-4-6",
+      "name": "Claude Opus 4.6",
+      "creator": "Anthropic",
+      "family": "Anthropic",
+      "releaseDate": "5 Feb 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 5.0,
+      "outputPricePer1M": 25.0,
+      "outputTokensPerSec": 37.0,
+      "ttftSeconds": 1.42,
+      "scores": {
+        "benchleader": 66.1,
+        "lmarena": 1502.7,
+        "livebench_language": 83.27
+      },
+      "providers": [
+        {
+          "providerName": "Anthropic API",
+          "inputPricePer1M": 5.0,
+          "outputPricePer1M": 25.0,
+          "outputTokensPerSec": 37.0,
+          "ttftSeconds": 1.42,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 5.0,
+          "outputPricePer1M": 25.0,
+          "outputTokensPerSec": 37.0,
+          "ttftSeconds": 1.42,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 66.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 66.1 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1503"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "anthropic/claude-opus-4.6",
+      "aaSlug": "claude-opus-4-6",
+      "accentHex": 4292441862,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 66.1
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 59.4
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "muse-spark",
+      "name": "Muse Spark",
+      "creator": "Meta",
+      "family": "Meta",
+      "releaseDate": "8 Apr 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 262144,
+      "maxOutputTokens": 32000,
+      "inputPricePer1M": 0.0,
+      "outputPricePer1M": 0.0,
+      "outputTokensPerSec": 0.0,
+      "ttftSeconds": 0.0,
+      "scores": {
+        "benchleader": 65.7,
+        "lmarena": 1489.7
+      },
+      "providers": [
+        {
+          "providerName": "Meta API",
+          "inputPricePer1M": 0.0,
+          "outputPricePer1M": 0.0,
+          "outputTokensPerSec": 0.0,
+          "ttftSeconds": 0.0,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        }
+      ],
+      "bestForTag": "BenchLeader 65.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 65.7 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1490"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": null,
+      "aaSlug": "muse-spark",
+      "accentHex": 4278630100,
+      "tier": "Frontier",
+      "reasoningLevels": [],
+      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "muse-spark-1-3",
+      "name": "Muse Spark 1.3",
+      "creator": "Meta",
+      "family": "Meta",
+      "releaseDate": "2 Set 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 1.25,
+      "outputPricePer1M": 4.25,
+      "outputTokensPerSec": 219.8,
+      "ttftSeconds": 2.53,
+      "scores": {
+        "benchleader": 65.7,
+        "hle_diamond": 30.3,
+        "livebench_language": 82.79,
+        "terminal_bench": 15.66,
+        "lmarena": 1497.8,
+        "livebench": 67.17,
+        "livebench_reasoning": 89.7,
+        "livebench_coding": 64.0
+      },
+      "providers": [
+        {
+          "providerName": "Meta API",
+          "inputPricePer1M": 1.25,
+          "outputPricePer1M": 4.25,
+          "outputTokensPerSec": 219.8,
+          "ttftSeconds": 2.53,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.25,
+          "outputPricePer1M": 4.25,
+          "outputTokensPerSec": 219.8,
+          "ttftSeconds": 2.53,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 65.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 65.7 (aggiornato al 2026-12-23)",
+        "LiveBench 2.0: 67.2",
+        "LMArena Text Elo: 1498"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "meta/muse-spark-1.3",
+      "aaSlug": "muse-spark-1-3",
+      "accentHex": 4278630100,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 65.7
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 65.5
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "claude-opus-4-7",
+      "name": "Claude Opus 4.7",
+      "creator": "Anthropic",
+      "family": "Anthropic",
+      "releaseDate": "16 Apr 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 5.0,
+      "outputPricePer1M": 25.0,
+      "outputTokensPerSec": 48.0,
+      "ttftSeconds": 0.8,
+      "scores": {
+        "benchleader": 65.5,
+        "lmarena": 1501.3
+      },
+      "providers": [
+        {
+          "providerName": "Anthropic API",
+          "inputPricePer1M": 5.0,
+          "outputPricePer1M": 25.0,
+          "outputTokensPerSec": 48.0,
+          "ttftSeconds": 0.8,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 5.0,
+          "outputPricePer1M": 25.0,
+          "outputTokensPerSec": 48.0,
+          "ttftSeconds": 0.8,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 65.5",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 65.5 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1501"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": "anthropic/claude-opus-4.7",
+      "aaSlug": "claude-opus-4-7",
+      "accentHex": 4292441862,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 65.5
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 62.1
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "minimax-m4",
+      "name": "MiniMax M4",
+      "creator": "MiniMax",
+      "family": "MiniMax",
+      "releaseDate": "3 Dic 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.8,
+      "outputPricePer1M": 3.1,
+      "outputTokensPerSec": 125.0,
+      "ttftSeconds": 0.89,
+      "scores": {
+        "benchleader": 65.2,
+        "lmarena": 1458.6,
+        "aa_intel": 42.71,
+        "vals_index": 61.9,
+        "vals_science": 43.28,
+        "livebench": 72.71,
+        "terminal_bench": 56.06,
+        "hle_diamond": 43.7,
+        "terminal_bench_science": 46.67,
+        "livebench_reasoning": 85.8,
+        "livebench_coding": 60.2
+      },
+      "providers": [
+        {
+          "providerName": "MiniMax API",
+          "inputPricePer1M": 0.8,
+          "outputPricePer1M": 3.1,
+          "outputTokensPerSec": 125.0,
+          "ttftSeconds": 0.89,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.8,
+          "outputPricePer1M": 3.1,
+          "outputTokensPerSec": 125.0,
+          "ttftSeconds": 0.89,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 42.7 · BL: 65.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 65.2 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 42.7",
+        "Vals Index: 61.90%",
+        "LiveBench 2.0: 72.7"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "minimax/minimax-m4",
+      "aaSlug": "minimax-m4",
+      "accentHex": 4293675161,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 56.5
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": true,
+          "benchLeaderIndex": 64.3
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-5-4",
+      "name": "GPT-5.4",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "5 Mar 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 2.5,
+      "outputPricePer1M": 15.0,
+      "outputTokensPerSec": 78.4,
+      "ttftSeconds": 1.06,
+      "scores": {
+        "benchleader": 65.2,
+        "livebench_language": 82.63
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 2.5,
+          "outputPricePer1M": 15.0,
+          "outputTokensPerSec": 78.4,
+          "ttftSeconds": 1.06,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 2.5,
+          "outputPricePer1M": 15.0,
+          "outputTokensPerSec": 78.4,
+          "ttftSeconds": 1.06,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 65.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 65.2 (aggiornato al 2026-12-23)"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": "openai/gpt-5.4",
+      "aaSlug": "gpt-5-4",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 61.4
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 65.2
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gemini-3-7-flash",
+      "name": "Gemini 3.7 Flash",
+      "creator": "Google",
+      "family": "Google",
+      "releaseDate": "13 Ago 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 65536,
+      "inputPricePer1M": 1.5,
+      "outputPricePer1M": 7.5,
+      "outputTokensPerSec": 80.0,
+      "ttftSeconds": 2.5,
+      "scores": {
+        "benchleader": 65.1,
+        "lmarena": 1490.3,
+        "livebench_language": 85.46
+      },
+      "providers": [
+        {
+          "providerName": "Google API",
+          "inputPricePer1M": 1.5,
+          "outputPricePer1M": 7.5,
+          "outputTokensPerSec": 80.0,
+          "ttftSeconds": 2.5,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.5,
+          "outputPricePer1M": 7.5,
+          "outputTokensPerSec": 80.0,
+          "ttftSeconds": 2.5,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 65.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 65.1 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1490"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "google/gemini-3.7-flash",
+      "aaSlug": "gemini-3-7-flash",
+      "accentHex": 4280640491,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 65.1
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "qwen3-8-max",
+      "name": "Qwen3.8 Max",
+      "creator": "Alibaba",
+      "family": "Alibaba",
+      "releaseDate": "3 Ago 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 32000,
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 6.0,
+      "outputTokensPerSec": 67.3,
+      "ttftSeconds": 0.0,
+      "scores": {
+        "benchleader": 65.0,
+        "lmarena": 1484.1
+      },
+      "providers": [
+        {
+          "providerName": "Alibaba API",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 6.0,
+          "outputTokensPerSec": 67.3,
+          "ttftSeconds": 0.0,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        }
+      ],
+      "bestForTag": "BenchLeader 65.0",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 65.0 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1484"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": null,
+      "aaSlug": "qwen3-8-max",
+      "accentHex": 4286331629,
+      "tier": "Frontier",
+      "reasoningLevels": [],
+      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-5-6-terra",
+      "name": "GPT-5.6 Terra",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "9 Lug 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 12.0,
+      "outputTokensPerSec": 71.3,
+      "ttftSeconds": 1.69,
+      "scores": {
+        "benchleader": 64.8,
+        "hle_diamond": 28.8,
+        "terminal_bench": 34.34,
+        "swe_pro": 86.3,
+        "livebench_language": 82.89
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 12.0,
+          "outputTokensPerSec": 71.3,
+          "ttftSeconds": 1.69,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 12.0,
+          "outputTokensPerSec": 71.3,
+          "ttftSeconds": 1.69,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 64.8",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 64.8 (aggiornato al 2026-12-23)"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "openai/gpt-5.6-terra",
+      "aaSlug": "gpt-5-6-terra",
+      "accentHex": 4279286145,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 55.5
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 56.3
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 60.6
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 61.5
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 64.8
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "kimi-k3",
+      "name": "Kimi K3",
+      "creator": "Moonshot AI",
+      "family": "Moonshot AI",
+      "releaseDate": "16 Lug 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 3.0,
+      "outputPricePer1M": 15.0,
+      "outputTokensPerSec": 53.9,
+      "ttftSeconds": 0.66,
+      "scores": {
+        "benchleader": 64.6,
+        "lmarena": 1487.5,
+        "hle_diamond": 26.9,
+        "swe_pro": 88.2,
+        "livebench_language": 85.53
+      },
+      "providers": [
+        {
+          "providerName": "Moonshot AI API",
+          "inputPricePer1M": 3.0,
+          "outputPricePer1M": 15.0,
+          "outputTokensPerSec": 53.9,
+          "ttftSeconds": 0.66,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 3.0,
+          "outputPricePer1M": 15.0,
+          "outputTokensPerSec": 53.9,
+          "ttftSeconds": 0.66,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 64.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 64.6 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1488"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "moonshotai/kimi-k3",
+      "aaSlug": "kimi-k3",
+      "accentHex": 4287323382,
+      "tier": "Open",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 57.6
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 64.6
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "deepseek-v4-1-flash-1214",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "creator": "DeepSeek",
+      "family": "DeepSeek",
+      "releaseDate": "14 Dic 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 1.2,
+      "outputTokensPerSec": 216.3,
+      "ttftSeconds": 0.53,
+      "scores": {
+        "benchleader": 64.5,
+        "hle_diamond": 33.1,
+        "livebench": 73.44,
+        "terminal_bench": 53.03,
+        "terminal_bench_science": 30.48,
+        "aa_intel": 37.67,
+        "vals_index": 61.46,
+        "livebench_reasoning": 91.1,
+        "livebench_coding": 67.3
+      },
+      "providers": [
+        {
+          "providerName": "DeepSeek API",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 216.3,
+          "ttftSeconds": 0.53,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 216.3,
+          "ttftSeconds": 0.53,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 37.7 · BL: 64.5",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 64.5 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 37.7",
+        "Vals Index: 61.46%",
+        "LiveBench 2.0: 73.4"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "deepseek/deepseek-v4.1-flash-1214",
+      "aaSlug": "deepseek-v4-1-flash-1214",
+      "accentHex": 4284704497,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 59.1
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 64.5
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": true
+    },
+    {
+      "id": "muse-spark-open",
+      "name": "Muse Spark Open",
+      "creator": "Meta",
+      "family": "Meta",
+      "releaseDate": "15 Ott 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 1.25,
+      "outputPricePer1M": 4.25,
+      "outputTokensPerSec": 206.5,
+      "ttftSeconds": 0.63,
+      "scores": {
+        "benchleader": 64.1,
+        "hle_diamond": 26.3,
+        "terminal_bench": 8.08,
+        "terminal_bench_science": 1.9,
+        "swe_pro": 82.35
+      },
+      "providers": [
+        {
+          "providerName": "Meta API",
+          "inputPricePer1M": 1.25,
+          "outputPricePer1M": 4.25,
+          "outputTokensPerSec": 206.5,
+          "ttftSeconds": 0.63,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.25,
+          "outputPricePer1M": 4.25,
+          "outputTokensPerSec": 206.5,
+          "ttftSeconds": 0.63,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 64.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 64.1 (aggiornato al 2026-12-23)"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "meta/muse-spark-open",
+      "aaSlug": "muse-spark-open",
+      "accentHex": 4278630100,
+      "tier": "Open",
+      "reasoningLevels": [
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 64.1
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "glm-5-3-flash",
+      "name": "GLM 5.3 Flash",
+      "creator": "Z.AI",
+      "family": "Z.AI",
+      "releaseDate": "20 Ago 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.15,
+      "outputPricePer1M": 0.5,
+      "outputTokensPerSec": 102.0,
+      "ttftSeconds": 0.55,
+      "scores": {
+        "benchleader": 64.0,
+        "lmarena": 1474.1,
+        "livebench_language": 77.31,
+        "livebench_reasoning": 77.6,
+        "livebench_coding": 63.4,
+        "livebench": 63.64
+      },
+      "providers": [
+        {
+          "providerName": "Z.AI API",
+          "inputPricePer1M": 0.15,
+          "outputPricePer1M": 0.5,
+          "outputTokensPerSec": 102.0,
+          "ttftSeconds": 0.55,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.15,
+          "outputPricePer1M": 0.5,
+          "outputTokensPerSec": 102.0,
+          "ttftSeconds": 0.55,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 64.0",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 64.0 (aggiornato al 2026-12-23)",
+        "LiveBench 2.0: 63.6",
+        "LMArena Text Elo: 1474"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "z-ai/glm-5.3-flash",
+      "aaSlug": "glm-5-3-flash",
+      "accentHex": 4279548070,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": true,
+          "benchLeaderIndex": 57.6
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gemini-3-5-flash",
+      "name": "Gemini 3.5 Flash",
+      "creator": "Google",
+      "family": "Google",
+      "releaseDate": "19 Mag 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 65536,
+      "inputPricePer1M": 1.5,
+      "outputPricePer1M": 7.5,
+      "outputTokensPerSec": 146.5,
+      "ttftSeconds": 1.21,
+      "scores": {
+        "benchleader": 63.8,
+        "lmarena": 1478.4,
+        "livebench_language": 84.58
+      },
+      "providers": [
+        {
+          "providerName": "Google API",
+          "inputPricePer1M": 1.5,
+          "outputPricePer1M": 7.5,
+          "outputTokensPerSec": 146.5,
+          "ttftSeconds": 1.21,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.5,
+          "outputPricePer1M": 7.5,
+          "outputTokensPerSec": 146.5,
+          "ttftSeconds": 1.21,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 63.8",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 63.8 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1478"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "google/gemini-3.5-flash",
+      "aaSlug": "gemini-3-5-flash",
+      "accentHex": 4280640491,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 63.8
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "grok-4-7",
+      "name": "Grok 4.7",
+      "creator": "xAI",
+      "family": "xAI",
+      "releaseDate": "21 Set 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 500000,
+      "maxOutputTokens": 450000,
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 6.0,
+      "outputTokensPerSec": 69.6,
+      "ttftSeconds": 1.19,
+      "scores": {
+        "benchleader": 63.6,
+        "hle_diamond": 23.6,
+        "terminal_bench": 24.75,
+        "terminal_bench_science": 9.52,
+        "aa_intel": 33.31,
+        "vals_science": 35.3,
+        "livebench": 67.06,
+        "livebench_reasoning": 82.7,
+        "livebench_coding": 50.3
+      },
+      "providers": [
+        {
+          "providerName": "xAI API",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 6.0,
+          "outputTokensPerSec": 69.6,
+          "ttftSeconds": 1.19,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 6.0,
+          "outputTokensPerSec": 69.6,
+          "ttftSeconds": 1.19,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 33.3 · BL: 63.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 63.6 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 33.3",
+        "LiveBench 2.0: 67.1"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "x-ai/grok-4.7",
+      "aaSlug": "grok-4-7",
+      "accentHex": 4284773515,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 60.5
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 63.6
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 60.9
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gemini-3-1-pro",
+      "name": "Gemini 3.1 Pro",
+      "creator": "Google",
+      "family": "Google",
+      "releaseDate": "19 Feb 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 32000,
+      "inputPricePer1M": 2.0,
+      "outputPricePer1M": 12.0,
+      "outputTokensPerSec": 122.1,
+      "ttftSeconds": 2.8,
+      "scores": {
+        "benchleader": 63.4,
+        "livebench_language": 85.38,
+        "lmarena": 1487.0
+      },
+      "providers": [
+        {
+          "providerName": "Google API",
+          "inputPricePer1M": 2.0,
+          "outputPricePer1M": 12.0,
+          "outputTokensPerSec": 122.1,
+          "ttftSeconds": 2.8,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        }
+      ],
+      "bestForTag": "BenchLeader 63.4",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 63.4 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1487"
+      ],
+      "caveatsIt": [],
+      "openRouterId": null,
+      "aaSlug": "gemini-3-1-pro",
+      "accentHex": 4280640491,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 63.4
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "step-5",
+      "name": "Step 5",
+      "creator": "StepFun",
+      "family": "StepFun",
+      "releaseDate": "30 Nov 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 64000,
+      "inputPricePer1M": 1.0,
+      "outputPricePer1M": 2.7,
+      "outputTokensPerSec": 164.1,
+      "ttftSeconds": 0.75,
+      "scores": {
+        "benchleader": 63.4,
+        "hle_diamond": 43.5,
+        "terminal_bench": 44.44,
+        "terminal_bench_science": 22.86,
+        "aa_intel": 36.45
+      },
+      "providers": [
+        {
+          "providerName": "StepFun API",
+          "inputPricePer1M": 1.0,
+          "outputPricePer1M": 2.7,
+          "outputTokensPerSec": 164.1,
+          "ttftSeconds": 0.75,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.0,
+          "outputPricePer1M": 2.7,
+          "outputTokensPerSec": 164.1,
+          "ttftSeconds": 0.75,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 36.5 · BL: 63.4",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 63.4 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 36.5"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "stepfun/step-5",
+      "aaSlug": "step-5",
+      "accentHex": 4284704497,
+      "tier": "Frontier",
+      "reasoningLevels": [],
+      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017",
+      "name": "DeepSeek V4.1 Flash 1017",
+      "creator": "DeepSeek",
+      "family": "DeepSeek",
+      "releaseDate": "17 Ott 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 393216,
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 1.2,
+      "outputTokensPerSec": 257.7,
+      "ttftSeconds": 0.41,
+      "scores": {
+        "benchleader": 63.3,
+        "hle_diamond": 25.3,
+        "livebench": 71.07,
+        "terminal_bench": 32.32,
+        "vals_index": 59.7,
+        "livebench_reasoning": 89.1,
+        "livebench_coding": 64.1
+      },
+      "providers": [
+        {
+          "providerName": "DeepSeek API",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 257.7,
+          "ttftSeconds": 0.41,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 257.7,
+          "ttftSeconds": 0.41,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 63.3",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 63.3 (aggiornato al 2026-12-23)",
+        "Vals Index: 59.70%",
+        "LiveBench 2.0: 71.1"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "deepseek/deepseek-v4.1-flash-1017",
+      "aaSlug": "deepseek-v4-1-flash-1017",
+      "accentHex": 4284704497,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "none",
+          "labelIt": "Nessuno",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 48.4
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 63.3
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 7 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": true
+    },
+    {
+      "id": "gemini-3-6-flash",
+      "name": "Gemini 3.6 Flash",
+      "creator": "Google",
+      "family": "Google",
+      "releaseDate": "21 Lug 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 65536,
+      "inputPricePer1M": 0.75,
+      "outputPricePer1M": 3.75,
+      "outputTokensPerSec": 163.9,
+      "ttftSeconds": 1.15,
+      "scores": {
+        "benchleader": 63.1,
+        "lmarena": 1482.5,
+        "livebench_language": 83.9
+      },
+      "providers": [
+        {
+          "providerName": "Google API",
+          "inputPricePer1M": 0.75,
+          "outputPricePer1M": 3.75,
+          "outputTokensPerSec": 163.9,
+          "ttftSeconds": 1.15,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.75,
+          "outputPricePer1M": 3.75,
+          "outputTokensPerSec": 163.9,
+          "ttftSeconds": 1.15,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 63.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 63.1 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1482"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "google/gemini-3.6-flash",
+      "aaSlug": "gemini-3-6-flash",
+      "accentHex": 4280640491,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 63.1
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "name": "Claude Haiku 5.5",
+      "creator": "Anthropic",
+      "family": "Anthropic",
+      "releaseDate": "7 Ott 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 0.1,
+      "outputPricePer1M": 0.5,
+      "outputTokensPerSec": 257.0,
+      "ttftSeconds": 1.14,
+      "scores": {
+        "benchleader": 63.0,
+        "hle_diamond": 29.6,
+        "livebench": 69.39,
+        "terminal_bench": 33.33,
+        "terminal_bench_science": 20.0,
+        "vals_index": 57.18,
+        "vals_science": 38.98,
+        "swe_pro": 52.94,
+        "livebench_reasoning": 82.4,
+        "livebench_coding": 68.8
+      },
+      "providers": [
+        {
+          "providerName": "Anthropic API",
+          "inputPricePer1M": 0.1,
+          "outputPricePer1M": 0.5,
+          "outputTokensPerSec": 257.0,
+          "ttftSeconds": 1.14,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.1,
+          "outputPricePer1M": 0.5,
+          "outputTokensPerSec": 257.0,
+          "ttftSeconds": 1.14,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 63.0",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 63.0 (aggiornato al 2026-12-23)",
+        "Vals Index: 57.18%",
+        "LiveBench 2.0: 69.4"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "anthropic/claude-haiku-5.5",
+      "aaSlug": "claude-haiku-5-5",
+      "accentHex": 4292441862,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 52.6
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 55.0
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 59.7
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 61.7
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 63.0
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "glm-5-4",
+      "name": "GLM 5.4",
+      "creator": "Z.AI",
+      "family": "Z.AI",
+      "releaseDate": "23 Nov 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 1.4,
+      "outputPricePer1M": 4.4,
+      "outputTokensPerSec": 102.6,
+      "ttftSeconds": 0.53,
+      "scores": {
+        "benchleader": 63.0,
+        "hle_diamond": 36.9,
+        "livebench": 69.34,
+        "terminal_bench": 46.46,
+        "terminal_bench_science": 24.76,
+        "aa_intel": 37.17,
+        "livebench_reasoning": 85.2,
+        "livebench_coding": 60.4
+      },
+      "providers": [
+        {
+          "providerName": "Z.AI API",
+          "inputPricePer1M": 1.4,
+          "outputPricePer1M": 4.4,
+          "outputTokensPerSec": 102.6,
+          "ttftSeconds": 0.53,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.4,
+          "outputPricePer1M": 4.4,
+          "outputTokensPerSec": 102.6,
+          "ttftSeconds": 0.53,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 37.2 · BL: 63.0",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 63.0 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 37.2",
+        "LiveBench 2.0: 69.3"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "z-ai/glm-5.4",
+      "aaSlug": "glm-5-4",
+      "accentHex": 4279548070,
+      "tier": "Frontier",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 53.6
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 63.0
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "mistral-5-flash",
+      "name": "Mistral 5 Flash",
+      "creator": "Mistral AI",
+      "family": "Mistral AI",
+      "releaseDate": "17 Dic 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 262144,
+      "inputPricePer1M": 0.21,
+      "outputPricePer1M": 0.6,
+      "outputTokensPerSec": 143.5,
+      "ttftSeconds": 0.7,
+      "scores": {
+        "benchleader": 62.8,
+        "hle_diamond": 32.7,
+        "lmarena": 1443.2,
+        "livebench": 72.97,
+        "terminal_bench": 44.44,
+        "terminal_bench_science": 22.86,
+        "aa_intel": 36.67,
+        "vals_index": 60.25,
+        "livebench_reasoning": 91.6,
+        "livebench_coding": 66.3
+      },
+      "providers": [
+        {
+          "providerName": "Mistral AI API",
+          "inputPricePer1M": 0.21,
+          "outputPricePer1M": 0.6,
+          "outputTokensPerSec": 143.5,
+          "ttftSeconds": 0.7,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.21,
+          "outputPricePer1M": 0.6,
+          "outputTokensPerSec": 143.5,
+          "ttftSeconds": 0.7,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 36.7 · BL: 62.8",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 62.8 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 36.7",
+        "Vals Index: 60.25%",
+        "LiveBench 2.0: 73.0"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "mistralai/mistral-5-flash",
+      "aaSlug": "mistral-5-flash",
+      "accentHex": 4294538006,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 62.8
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "muse-ember-1-1",
+      "name": "Muse Ember 1.1",
+      "creator": "Meta",
+      "family": "Meta",
+      "releaseDate": "8 Dic 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.07,
+      "outputPricePer1M": 0.35,
+      "outputTokensPerSec": 285.2,
+      "ttftSeconds": 1.73,
+      "scores": {
+        "benchleader": 62.1,
+        "hle_diamond": 29.0,
+        "livebench": 70.4,
+        "terminal_bench": 54.04,
+        "terminal_bench_science": 27.14,
+        "vals_index": 61.72,
+        "aa_intel": 37.09,
+        "livebench_reasoning": 90.6,
+        "livebench_coding": 56.8
+      },
+      "providers": [
+        {
+          "providerName": "Meta API",
+          "inputPricePer1M": 0.07,
+          "outputPricePer1M": 0.35,
+          "outputTokensPerSec": 285.2,
+          "ttftSeconds": 1.73,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.07,
+          "outputPricePer1M": 0.35,
+          "outputTokensPerSec": 285.2,
+          "ttftSeconds": 1.73,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 37.1 · BL: 62.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 62.1 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 37.1",
+        "Vals Index: 61.72%",
+        "LiveBench 2.0: 70.4"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "meta/muse-ember-1.1",
+      "aaSlug": "muse-ember-1-1",
+      "accentHex": 4278630100,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": true,
+          "benchLeaderIndex": 62.1
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 62.1
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "ergo-1-0",
+      "name": "Ergo 1.0",
+      "creator": "Amazon",
+      "family": "Amazon",
+      "releaseDate": "1 Dic 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": false,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 131072,
+      "inputPricePer1M": 1.0,
+      "outputPricePer1M": 3.0,
+      "outputTokensPerSec": 349.1,
+      "ttftSeconds": 0.63,
+      "scores": {
+        "benchleader": 61.3,
+        "hle_diamond": 20.5,
+        "terminal_bench": 48.99,
+        "terminal_bench_science": 19.52,
+        "aa_intel": 34.83,
+        "vals_science": 35.14,
+        "vals_index": 57.48,
+        "livebench_reasoning": 87.7,
+        "livebench_coding": 65.6,
+        "livebench": 71.82
+      },
+      "providers": [
+        {
+          "providerName": "Amazon API",
+          "inputPricePer1M": 1.0,
+          "outputPricePer1M": 3.0,
+          "outputTokensPerSec": 349.1,
+          "ttftSeconds": 0.63,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.0,
+          "outputPricePer1M": 3.0,
+          "outputTokensPerSec": 349.1,
+          "ttftSeconds": 0.63,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 34.8 · BL: 61.3",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 61.3 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 34.8",
+        "Vals Index: 57.48%",
+        "LiveBench 2.0: 71.8"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "amazon/ergo-1.0",
+      "aaSlug": "ergo-1-0",
+      "accentHex": 4294286859,
+      "tier": "Open",
+      "reasoningLevels": [],
+      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "muse-ember",
+      "name": "Muse Ember",
+      "creator": "Meta",
+      "family": "Meta",
+      "releaseDate": "9 Nov 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.1,
+      "outputPricePer1M": 0.5,
+      "outputTokensPerSec": 332.6,
+      "ttftSeconds": 1.31,
+      "scores": {
+        "benchleader": 61.1,
+        "lmarena": 1475.8,
+        "hle_diamond": 25.1,
+        "terminal_bench": 41.92,
+        "terminal_bench_science": 20.0,
+        "vals_index": 58.41
+      },
+      "providers": [
+        {
+          "providerName": "Meta API",
+          "inputPricePer1M": 0.1,
+          "outputPricePer1M": 0.5,
+          "outputTokensPerSec": 332.6,
+          "ttftSeconds": 1.31,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.1,
+          "outputPricePer1M": 0.5,
+          "outputTokensPerSec": 332.6,
+          "ttftSeconds": 1.31,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 61.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 61.1 (aggiornato al 2026-12-23)",
+        "Vals Index: 58.41%",
+        "LMArena Text Elo: 1476"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "meta/muse-ember",
+      "aaSlug": "muse-ember",
+      "accentHex": 4278630100,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 60.0
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 61.1
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "mistral-5-nano",
+      "name": "Mistral 5 Nano",
+      "creator": "Mistral AI",
+      "family": "Mistral AI",
+      "releaseDate": "17 Dic 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 262144,
+      "inputPricePer1M": 0.105,
+      "outputPricePer1M": 0.3,
+      "outputTokensPerSec": 291.9,
+      "ttftSeconds": 0.63,
+      "scores": {
+        "benchleader": 59.2,
+        "lmarena": 1424.6,
+        "hle_diamond": 24.6,
+        "livebench": 67.5,
+        "terminal_bench": 32.83,
+        "terminal_bench_science": 18.1,
+        "vals_index": 58.87,
+        "livebench_reasoning": 90.1,
+        "livebench_coding": 61.5
+      },
+      "providers": [
+        {
+          "providerName": "Mistral AI API",
+          "inputPricePer1M": 0.105,
+          "outputPricePer1M": 0.3,
+          "outputTokensPerSec": 291.9,
+          "ttftSeconds": 0.63,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.105,
+          "outputPricePer1M": 0.3,
+          "outputTokensPerSec": 291.9,
+          "ttftSeconds": 0.63,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 59.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 59.2 (aggiornato al 2026-12-23)",
+        "Vals Index: 58.87%",
+        "LiveBench 2.0: 67.5",
+        "LMArena Text Elo: 1425"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "mistralai/mistral-5-nano",
+      "aaSlug": "mistral-5-nano",
+      "accentHex": 4294538006,
+      "tier": "Flash-Lite",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 59.2
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "creator": "OpenAI",
+      "family": "OpenAI",
+      "releaseDate": "22 Set 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 0.1,
+      "outputPricePer1M": 0.5,
+      "outputTokensPerSec": 141.0,
+      "ttftSeconds": 1.37,
+      "scores": {
+        "benchleader": 58.9,
+        "lmarena": 1441.1,
+        "hle_diamond": 22.2,
+        "livebench": 61.84,
+        "livebench_reasoning": 81.8,
+        "livebench_coding": 58.1
+      },
+      "providers": [
+        {
+          "providerName": "OpenAI API",
+          "inputPricePer1M": 0.1,
+          "outputPricePer1M": 0.5,
+          "outputTokensPerSec": 141.0,
+          "ttftSeconds": 1.37,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.1,
+          "outputPricePer1M": 0.5,
+          "outputTokensPerSec": 141.0,
+          "ttftSeconds": 1.37,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 58.9",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 58.9 (aggiornato al 2026-12-23)",
+        "LiveBench 2.0: 61.8",
+        "LMArena Text Elo: 1441"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "openai/gpt-6-luna",
+      "aaSlug": "gpt-6-luna",
+      "accentHex": 4279286145,
+      "tier": "Flash-Lite",
+      "reasoningLevels": [
+        {
+          "level": "none",
+          "labelIt": "Nessuno",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 43.6
+        },
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 50.6
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 54.9
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 56.0
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 57.3
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 58.9
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "muse-glimmer-1-5",
+      "name": "Muse Glimmer 1.5",
+      "creator": "Meta",
+      "family": "Meta",
+      "releaseDate": "18 Dic 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 1.2,
+      "outputTokensPerSec": 10.6,
+      "ttftSeconds": 0.72,
+      "scores": {
+        "benchleader": 58.1,
+        "hle_diamond": 24.7,
+        "livebench": 64.67,
+        "terminal_bench": 34.85,
+        "terminal_bench_science": 18.1,
+        "vals_index": 56.78,
+        "aa_intel": 30.96,
+        "livebench_reasoning": 86.9,
+        "livebench_coding": 55.6
+      },
+      "providers": [
+        {
+          "providerName": "Meta API",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 10.6,
+          "ttftSeconds": 0.72,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 10.6,
+          "ttftSeconds": 0.72,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 31.0 · BL: 58.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 58.1 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 31.0",
+        "Vals Index: 56.78%",
+        "LiveBench 2.0: 64.7"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "meta/muse-glimmer-1.5",
+      "aaSlug": "muse-glimmer-1-5",
+      "accentHex": 4278630100,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 58.1
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "mistral-large-4",
+      "name": "Mistral Large 4",
+      "creator": "Mistral AI",
+      "family": "Mistral AI",
+      "releaseDate": "6 Ott 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 262144,
+      "inputPricePer1M": 0.7,
+      "outputPricePer1M": 2.1,
+      "outputTokensPerSec": 113.7,
+      "ttftSeconds": 1.12,
+      "scores": {
+        "benchleader": 57.6
+      },
+      "providers": [
+        {
+          "providerName": "Mistral AI API",
+          "inputPricePer1M": 0.7,
+          "outputPricePer1M": 2.1,
+          "outputTokensPerSec": 113.7,
+          "ttftSeconds": 1.12,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.7,
+          "outputPricePer1M": 2.1,
+          "outputTokensPerSec": 113.7,
+          "ttftSeconds": 1.12,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 57.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 57.6 (aggiornato al 2026-12-23)"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": "mistralai/mistral-large-4-0",
+      "aaSlug": "mistral-large-4",
+      "accentHex": 4294538006,
+      "tier": "Open",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 57.6
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 1 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gemma-4-31b",
+      "name": "Gemma 4 31B",
+      "creator": "Google",
+      "family": "Google",
+      "releaseDate": "2 Apr 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 262144,
+      "maxOutputTokens": 16384,
+      "inputPricePer1M": 0.175,
+      "outputPricePer1M": 0.4,
+      "outputTokensPerSec": 115.0,
+      "ttftSeconds": 0.37,
+      "scores": {
+        "benchleader": 57.5,
+        "lmarena": 1452.6
+      },
+      "providers": [
+        {
+          "providerName": "Google API",
+          "inputPricePer1M": 0.175,
+          "outputPricePer1M": 0.4,
+          "outputTokensPerSec": 115.0,
+          "ttftSeconds": 0.37,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.175,
+          "outputPricePer1M": 0.4,
+          "outputTokensPerSec": 115.0,
+          "ttftSeconds": 0.37,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 57.5",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 57.5 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1453"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": "google/gemma-4-31b-it",
+      "aaSlug": "gemma-4-31b",
+      "accentHex": 4280640491,
+      "tier": "Open",
+      "reasoningLevels": [
+        {
+          "level": "none",
+          "labelIt": "Nessuno",
+          "isDefault": false,
+          "isBest": true,
+          "benchLeaderIndex": 48.3
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "gemini-3-5-flash-lite",
+      "name": "Gemini 3.5 Flash Lite",
+      "creator": "Google",
+      "family": "Google",
+      "releaseDate": "21 Lug 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 65536,
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 2.5,
+      "outputTokensPerSec": 133.0,
+      "ttftSeconds": 0.64,
+      "scores": {
+        "benchleader": 55.3,
+        "lmarena": 1455.3
+      },
+      "providers": [
+        {
+          "providerName": "Google API",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 2.5,
+          "outputTokensPerSec": 133.0,
+          "ttftSeconds": 0.64,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 2.5,
+          "outputTokensPerSec": 133.0,
+          "ttftSeconds": 0.64,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 55.3",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 55.3 (aggiornato al 2026-12-23)",
+        "LMArena Text Elo: 1455"
+      ],
+      "caveatsIt": [
+        "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
+      ],
+      "openRouterId": "google/gemini-3.5-flash-lite",
+      "aaSlug": "gemini-3-5-flash-lite",
+      "accentHex": 4280640491,
+      "tier": "Flash-Lite",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": true,
+          "benchLeaderIndex": 52.3
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4 35B A3B",
+      "creator": "Alibaba",
+      "family": "Alibaba",
+      "releaseDate": "4 Dic 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 65536,
+      "inputPricePer1M": 0.06,
+      "outputPricePer1M": 0.36,
+      "outputTokensPerSec": 100.9,
+      "ttftSeconds": 0.42,
+      "scores": {
+        "benchleader": 52.6,
+        "hle_diamond": 11.1,
+        "terminal_bench": 21.21,
+        "terminal_bench_science": 5.24,
+        "aa_intel": 23.92,
+        "livebench_reasoning": 75.8,
+        "livebench_coding": 53.1,
+        "livebench": 61.2
+      },
+      "providers": [
+        {
+          "providerName": "Alibaba API",
+          "inputPricePer1M": 0.06,
+          "outputPricePer1M": 0.36,
+          "outputTokensPerSec": 100.9,
+          "ttftSeconds": 0.42,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.06,
+          "outputPricePer1M": 0.36,
+          "outputTokensPerSec": 100.9,
+          "ttftSeconds": 0.42,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 23.9 · BL: 52.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 52.6 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 23.9",
+        "LiveBench 2.0: 61.2"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "qwen/qwen4-35b-a3b",
+      "aaSlug": "qwen4-35b-a3b",
+      "accentHex": 4286331629,
+      "tier": "Open",
+      "reasoningLevels": [
+        {
+          "level": "none",
+          "labelIt": "Nessuno",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 43.8
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 52.6
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    },
+    {
+      "id": "solar-mini-4-5",
+      "name": "Solar Mini 4.5",
+      "creator": "Upstage",
+      "family": "Upstage",
+      "releaseDate": "3 Dic 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": false,
+      "contextWindowTokens": 524288,
+      "maxOutputTokens": 131072,
+      "inputPricePer1M": 0.03,
+      "outputPricePer1M": 0.12,
+      "outputTokensPerSec": 247.3,
+      "ttftSeconds": 0.9,
+      "scores": {
+        "benchleader": 52.5,
+        "hle_diamond": 16.4,
+        "terminal_bench": 11.62,
+        "terminal_bench_science": 3.33,
+        "aa_intel": 22.71
+      },
+      "providers": [
+        {
+          "providerName": "Upstage API",
+          "inputPricePer1M": 0.03,
+          "outputPricePer1M": 0.12,
+          "outputTokensPerSec": 247.3,
+          "ttftSeconds": 0.9,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.03,
+          "outputPricePer1M": 0.12,
+          "outputTokensPerSec": 247.3,
+          "ttftSeconds": 0.9,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 22.7 · BL: 52.5",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-23.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 52.5 (aggiornato al 2026-12-23)",
+        "AA Intelligence Index v5.1: 22.7"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "upstage/solar-mini-4-5",
+      "aaSlug": "solar-mini-4-5",
+      "accentHex": 4283385573,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 52.5
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-23)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false
+    }
+  ]
+}

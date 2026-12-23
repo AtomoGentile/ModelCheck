@@ -508,7 +508,7 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "OpenRouter si aggiorna gratuitamente senza chiave API. Aggiungendo una chiave gratuita di Artificial Analysis aggiorni anche AA Index, velocità e TTFT in tempo reale.",
+                        text = "Sync 100% automatico senza API key: scarica il Feed Live ModelCheck (aggiornato ogni 6h su GitHub con AA v5.1, Vals, LMArena, LiveBench 2.0, Terminal-Bench e HLE), i dati orari BenchLeader Open Data (CC BY 4.0) e i prezzi live OpenRouter.",
                         style = MaterialTheme.typography.bodySmall
                     )
 
@@ -525,8 +525,8 @@ fun SettingsScreen(
                     OutlinedTextField(
                         value = customFeedUrl,
                         onValueChange = { customFeedUrl = it },
-                        label = { Text("URL Feed JSON ModelCheck personalizzato (opzionale)") },
-                        placeholder = { Text("https://.../modelcheck-dataset.json") },
+                        label = { Text("Override URL Feed JSON (lascia vuoto per feed automatico)") },
+                        placeholder = { Text("Default: GitHub AtomoGentile/ModelCheck live-feed.json") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp)
