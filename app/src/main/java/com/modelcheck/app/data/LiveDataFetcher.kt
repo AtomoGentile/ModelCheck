@@ -616,6 +616,8 @@ class LiveDataFetcher(
                         maxOutputTokens = maxOf(base.maxOutputTokens, match.maxOutputTokens),
                         openRouterId = match.openRouterId ?: base.openRouterId,
                         aaSlug = match.aaSlug ?: base.aaSlug,
+                        totalParamsB = match.totalParamsB ?: base.totalParamsB,
+                        activeParamsB = match.activeParamsB ?: base.activeParamsB,
                         providers = mergedProviders,
                         statusNoteIt = if (base.isAutoDiscovered && mergedScores.isNotEmpty()) {
                             match.statusNoteIt ?: "Aggiornato live · Benchmark ufficiali"

@@ -172,7 +172,9 @@ data class AiModel(
     val reasoningLevels: List<ReasoningEffortProfile> = emptyList(),
     val statusNoteIt: String? = null,
     val isAutoDiscovered: Boolean = false,
-    val isCheckpoint: Boolean = false
+    val isCheckpoint: Boolean = false,
+    val totalParamsB: Double? = null,
+    val activeParamsB: Double? = null
 ) {
     val blendedPricePer1M: Double
         get() = (3.0 * inputPricePer1M + outputPricePer1M) / 4.0
@@ -193,6 +195,37 @@ data class AiModel(
             return reasoningLevels.maxByOrNull { it.benchLeaderIndex ?: Double.NEGATIVE_INFINITY }
         }
 
+    val inferredTotalParamsB: Double?
+        get() {
+            if (totalParamsB != null && totalParamsB > 0.0) return totalParamsB
+            val m = PARAM_IN_NAME_REGEX.find(name) ?: return null
+            val num = m.groupValues[1].toDoubleOrNull() ?: return null
+            return if (m.groupValues[2].equals("T", ignoreCase = true)) num * 1000.0 else num
+        }
+
+    val sizeBucket: OpenWeightSizeBucket
+        get() = OpenWeightSizeBucket.fromParamsB(inferredTotalParamsB)
+
+    val sizeBadge: String?
+        get() {
+            val total = inferredTotalParamsB ?: return null
+            val totalTxt = if (total >= 1000.0) {
+                val t = total / 1000.0
+                if (t % 1.0 < 0.05) "${t.toInt()}T" else String.format(java.util.Locale.US, "%.1fT", t)
+            } else if (total % 1.0 < 0.05) {
+                "${total.toInt()}B"
+            } else {
+                String.format(java.util.Locale.US, "%.1fB", total)
+            }
+            val active = activeParamsB?.takeIf { it > 0.0 }
+            return if (active != null) {
+                val aTxt = if (active % 1.0 < 0.05) "${active.toInt()}B" else String.format(java.util.Locale.US, "%.1fB", active)
+                "$totalTxt · A$aTxt"
+            } else {
+                totalTxt
+            }
+        }
+
     val isFlashTier: Boolean
         get() = tier.equals("Flash", ignoreCase = true) ||
             tier.equals("Flash-Lite", ignoreCase = true) ||
@@ -204,6 +237,36 @@ data class AiModel(
             name.contains("Ember", ignoreCase = true) ||
             name.contains("Helium", ignoreCase = true) ||
             name.contains("Hydrogen", ignoreCase = true)
+
+    companion object {
+        private val PARAM_IN_NAME_REGEX = Regex("(?<![A-Za-z0-9])(\\d+(?:\\.\\d+)?)\\s*([TB])(?![A-Za-z0-9])", RegexOption.IGNORE_CASE)
+    }
+}
+
+enum class OpenWeightSizeBucket(
+    val labelIt: String,
+    val shortLabelIt: String,
+    val descriptionIt: String
+) {
+    ALL("Tutte le taglie", "Tutte", "Tutti i modelli a pesi aperti pubblicati"),
+    COMPACT("≤ 40B", "≤ 40B", "Ideali per GPU consumer / workstation singola (30–40B)"),
+    MEDIUM("41B – 150B", "41–150B", "Taglia intermedia MoE o densa ad alta efficienza"),
+    LARGE("151B – 500B", "151–500B", "Modelli grandi multi-GPU ad alte prestazioni"),
+    FRONTIER("> 500B", "> 500B", "Flagship open-weight su cluster o API dedicate"),
+    UNKNOWN("Altra taglia", "Altre", "Taglia parametri non ancora dichiarata");
+
+    companion object {
+        val selectableBuckets: List<OpenWeightSizeBucket>
+            get() = listOf(ALL, COMPACT, MEDIUM, LARGE, FRONTIER)
+
+        fun fromParamsB(paramsB: Double?): OpenWeightSizeBucket = when {
+            paramsB == null || paramsB <= 0.0 -> UNKNOWN
+            paramsB <= 40.0 -> COMPACT
+            paramsB <= 150.0 -> MEDIUM
+            paramsB <= 500.0 -> LARGE
+            else -> FRONTIER
+        }
+    }
 }
 
 /**

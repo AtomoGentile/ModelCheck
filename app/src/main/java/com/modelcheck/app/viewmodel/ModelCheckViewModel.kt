@@ -22,6 +22,7 @@ import com.modelcheck.app.model.DomainSection
 import com.modelcheck.app.model.NotificationAlert
 import com.modelcheck.app.model.NotificationAlertType
 import com.modelcheck.app.model.NotificationSettings
+import com.modelcheck.app.model.OpenWeightSizeBucket
 import com.modelcheck.app.model.OverlapWarning
 import com.modelcheck.app.model.RankedModel
 import com.modelcheck.app.model.RankingViewMode
@@ -55,6 +56,10 @@ data class ModelCheckUiState(
     val selectedModelAId: String = "gpt-6-3-astra",
     val selectedModelBId: String = "claude-fable-5-2",
     val comparison: ComparisonResult? = null,
+    val multiCompareIds: List<String> = listOf("claude-opus-5-6", "gpt-6-3-astra", "gemini-4-neon"),
+    val multiCompareRanked: List<RankedModel> = emptyList(),
+    val openWeightBucket: OpenWeightSizeBucket = OpenWeightSizeBucket.ALL,
+    val openWeightsAllRanked: List<RankedModel> = emptyList(),
     val detailModelId: String? = null,
     val showBenchmarkSheet: Boolean = false,
     val showCharts: Boolean = false,
@@ -104,6 +109,8 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
     private val _scoringConfig = MutableStateFlow(ScoringConfig())
     private val _modelAId = MutableStateFlow("claude-fable-5-2")
     private val _modelBId = MutableStateFlow("gpt-6-3-astra")
+    private val _multiCompareIds = MutableStateFlow(listOf("claude-opus-5-6", "gpt-6-3-astra", "gemini-4-neon"))
+    private val _openWeightBucket = MutableStateFlow(OpenWeightSizeBucket.ALL)
     private val _detailModelId = MutableStateFlow<String?>(null)
     private val _showBenchmarkSheet = MutableStateFlow(false)
     private val _showCharts = MutableStateFlow(false)
@@ -164,12 +171,17 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                 },
                 combine(_connectionTestMessage, _isTestingConnection, _snackbarMessage, _updateState) { testMsg, testing, snack, upd ->
                     Quad(testMsg, testing, snack, upd)
+                },
+                combine(_multiCompareIds, _openWeightBucket) { mcIds, owBucket ->
+                    mcIds to owBucket
                 }
-            ) { core, uiFlags, aiAndSettings, feedback ->
+            ) { core, uiFlags, aiAndSettings, feedback, extra ->
                 val models = core.first
                 val config = core.second
                 val modelAId = core.third
                 val modelBId = core.fourth
+                val multiCompareIds = extra.first
+                val openWeightBucket = extra.second
 
                 val ranked = ScoringEngine.rankModels(models, ModelDataset.benchmarks, config)
                 val overlaps = ScoringEngine.detectOverlaps(config.selectedBenchmarkIds, ModelDataset.benchmarks)
@@ -181,6 +193,38 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                     allRanked = ranked,
                     benchmarks = ModelDataset.benchmarks,
                     config = config
+                )
+
+                val unfilteredDomainRanked = ScoringEngine.rankModels(
+                    models = models,
+                    benchmarks = ModelDataset.benchmarks,
+                    config = config.copy(
+                        openWeightsOnly = false,
+                        flashOnly = false,
+                        expandReasoningLevels = false,
+                        selectedCreators = emptySet(),
+                        maxBlendedPrice = null,
+                        minTokensPerSec = null,
+                        searchQuery = ""
+                    )
+                )
+                val unfilteredById = unfilteredDomainRanked.associateBy { it.model.id }
+                val validMultiIds = multiCompareIds.filter { it in unfilteredById }.ifEmpty {
+                    unfilteredDomainRanked.take(3).map { it.model.id }
+                }
+                val multiCompareRanked = validMultiIds.mapNotNull { unfilteredById[it] }
+                val openWeightsAllRanked = ScoringEngine.rankModels(
+                    models = models,
+                    benchmarks = ModelDataset.benchmarks,
+                    config = config.copy(
+                        openWeightsOnly = true,
+                        flashOnly = false,
+                        expandReasoningLevels = false,
+                        selectedCreators = emptySet(),
+                        maxBlendedPrice = null,
+                        minTokensPerSec = null,
+                        searchQuery = ""
+                    )
                 )
 
                 val localLb = AiCommentaryState(
@@ -201,6 +245,10 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                     selectedModelAId = modelA.id,
                     selectedModelBId = modelB.id,
                     comparison = comparison,
+                    multiCompareIds = validMultiIds,
+                    multiCompareRanked = multiCompareRanked,
+                    openWeightBucket = openWeightBucket,
+                    openWeightsAllRanked = openWeightsAllRanked,
                     detailModelId = uiFlags.first,
                     showBenchmarkSheet = uiFlags.second,
                     showCharts = uiFlags.third,
@@ -403,6 +451,40 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
         val b = _modelBId.value
         _modelAId.value = b
         _modelBId.value = a
+    }
+
+    fun addMultiCompareModel(modelId: String) {
+        _multiCompareIds.update { current ->
+            if (modelId in current) return@update current
+            if (current.size >= 5) {
+                _snackbarMessage.value = "Puoi confrontare al massimo 5 modelli alla volta."
+                current
+            } else {
+                current + modelId
+            }
+        }
+    }
+
+    fun removeMultiCompareModel(modelId: String) {
+        _multiCompareIds.update { current ->
+            if (current.size <= 2) {
+                _snackbarMessage.value = "Mantieni almeno 2 modelli nel confronto."
+                current
+            } else {
+                current.filterNot { it == modelId }
+            }
+        }
+    }
+
+    fun setMultiCompareModels(modelIds: List<String>) {
+        val unique = modelIds.distinct().take(5)
+        if (unique.size >= 2) {
+            _multiCompareIds.value = unique
+        }
+    }
+
+    fun selectOpenWeightBucket(bucket: OpenWeightSizeBucket) {
+        _openWeightBucket.value = bucket
     }
 
     fun launchDuelWithModel(modelId: String) {

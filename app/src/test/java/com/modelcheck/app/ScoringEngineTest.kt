@@ -137,10 +137,21 @@ class ScoringEngineTest {
         assertTrue("Fable ($fable) must clearly beat Gemma ($gemma)", fable > gemma + 15.0)
     }
 
+    private fun loadMergedLiveModels(): List<com.modelcheck.app.model.AiModel> {
+        val feedFile = listOf(
+            java.io.File("data/live-feed.json"),
+            java.io.File("../data/live-feed.json")
+        ).firstOrNull { it.exists() } ?: return ModelDataset.models
+        val parsed = com.modelcheck.app.data.LiveDataFetcher.parseLiveFeedPayload(feedFile.readText())
+        val merged = com.modelcheck.app.data.LiveDataFetcher.mergeLiveFeedModels(ModelDataset.models, parsed.models)
+        return com.modelcheck.app.data.LiveDataFetcher.pruneSupersededModels(merged.models)
+    }
+
     @Test
     fun valueRankingRewardsGenuineLowCostHighCapabilityChampions() {
+        val liveModels = loadMergedLiveModels()
         val valueRanked = ScoringEngine.rankModels(
-            ModelDataset.models,
+            liveModels,
             ModelDataset.benchmarks,
             ScoringConfig(rankingViewMode = RankingViewMode.VALUE)
         )
@@ -160,13 +171,14 @@ class ScoringEngineTest {
 
     @Test
     fun oneVsOneSeparatesPerformanceWinnerFromValueWinner() {
+        val liveModels = loadMergedLiveModels()
         val config = ScoringConfig(
             activeDomain = DomainSection.OVERALL,
             selectedBenchmarkIds = DomainSection.OVERALL.benchmarkIds
         )
-        val ranked = ScoringEngine.rankModels(ModelDataset.models, ModelDataset.benchmarks, config)
-        val fable = ModelDataset.models.first { it.id == "claude-fable-5-2" }
-        val helium = ModelDataset.models.first { it.id == "gemini-helium" }
+        val ranked = ScoringEngine.rankModels(liveModels, ModelDataset.benchmarks, config)
+        val fable = liveModels.first { it.id == "claude-fable-5-2" }
+        val helium = liveModels.first { it.id == "gemini-helium" }
 
         val duel = ScoringEngine.compareModels(fable, helium, ranked, ModelDataset.benchmarks, config)
         assertEquals(-1, duel.performanceWinnerSide)
@@ -389,20 +401,25 @@ class ScoringEngineTest {
 
         val carbon = ranked.first { it.model.id == "gemini-4-carbon" }
         val helium = ranked.first { it.model.id == "gemini-helium" }
+        val haiku = ranked.first { it.model.id == "claude-haiku-5-5" }
         val oneBench = ranked.first { it.model.id == "synthetic-one-bench" }
         val zeroBench = ranked.first { it.model.id == "synthetic-zero-bench" }
 
         assertTrue(
             "4/4 Gemini 4 Carbon (${carbon.performanceScore}) must clearly beat 1/4 Synthetic (${oneBench.performanceScore})",
-            carbon.performanceScore > oneBench.performanceScore + 8.0
+            carbon.performanceScore > oneBench.performanceScore + 15.0
         )
         assertTrue(
             "4/4 Gemini Helium (${helium.performanceScore}) must clearly beat 1/4 Synthetic (${oneBench.performanceScore})",
-            helium.performanceScore > oneBench.performanceScore + 3.0
+            helium.performanceScore > oneBench.performanceScore + 10.0
         )
         assertTrue(
-            "4/4 Gemini Helium (${helium.performanceScore}) must clearly beat 0/4 BenchLeader-only (${zeroBench.performanceScore})",
-            helium.performanceScore > zeroBench.performanceScore + 5.0
+            "4/4 Claude Haiku 5.5 (${haiku.performanceScore}) must beat 1/4 Synthetic (${oneBench.performanceScore})",
+            haiku.performanceScore > oneBench.performanceScore
+        )
+        assertTrue(
+            "1/4 Synthetic (${oneBench.performanceScore}) must beat 0/4 BenchLeader-only (${zeroBench.performanceScore})",
+            oneBench.performanceScore > zeroBench.performanceScore
         )
     }
 }

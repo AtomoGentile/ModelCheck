@@ -79,13 +79,12 @@ jobs:
 
           App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) firmata con chiave persistente e aggiornamenti automatici in-app.
 
-          ### Novità in questa Beta (v1.3.0-beta.6)
-          - **Filtro automatico modelli non pubblici / ad accesso ristretto**: esclusione automatica senza liste manuali di modelli non ancora pubblici, privati o ad accesso verificato/ristretto (es. `GPT-Ada`, `Muse Wonder Full`, varianti `Claude Mythos` e `GPT Cyber`) sia nella pipeline live ogni 6 ore (`scripts/sync_live_feed.py`) sia nella sincronizzazione diretta in-app (`LiveDataFetcher`).
-          - **Rilevamento OpenRouter + BenchLeader**:
-            - I modelli con descrizioni di accesso limitato/su verifica/invite-only su OpenRouter vengono scartati automaticamente.
-            - I modelli proprietari senza listino pubblico e senza distribuzione OpenRouter vengono esclusi automaticamente (i modelli open-weights restano visibili).
-          - **Dataset aggiornato**: rimosso `Muse Wonder Full` (non pubblico) dal fallback locale; il feed live include ora il modello pubblico **Muse Wonder** (`meta/muse-wonder`) e tutti i 33 modelli pubblici verificati.
-          - **Aggiornamento diretto in-place** da `v1.3.0-beta.5` tramite l'updater in-app (stessa firma persistente).
+          ### Novità in questa Beta (v1.3.0-beta.7)
+          - **Confronto Multi-Modello (`2–5` modelli)**: la tab **Confronto** ora offre lo switcher **`1v1` | `Multi (2–5)`** con chip rimovibili, menu `+ Aggiungi`, preset rapidi (*Top 4 Frontier*, *Top 4 Flash*, *Open ≤ 40B*, *Open > 500B*), **Radar Prestazioni Pure** sovrapposto sui 6 domini e matrice comparativa a scorrimento orizzontale con il vincitore evidenziato in ogni riga.
+          - **Nuova sezione `Open` (Open Weights per taglia)**: classifica e confronto dedicati ai modelli a pesi aperti raggruppati automaticamente per fascia parametri (**`≤ 40B`**, **`41–150B`**, **`151–500B`**, **`> 500B`**) con badge architettura (`30B`, `35B · A3B`, `422B · A24B`, `1.1T · A55B`, `2.8T`), filtri per dominio e metrica (`Prestazioni`, `Qualità/Prezzo`, `Velocità`) e pulsante **`Confronta`** per aprire subito il Multi-Compare della fascia.
+          - **Taglie parametri 100% automatiche**: `scripts/sync_live_feed.py` estrae automaticamente `totalParamsB` e `activeParamsB` da OpenRouter (`hugging_face_id` e descrizione) e dall'API pubblica di HuggingFace (`safetensors.total`).
+          - **Fix vantaggio modelli con pochi benchmark**: rafforzato lo shrinkage conservativo in `ScoringEngine` (`CONSERVATIVE_PRIOR_BASELINE = 40.0`, `trustFactor = coverageRatio²`, fallback `0/4` a `0.25/0.75`) così i modelli `1/4` e `2/4` non superano più modelli valutati `4/4`.
+          - **Aggiornamento diretto in-place** da `v1.3.0-beta.6` tramite l'updater in-app (stessa firma persistente).
           EOF
 
           gh release create "$TAG" "$APK_FILE" \

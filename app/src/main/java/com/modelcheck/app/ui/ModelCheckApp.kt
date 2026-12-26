@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CompareArrows
 import androidx.compose.material.icons.rounded.Leaderboard
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,13 +39,15 @@ import com.modelcheck.app.ui.components.UpdateReleaseDialog
 import com.modelcheck.app.ui.screens.CompareScreen
 import com.modelcheck.app.ui.screens.LeaderboardScreen
 import com.modelcheck.app.ui.screens.ModelDetailSheet
+import com.modelcheck.app.ui.screens.OpenWeightsScreen
 import com.modelcheck.app.ui.screens.SettingsScreen
 import com.modelcheck.app.ui.theme.ModelCheckTheme
 import com.modelcheck.app.viewmodel.ModelCheckViewModel
 
 private enum class MainTab(val label: String, val icon: ImageVector) {
     LEADERBOARD("Classifica", Icons.Rounded.Leaderboard),
-    COMPARE("1v1", Icons.AutoMirrored.Rounded.CompareArrows),
+    OPEN_WEIGHTS("Open", Icons.Rounded.Memory),
+    COMPARE("Confronto", Icons.AutoMirrored.Rounded.CompareArrows),
     SETTINGS("Sorgenti & AI", Icons.Rounded.Tune)
 }
 
@@ -53,6 +57,7 @@ fun ModelCheckApp(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var activeTab by rememberSaveable { mutableStateOf(MainTab.LEADERBOARD) }
+    var compareMode by rememberSaveable { mutableIntStateOf(0) } // 0 = 1v1, 1 = Multi (2-5)
     var showUpdateDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -122,18 +127,37 @@ fun ModelCheckApp(
                             onModelClick = { viewModel.openModelDetail(it) },
                             onCompareModel = { modelId ->
                                 viewModel.launchDuelWithModel(modelId)
+                                compareMode = 0
                                 activeTab = MainTab.COMPARE
                             },
                             onClearFilters = viewModel::clearSecondaryFilters
                         )
 
+                        MainTab.OPEN_WEIGHTS -> OpenWeightsScreen(
+                            state = state,
+                            onSelectDomain = viewModel::selectDomain,
+                            onSelectViewMode = viewModel::selectRankingViewMode,
+                            onSelectBucket = viewModel::selectOpenWeightBucket,
+                            onModelClick = { viewModel.openModelDetail(it) },
+                            onCompareGroup = { ids ->
+                                viewModel.setMultiCompareModels(ids)
+                                compareMode = 1
+                                activeTab = MainTab.COMPARE
+                            }
+                        )
+
                         MainTab.COMPARE -> CompareScreen(
                             state = state,
+                            compareMode = compareMode,
+                            onChangeCompareMode = { compareMode = it },
                             onSelectDomain = viewModel::selectDomain,
                             onSelectModelA = viewModel::selectModelA,
                             onSelectModelB = viewModel::selectModelB,
                             onSwap = viewModel::swapComparisonModels,
                             onSetMatchup = viewModel::setMatchup,
+                            onAddMultiModel = viewModel::addMultiCompareModel,
+                            onRemoveMultiModel = viewModel::removeMultiCompareModel,
+                            onSetMultiModels = viewModel::setMultiCompareModels,
                             onOpenBenchmarkSheet = { viewModel.openBenchmarkSheet(true) },
                             onRefreshDuelNarrative = viewModel::refreshDuelAiCommentary,
                             onInspectModel = { viewModel.openModelDetail(it) }

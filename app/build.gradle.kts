@@ -13,8 +13,8 @@ android {
         applicationId = "com.modelcheck.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "1.3.0-beta.6"
+        versionCode = 14
+        versionName = "1.3.0-beta.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

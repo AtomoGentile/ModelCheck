@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-26",
-  "generated_at": "2026-12-26T14:32:14Z",
+  "generated_at": "2026-12-26T14:38:53Z",
   "livebench_release": "20261216",
   "attribution": "BenchLeader Index & category scores: CC BY 4.0 (https://www.benchleader.com); LiveBench 2.0 (https://livebench.ai); OpenRouter (https://openrouter.ai).",
   "model_count": 33,
@@ -111,7 +111,9 @@
       ],
       "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "claude-fable-5-2",
@@ -218,7 +220,9 @@
       ],
       "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "claude-sonnet-5-6",
@@ -325,7 +329,9 @@
       ],
       "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "gpt-6-3-astra",
@@ -432,7 +438,9 @@
       ],
       "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "gemini-4-neon",
@@ -529,7 +537,9 @@
       ],
       "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "gemini-4-carbon",
@@ -619,7 +629,9 @@
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "gemini-helium",
@@ -721,7 +733,9 @@
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "gemini-4-hydrogen",
@@ -819,7 +833,9 @@
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "gpt-6-2-sol",
@@ -926,7 +942,9 @@
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "gemini-4-argon",
@@ -1001,7 +1019,9 @@
       ],
       "statusNoteIt": "Feed automatico · 7 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "gpt-6-1-terra",
@@ -1115,7 +1135,9 @@
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "gemini-3-8-flash",
@@ -1191,7 +1213,9 @@
       ],
       "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "muse-wonder",
@@ -1273,7 +1297,9 @@
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "kimi-k3-1-pro",
@@ -1348,7 +1374,9 @@
       ],
       "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": 2780.1,
+      "activeParamsB": null
     },
     {
       "id": "qwen4-max",
@@ -1418,7 +1446,9 @@
       ],
       "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "minimax-m4",
@@ -1501,7 +1531,9 @@
       ],
       "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "kimi-k3-2-flash",
@@ -1569,7 +1601,9 @@
       ],
       "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "deepseek-v4-1-flash-1214",
@@ -1650,7 +1684,9 @@
       ],
       "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": true
+      "isCheckpoint": true,
+      "totalParamsB": 763.2,
+      "activeParamsB": null
     },
     {
       "id": "glm-5-3-flash",
@@ -1720,7 +1756,9 @@
       ],
       "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": 321.3,
+      "activeParamsB": null
     },
     {
       "id": "grok-4-7",
@@ -1808,7 +1846,9 @@
       ],
       "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "step-5",
@@ -1866,7 +1906,9 @@
       "reasoningLevels": [],
       "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "glm-5-4",
@@ -1945,7 +1987,9 @@
       ],
       "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "claude-haiku-5-5",
@@ -2051,7 +2095,9 @@
       ],
       "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "mistral-5-flash",
@@ -2124,7 +2170,9 @@
       ],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": 422.0,
+      "activeParamsB": 24.0
     },
     {
       "id": "muse-ember-1-1",
@@ -2212,7 +2260,9 @@
       ],
       "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "ergo-1-0",
@@ -2277,7 +2327,9 @@
       "reasoningLevels": [],
       "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": 1100.0,
+      "activeParamsB": 55.0
     },
     {
       "id": "mistral-5-nano",
@@ -2349,7 +2401,9 @@
       ],
       "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": 95.0,
+      "activeParamsB": 7.0
     },
     {
       "id": "gpt-6-luna",
@@ -2460,7 +2514,9 @@
       ],
       "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "muse-glimmer-1-5",
@@ -2532,7 +2588,9 @@
       ],
       "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": 30.0,
+      "activeParamsB": null
     },
     {
       "id": "minimax-m3-1-flash",
@@ -2603,7 +2661,9 @@
       ],
       "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": 220.5,
+      "activeParamsB": null
     },
     {
       "id": "gemma-4-31b",
@@ -2668,7 +2728,9 @@
       ],
       "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": 31.0,
+      "activeParamsB": null
     },
     {
       "id": "gemini-3-5-flash-lite",
@@ -2735,7 +2797,9 @@
       ],
       "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
     },
     {
       "id": "qwen4-35b-a3b",
@@ -2814,7 +2878,9 @@
       ],
       "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-26)",
       "isAutoDiscovered": false,
-      "isCheckpoint": false
+      "isCheckpoint": false,
+      "totalParamsB": 35.0,
+      "activeParamsB": 3.0
     }
   ]
 }

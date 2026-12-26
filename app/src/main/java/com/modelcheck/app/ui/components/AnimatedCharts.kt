@@ -619,6 +619,126 @@ fun DuelCapabilityRadarChart(
 }
 
 /**
+ * Multi-model (2-5) pure capability radar chart on the same 6 domains as DuelCapabilityRadarChart.
+ */
+@Composable
+fun MultiModelRadarChart(
+    models: List<RankedModel>,
+    modifier: Modifier = Modifier
+) {
+    if (models.isEmpty()) return
+    val axes = listOf("AA v5.1", "Coding", "Logica", "Scienza", "Enterprise", "Chat")
+    val palette = listOf(
+        Color(0xFF2563EB),
+        Color(0xFFD97706),
+        Color(0xFF10B981),
+        Color(0xFF8B5CF6),
+        Color(0xFFEC4899)
+    )
+
+    fun extractAxes(rm: RankedModel): List<Float> {
+        val m = rm.model
+        val aa = ((m.scores["aa_intel"] ?: 25.0) / 68.0).coerceIn(0.10, 1.0).toFloat()
+        val codingVals = listOfNotNull(m.scores["swe_pro"], m.scores["terminal_bench"], m.scores["livebench_coding"])
+        val coding = if (codingVals.isNotEmpty()) (codingVals.average() / 95.0).coerceIn(0.10, 1.0).toFloat() else 0.12f
+        val logicVals = listOfNotNull(m.scores["livebench_reasoning"], m.scores["hle_diamond"])
+        val logic = if (logicVals.isNotEmpty()) (logicVals.average() / 92.0).coerceIn(0.10, 1.0).toFloat() else 0.12f
+        val sciVals = listOfNotNull(m.scores["terminal_bench_science"], m.scores["vals_science"])
+        val science = if (sciVals.isNotEmpty()) (sciVals.average() / 85.0).coerceIn(0.10, 1.0).toFloat() else 0.12f
+        val ent = ((m.scores["vals_index"] ?: 40.0) / 76.0).coerceIn(0.10, 1.0).toFloat()
+        val chat = m.scores["lmarena"]?.let { (((it - 1435.0) / 115.0)).coerceIn(0.10, 1.0).toFloat() } ?: 0.12f
+        return listOf(aa, coding, logic, science, ent, chat)
+    }
+
+    val series = remember(models) {
+        models.take(5).mapIndexed { idx, rm ->
+            Triple(rm, extractAxes(rm), palette[idx % palette.size])
+        }
+    }
+    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(240.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(modifier = Modifier.size(205.dp)) {
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val radius = size.minDimension * 0.40f
+                val count = axes.size
+
+                fun pointAt(axisIdx: Int, fraction: Float): Offset {
+                    val angle = -PI / 2.0 + (2.0 * PI * axisIdx / count)
+                    return Offset(
+                        x = center.x + (radius * fraction * cos(angle)).toFloat(),
+                        y = center.y + (radius * fraction * sin(angle)).toFloat()
+                    )
+                }
+
+                listOf(0.33f, 0.66f, 1.0f).forEach { ring ->
+                    val path = Path().apply {
+                        for (i in 0 until count) {
+                            val pt = pointAt(i, ring)
+                            if (i == 0) moveTo(pt.x, pt.y) else lineTo(pt.x, pt.y)
+                        }
+                        close()
+                    }
+                    drawPath(path, color = gridColor, style = Stroke(width = 1.dp.toPx()))
+                }
+
+                for (i in 0 until count) {
+                    drawLine(gridColor, center, pointAt(i, 1f), strokeWidth = 1.dp.toPx())
+                }
+
+                series.forEach { (_, values, color) ->
+                    val path = Path().apply {
+                        values.forEachIndexed { idx, v ->
+                            val pt = pointAt(idx, v)
+                            if (idx == 0) moveTo(pt.x, pt.y) else lineTo(pt.x, pt.y)
+                        }
+                        close()
+                    }
+                    drawPath(path, color = color.copy(alpha = 0.12f))
+                    drawPath(path, color = color, style = Stroke(width = 2.2.dp.toPx()))
+                    values.forEachIndexed { idx, v ->
+                        drawCircle(color = color, radius = 3.2.dp.toPx(), center = pointAt(idx, v))
+                    }
+                }
+            }
+
+            Text(axes[0], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.TopCenter))
+            Text(axes[1], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.TopEnd).padding(top = 52.dp, end = 8.dp))
+            Text(axes[2], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 52.dp, end = 16.dp))
+            Text(axes[3], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.BottomCenter))
+            Text(axes[4], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.BottomStart).padding(bottom = 52.dp, start = 10.dp))
+            Text(axes[5], style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.TopStart).padding(top = 52.dp, start = 10.dp))
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            series.chunked(2).forEach { pair ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    pair.forEach { (rm, _, color) ->
+                        LegendDot(color = color, label = rm.model.name)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
  * Chart 2 (1v1): Dedicated Value (Qualità/Prezzo) & Speed Efficiency Comparison Chart.
  * Keeps cost/speed visuals cleanly separated from pure capability benchmarks!
  */

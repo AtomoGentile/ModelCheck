@@ -200,6 +200,87 @@ def is_publicly_available(
     return True, None
 
 
+MOE_PATTERN = re.compile(r"\b(\d+(?:\.\d+)?)\s*([TB])[-_\s]?A(\d+(?:\.\d+)?)\s*B\b", re.IGNORECASE)
+DENSE_ID_PATTERN = re.compile(r"(?:^|[-_\s/])(\d+(?:\.\d+)?)\s*([TB])(?:[-_\s/]|$)", re.IGNORECASE)
+DESC_MOE_PATTERN = re.compile(
+    r"(\d+(?:\.\d+)?)\s*([TB])\s+(?:total\s+)?(?:parameters?\s+)?(?:and|with|/|,)\s+(\d+(?:\.\d+)?)\s*B\s+active",
+    re.IGNORECASE,
+)
+DESC_DENSE_PATTERN = re.compile(r"\b(\d+(?:\.\d+)?)\s*([TB])\s+(?:dense|open[- ]weight|parameter|model)\b", re.IGNORECASE)
+
+
+def _to_billions(num_str: str, unit: str) -> float:
+    val = float(num_str)
+    return round(val * 1000.0 if unit.upper() == "T" else val, 1)
+
+
+def fetch_hf_total_params_b(hf_id: str | None) -> float | None:
+    if not hf_id or "/" not in hf_id:
+        return None
+    try:
+        data = http_get_json(f"https://huggingface.co/api/models/{hf_id.strip()}", timeout=10)
+        total = (data.get("safetensors") or {}).get("total")
+        if isinstance(total, (int, float)) and total > 100_000_000:
+            return round(float(total) / 1e9, 1)
+    except Exception:
+        pass
+    return None
+
+
+def extract_param_sizes(
+    name: str,
+    open_router_match: dict[str, Any] | None,
+    open_weights: bool,
+) -> tuple[float | None, float | None]:
+    """
+    Returns (total_params_b, active_params_b) automatically extracted from OpenRouter
+    hugging_face_id, model name, OpenRouter description, and (for open-weights models)
+    the public HuggingFace Hub API (`safetensors.total`).
+    """
+    hf_id = (open_router_match.get("hugging_face_id") or "").strip() if open_router_match else ""
+    desc = (open_router_match.get("description") or "").strip() if open_router_match else ""
+    total_b: float | None = None
+    active_b: float | None = None
+
+    for source in (hf_id, name):
+        if not source:
+            continue
+        m = MOE_PATTERN.search(source)
+        if m:
+            total_b = _to_billions(m.group(1), m.group(2))
+            active_b = round(float(m.group(3)), 1)
+            break
+
+    if total_b is None and desc:
+        m = DESC_MOE_PATTERN.search(desc)
+        if m:
+            total_b = _to_billions(m.group(1), m.group(2))
+            active_b = round(float(m.group(3)), 1)
+
+    if total_b is None:
+        for source in (hf_id, name):
+            if not source:
+                continue
+            m = DENSE_ID_PATTERN.search(source)
+            if m:
+                cand = _to_billions(m.group(1), m.group(2))
+                if 0.5 <= cand <= 5000.0:
+                    total_b = cand
+                    break
+
+    if total_b is None and desc:
+        m = DESC_DENSE_PATTERN.search(desc)
+        if m:
+            cand = _to_billions(m.group(1), m.group(2))
+            if 0.5 <= cand <= 5000.0:
+                total_b = cand
+
+    if total_b is None and open_weights and hf_id:
+        total_b = fetch_hf_total_params_b(hf_id)
+
+    return total_b, active_b
+
+
 def http_get_text(url: str, timeout: int = 20, headers: dict[str, str] | None = None) -> str:
     hdrs = {"User-Agent": USER_AGENT}
     if headers:
@@ -778,6 +859,12 @@ def build_live_feed() -> dict[str, Any]:
         if len(scores) < 3:
             caveats.append("Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati")
 
+        total_params_b, active_params_b = extract_param_sizes(
+            name=name,
+            open_router_match=or_match,
+            open_weights=open_weights,
+        )
+
         models_out.append(
             {
                 "id": mid,
@@ -809,6 +896,8 @@ def build_live_feed() -> dict[str, Any]:
                 "statusNoteIt": f"Feed automatico · {len(scores)} benchmark ({as_of})",
                 "isAutoDiscovered": False,
                 "isCheckpoint": is_ckpt,
+                "totalParamsB": total_params_b,
+                "activeParamsB": active_params_b,
             }
         )
 

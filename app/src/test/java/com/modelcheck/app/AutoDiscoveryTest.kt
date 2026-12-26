@@ -469,6 +469,30 @@ class AutoDiscoveryTest {
     }
 
     @Test
+    fun openWeightsSizeBucketsAreParsedAutomaticallyFromLiveFeed() {
+        val feedFile = listOf(
+            java.io.File("data/live-feed.json"),
+            java.io.File("../data/live-feed.json")
+        ).firstOrNull { it.exists() }
+        assertTrue("Expected data/live-feed.json to exist", feedFile != null)
+
+        val parsed = LiveDataFetcher.parseLiveFeedPayload(feedFile!!.readText())
+        val openModels = parsed.models.filter { it.openWeights }
+        assertTrue("Expected >= 8 open-weights models, got ${openModels.size}", openModels.size >= 8)
+
+        val withSize = openModels.filter { it.inferredTotalParamsB != null }
+        assertEquals("Every open-weights model in live feed should have automatic param size", openModels.size, withSize.size)
+
+        val qwen = openModels.first { it.id == "qwen4-35b-a3b" }
+        assertEquals(com.modelcheck.app.model.OpenWeightSizeBucket.COMPACT, qwen.sizeBucket)
+        assertEquals("35B · A3B", qwen.sizeBadge)
+
+        val gemma = openModels.first { it.id == "gemma-4-31b" }
+        assertEquals(com.modelcheck.app.model.OpenWeightSizeBucket.COMPACT, gemma.sizeBucket)
+        assertEquals("31B", gemma.sizeBadge)
+    }
+
+    @Test
     fun pruneSupersededModelsDropsLegacyGenerationsAutomatically() {
         val sample = ModelDataset.models.first()
         val withLegacy = ModelDataset.models + listOf(

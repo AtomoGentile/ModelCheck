@@ -34,7 +34,7 @@ import kotlin.math.pow
  */
 object ScoringEngine {
 
-    private const val CONSERVATIVE_PRIOR_BASELINE = 56.0
+    private const val CONSERVATIVE_PRIOR_BASELINE = 40.0
 
     fun detectOverlaps(
         selectedBenchmarkIds: Set<String>,
