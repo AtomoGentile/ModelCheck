@@ -98,7 +98,6 @@ MUST_INCLUDE_MODEL_IDS = {
     "kimi-k3-1-pro",
     "mistral-5-flash",
     "mistral-5-nano",
-    "muse-wonder-full",
     "muse-ember-1-1",
     "muse-glimmer-1-5",
     "minimax-m4",
@@ -161,6 +160,44 @@ ACCENT_BY_LAB = {
 NON_TEXT_OUT = {"image", "audio", "video"}
 CHECKPOINT_REGEX = re.compile(r"(?:-|\s)(?:20\d{2}[-_]?\d{2}[-_]?\d{2}|\d{4})(?:$|[^0-9a-zA-Z])")
 CHECKPOINT_TOKEN_REGEX = re.compile(r"(?:^|[^0-9])(20\d{6}|\d{4})(?:$|[^0-9])")
+
+# Automatic detection of non-public / invite-only / verification-gated models from OpenRouter descriptions
+RESTRICTED_ACCESS_REGEX = re.compile(
+    r"(access is limited|limited access|restricted access|trusted access|"
+    r"verified through|verification program|cyber verification|"
+    r"invite[- ]only|waitlist|by application|allowlist|whitelist|"
+    r"not publicly available|not yet public|private preview|closed beta|"
+    r"early access only|authorized security|authorized vulnerability|"
+    r"approved defenders|approved organizations|select customers)",
+    re.IGNORECASE,
+)
+
+
+def is_restricted_access_description(description: str | None) -> bool:
+    if not description:
+        return False
+    return bool(RESTRICTED_ACCESS_REGEX.search(description))
+
+
+def is_publicly_available(
+    open_weights: bool,
+    open_router_match: dict[str, Any] | None,
+    p_in: float,
+    p_out: float,
+) -> tuple[bool, str | None]:
+    """
+    Returns (True, None) if the model is publicly accessible, or (False, reason) if it
+    appears restricted / invite-only / unreleased / benchmark-only.
+    """
+    if open_router_match is not None:
+        desc = open_router_match.get("description") or ""
+        if is_restricted_access_description(desc):
+            return False, "restricted_access_description"
+        return True, None
+    # Proprietary model with no public OpenRouter listing and no public API pricing -> not public
+    if not open_weights and p_in <= 0.0 and p_out <= 0.0:
+        return False, "proprietary_unpriced_unlisted"
+    return True, None
 
 
 def http_get_text(url: str, timeout: int = 20, headers: dict[str, str] | None = None) -> str:
@@ -394,11 +431,17 @@ def build_live_feed() -> dict[str, Any]:
     recent_30d_epoch = int((now_utc - dt.timedelta(days=30)).timestamp())
     recent_or_norms: set[str] = set()
     recent_or_canons: set[str] = set()
+    restricted_or_norms: set[str] = set()
+    restricted_or_canons: set[str] = set()
     for item in or_by_id.values():
+        raw_name = item.get("name") or item.get("id") or ""
+        clean_name = raw_name.split(": ", 1)[1].strip() if ": " in raw_name else raw_name
+        if is_restricted_access_description(item.get("description")):
+            restricted_or_norms.add(normalize_key(clean_name))
+            restricted_or_canons.add(canonical_match_key(clean_name))
+            continue
         created = item.get("created")
         if isinstance(created, (int, float)) and created >= recent_30d_epoch:
-            raw_name = item.get("name") or item.get("id") or ""
-            clean_name = raw_name.split(": ", 1)[1].strip() if ": " in raw_name else raw_name
             recent_or_norms.add(normalize_key(clean_name))
             recent_or_canons.add(canonical_match_key(clean_name))
 
@@ -419,10 +462,10 @@ def build_live_feed() -> dict[str, Any]:
     print(f"[info] BenchLeader MCP leaderboard: {len(lb_rows)} models fetched")
 
     # Priority selection for full get_model enrichment:
-    # P1: MUST_INCLUDE_MODEL_IDS (core dataset models)
-    # P2: Any model matching a recent (30d) OpenRouter text LLM launch (auto-covers future launches like Mistral 5 Nano, Muse Glimmer 1.5, Qwen4 35B A3B!)
-    # P3: Top 45 overall models
-    # P4: Tracked-creator models in top 120
+    # P1: MUST_INCLUDE_MODEL_IDS (core dataset models; still gated by automatic public-availability check)
+    # P2: Any model matching a recent (30d) public OpenRouter text LLM launch
+    # P3: Top 45 overall public models
+    # P4: Tracked-creator public models in top 120
     selected_ids: list[str] = []
     seen_ids: set[str] = set()
     recent_matched_ids: set[str] = set()
@@ -433,13 +476,24 @@ def build_live_feed() -> dict[str, Any]:
             seen_ids.add(m)
             selected_ids.append(m)
 
+    def is_row_obviously_non_public(row: dict[str, Any]) -> bool:
+        mname = (row.get("model") or "").strip()
+        n_key = normalize_key(mname)
+        c_key = canonical_match_key(mname)
+        if n_key in restricted_or_norms or c_key in restricted_or_canons:
+            return True
+        if not row.get("open_weights") and row.get("blended_usd_per_1m_tokens") is None:
+            if n_key not in or_by_norm and c_key not in or_by_canon:
+                return True
+        return False
+
     for mid in sorted(MUST_INCLUDE_MODEL_IDS):
         add_selected(mid)
 
     for row in lb_rows:
         mid = (row.get("model_id") or "").strip().lower()
         mname = (row.get("model") or "").strip()
-        if not mid or not mname:
+        if not mid or not mname or is_row_obviously_non_public(row):
             continue
         if normalize_key(mname) in recent_or_norms or canonical_match_key(mname) in recent_or_canons:
             recent_matched_ids.add(mid)
@@ -448,14 +502,14 @@ def build_live_feed() -> dict[str, Any]:
     for row in lb_rows:
         mid = (row.get("model_id") or "").strip().lower()
         rank = row.get("rank") or 999
-        if mid and rank <= 45:
+        if mid and rank <= 45 and not is_row_obviously_non_public(row):
             add_selected(mid)
 
     for row in lb_rows:
         mid = (row.get("model_id") or "").strip().lower()
         creator = canonical_lab_name(row.get("developer"))
         rank = row.get("rank") or 999
-        if mid and creator in TRACKED_CREATORS and rank <= 120:
+        if mid and creator in TRACKED_CREATORS and rank <= 120 and not is_row_obviously_non_public(row):
             add_selected(mid)
 
     selected_ids = selected_ids[:100]
@@ -650,6 +704,16 @@ def build_live_feed() -> dict[str, Any]:
         tps_val = round(float(cfg.get("output_tokens_per_second") or 0.0), 1)
         ttft_val = round(float(cfg.get("time_to_first_token_seconds") or 0.0), 2)
         open_weights = bool(cfg.get("open_weights", False))
+
+        is_pub, skip_reason = is_publicly_available(
+            open_weights=open_weights,
+            open_router_match=or_match,
+            p_in=p_in_val,
+            p_out=p_out_val,
+        )
+        if not is_pub:
+            print(f"[skip] Non-public model excluded: {name} ({mid}) [{skip_reason}]")
+            continue
         reasoning_cap = bool(prof.get("reasoning", True) or reasoning_levels)
         is_ckpt = bool(CHECKPOINT_REGEX.search(mid) or CHECKPOINT_REGEX.search(name) or "preview" in mid)
 

@@ -169,19 +169,33 @@ class LiveDataFetcher(
                     val orById = mutableMapOf<String, JsonObject>()
                     val orByCleanNormName = mutableMapOf<String, JsonObject>()
                     val orByCanonicalKey = mutableMapOf<String, JsonObject>()
+                    val restrictedOrIds = mutableSetOf<String>()
+                    val restrictedNormNames = mutableSetOf<String>()
+                    val restrictedCanonKeys = mutableSetOf<String>()
 
                     for (el in data) {
                         val obj = el.jsonObject
                         val id = obj["id"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US) ?: continue
                         // Skip router aliases and endpoint modifier variants (:tee, :batch, :free, etc.)
                         if (id.startsWith("~") || ":" in id) continue
+                        val description = obj["description"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                        val isRestricted = isRestrictedAccessDescription(description)
+                        if (isRestricted) {
+                            restrictedOrIds += id
+                        }
                         orById[id] = obj
                         val rawName = obj["name"]?.jsonPrimitive?.contentOrNull ?: continue
                         val cleanName = cleanOpenRouterDisplayName(rawName, id)
                         val cleanNorm = normalizeKey(cleanName)
-                        if (cleanNorm.isNotEmpty()) orByCleanNormName.putIfAbsent(cleanNorm, obj)
+                        if (cleanNorm.isNotEmpty()) {
+                            orByCleanNormName.putIfAbsent(cleanNorm, obj)
+                            if (isRestricted) restrictedNormNames += cleanNorm
+                        }
                         val canon = canonicalMatchKey(cleanName)
-                        if (canon.isNotEmpty()) orByCanonicalKey.putIfAbsent(canon, obj)
+                        if (canon.isNotEmpty()) {
+                            orByCanonicalKey.putIfAbsent(canon, obj)
+                            if (isRestricted) restrictedCanonKeys += canon
+                        }
                     }
 
                     val matchedOrIds = mutableSetOf<String>()
@@ -257,6 +271,14 @@ class LiveDataFetcher(
                             existingIds += model.id
                             model
                         }
+                    }.filter { model ->
+                        val orId = model.openRouterId?.lowercase(Locale.US)
+                        val normName = normalizeKey(model.name)
+                        val canon = canonicalMatchKey(model.name)
+                        val isRestrictedMatch = (orId != null && orId in restrictedOrIds) ||
+                            normName in restrictedNormNames ||
+                            canon in restrictedCanonKeys
+                        !isRestrictedMatch
                     }.toMutableList()
 
                     val knownOrIds = currentModels.mapNotNull { it.openRouterId?.lowercase(Locale.US) }.toSet()
@@ -268,7 +290,7 @@ class LiveDataFetcher(
                     for (el in data) {
                         val obj = el.jsonObject
                         val id = obj["id"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US) ?: continue
-                        if (id in matchedOrIds || id in knownOrIds) continue
+                        if (id in matchedOrIds || id in knownOrIds || id in restrictedOrIds) continue
                         val createdSec = obj["created"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: continue
                         if (createdSec < fourteenDaysAgoSec) continue
 
@@ -279,6 +301,7 @@ class LiveDataFetcher(
                         if (cleanNorm in knownNormNames) continue
                         if (cleanCanon in knownCanonKeys && !isCheckpointIdentifier(id) && !isCheckpointIdentifier(cleanName)) continue
 
+                        val description = obj["description"]?.jsonPrimitive?.contentOrNull.orEmpty()
                         val arch = obj["architecture"]?.jsonObject
                         val modality = arch?.get("modality")?.jsonPrimitive?.contentOrNull.orEmpty()
                         val tokenizer = arch?.get("tokenizer")?.jsonPrimitive?.contentOrNull.orEmpty()
@@ -293,7 +316,8 @@ class LiveDataFetcher(
                                 isCheckpoint = isCkpt,
                                 modality = modality,
                                 outputModalities = outputModalities,
-                                tokenizer = tokenizer
+                                tokenizer = tokenizer,
+                                description = description
                             )
                         ) continue
 
@@ -475,6 +499,20 @@ class LiveDataFetcher(
             "gpt-image", "dall-e", "flux", "stable-diffusion", "midjourney", "music"
         )
         private val NON_TEXT_OUTPUT_MODALITIES = setOf("image", "audio", "video")
+        private val RESTRICTED_ACCESS_REGEX = Regex(
+            "(access is limited|limited access|restricted access|trusted access|" +
+                "verified through|verification program|cyber verification|" +
+                "invite[- ]only|waitlist|by application|allowlist|whitelist|" +
+                "not publicly available|not yet public|private preview|closed beta|" +
+                "early access only|authorized security|authorized vulnerability|" +
+                "approved defenders|approved organizations|select customers)",
+            RegexOption.IGNORE_CASE
+        )
+
+        fun isRestrictedAccessDescription(description: String): Boolean {
+            if (description.isBlank()) return false
+            return RESTRICTED_ACCESS_REGEX.containsMatchIn(description)
+        }
         private val LEADING_CREATOR_PREFIXES = listOf(
             "openai ", "anthropic ", "google ", "deepseek ", "meta ", "mistral ai ",
             "moonshot ai ", "alibaba ", "amazon ", "stepfun ", "z ai ", "zhipu ",
@@ -771,6 +809,11 @@ class LiveDataFetcher(
                 val newId = "bl-$baseId"
                 if (newId in existingIds || baseId in existingIds || normName in existingNormNames) continue
 
+                // Skip proprietary models without public API pricing (typically unreleased/private/benchmark-only)
+                val hasPublicPrice = (peakRow.inputPrice != null && peakRow.inputPrice > 0.0) ||
+                    (peakRow.outputPrice != null && peakRow.outputPrice > 0.0)
+                if (!peakRow.openWeights && !hasPublicPrice) continue
+
                 val isCkpt = isCheckpointIdentifier(baseId) || isCheckpointIdentifier(peakRow.modelName)
                 val isFlash = peakRow.modelName.contains("flash", ignoreCase = true) ||
                     peakRow.modelName.contains("lite", ignoreCase = true) ||
@@ -999,7 +1042,8 @@ class LiveDataFetcher(
             isCheckpoint: Boolean = isCheckpointIdentifier(remoteId) || isCheckpointIdentifier(displayName),
             modality: String = "",
             outputModalities: List<String> = emptyList(),
-            tokenizer: String = ""
+            tokenizer: String = "",
+            description: String = ""
         ): Boolean {
             val lowerId = remoteId.lowercase(Locale.US).trim()
             val lowerName = displayName.lowercase(Locale.US).trim()
@@ -1007,6 +1051,9 @@ class LiveDataFetcher(
             // Exclude OpenRouter router aliases (~...) and endpoint modifier variants (:tee, :batch, :free, etc.)
             if (lowerId.startsWith("~") || ":" in lowerId) return false
             if (tokenizer.equals("Router", ignoreCase = true)) return false
+
+            // Exclude non-public / invite-only / verification-gated models automatically from description metadata
+            if (isRestrictedAccessDescription(description)) return false
 
             // Exclude non-LLM audio/music/image/video generators by OpenRouter architecture metadata
             if (outputModalities.isNotEmpty()) {

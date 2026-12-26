@@ -79,10 +79,13 @@ jobs:
 
           App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) firmata con chiave persistente e aggiornamenti automatici in-app.
 
-          ### Novità in questa Beta (v1.3.0-beta.5)
-          - **Livelli di Ragionamento AA v5.1 coerenti (fix inversioni effort)**: il feed live automatico ogni 6 ore ora sincronizza i punteggi ufficiali **AA Intelligence Index v5.1** per ogni singolo livello di effort su tutti i modelli multi-effort (`Claude Opus 5.6`: `low 58.7 → med 58.9 → high 61.2 → xhigh 62.0 → max 64.8`; `Claude Sonnet 5.6`: `45.9 → 49.1 → 54.3 → 57.4 → 59.1`; `GPT-6.3 Astra`, `Gemini 4 Neon/Carbon/Helium/Hydrogen`, `GPT-6.2 Sol`, `Muse Ember 1.1`, `DeepSeek V4.1 Flash 1214`, `MiniMax M4`, `GLM-5.4`, `Qwen4 35B A3B`), eliminando le inversioni di copertura parziale di BenchLeader dove `max` risultava inferiore a `xhigh`/`low`.
-          - **Scheda dettaglio a scala singola rigorosa**: `ModelDetailSheet` non mescola mai etichette `BL` dentro una scheda `AA v5.1`.
-          - **Aggiornamento diretto in-place** da `v1.3.0-beta.4` tramite l'updater in-app (stessa firma persistente).
+          ### Novità in questa Beta (v1.3.0-beta.6)
+          - **Filtro automatico modelli non pubblici / ad accesso ristretto**: esclusione automatica senza liste manuali di modelli non ancora pubblici, privati o ad accesso verificato/ristretto (es. `GPT-Ada`, `Muse Wonder Full`, varianti `Claude Mythos` e `GPT Cyber`) sia nella pipeline live ogni 6 ore (`scripts/sync_live_feed.py`) sia nella sincronizzazione diretta in-app (`LiveDataFetcher`).
+          - **Rilevamento OpenRouter + BenchLeader**:
+            - I modelli con descrizioni di accesso limitato/su verifica/invite-only su OpenRouter vengono scartati automaticamente.
+            - I modelli proprietari senza listino pubblico e senza distribuzione OpenRouter vengono esclusi automaticamente (i modelli open-weights restano visibili).
+          - **Dataset aggiornato**: rimosso `Muse Wonder Full` (non pubblico) dal fallback locale; il feed live include ora il modello pubblico **Muse Wonder** (`meta/muse-wonder`) e tutti i 33 modelli pubblici verificati.
+          - **Aggiornamento diretto in-place** da `v1.3.0-beta.5` tramite l'updater in-app (stessa firma persistente).
           EOF
 
           gh release create "$TAG" "$APK_FILE" \

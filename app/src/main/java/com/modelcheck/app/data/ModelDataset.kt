@@ -738,48 +738,6 @@ object ModelDataset {
             )
         ),
         AiModel(
-            id = "muse-wonder-full",
-            name = "Muse Wonder Full",
-            creator = "Meta",
-            family = "Muse",
-            releaseDate = "Ott 2026",
-            openWeights = false,
-            reasoningCapable = true,
-            multimodal = true,
-            contextWindowTokens = 256_000,
-            maxOutputTokens = 32_000,
-            inputPricePer1M = 4.00,
-            outputPricePer1M = 20.00,
-            outputTokensPerSec = 158.0,
-            ttftSeconds = 0.78,
-            scores = mapOf(
-                "aa_intel" to 46.0,
-                "vals_index" to 63.27,
-                "lmarena" to 1512.0,
-                "hle_diamond" to 48.5,
-                "terminal_bench_science" to 37.1,
-                "benchleader" to 71.9
-            ),
-            providers = listOf(
-                ProviderEndpoint("Meta AI API", 4.00, 20.00, 158.0, 0.78, isOfficial = true, badge = "Ufficiale"),
-                ProviderEndpoint("AWS Bedrock", 4.00, 20.00, 150.0, 0.88),
-                ProviderEndpoint("OpenRouter", 4.00, 20.00, 152.0, 0.92)
-            ),
-            bestForTag = "Top Chat & GDP.pdf v1.1",
-            taglineIt = "1512 Elo su LMArena (Wonder max) e #2 su GDP.pdf v1.1 (50.0% all-pass).",
-            strengthsIt = listOf(
-                "#2 assoluto su GDP.pdf v1.1 (50.0%) e 63.27% su Vals Index v2.3",
-                "46 su AA Intelligence Index v5.1"
-            ),
-            caveatsIt = listOf(
-                "Listino elevato rispetto a Neon ($3/$15) e Helium ($1.50/$7.50)"
-            ),
-            openRouterId = "meta/muse-wonder-full",
-            aaSlug = "muse-wonder-full",
-            accentHex = 0xFF1D4ED8,
-            tier = "Frontier"
-        ),
-        AiModel(
             id = "gemini-4-argon",
             name = "Gemini 4 Argon",
             creator = "Google",

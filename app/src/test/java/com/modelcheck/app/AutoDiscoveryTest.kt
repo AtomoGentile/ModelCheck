@@ -377,6 +377,95 @@ class AutoDiscoveryTest {
         val sonnetAaByLvl = sonnetFeed.reasoningLevels.associate { it.level to it.aaIndexV51 }
         assertTrue("Sonnet 5.6 max AA v5.1 must beat xhigh and low", sonnetAaByLvl["max"]!! > sonnetAaByLvl["xhigh"]!! && sonnetAaByLvl["xhigh"]!! > sonnetAaByLvl["low"]!!)
         assertTrue("Sonnet 5.6 max must be marked isBest", sonnetFeed.reasoningLevels.first { it.level == "max" }.isBest)
+
+        // Non-public / restricted models must never appear in the automated live feed
+        for (nonPublic in listOf("gpt-ada", "muse wonder full")) {
+            assertFalse("Non-public model $nonPublic must be excluded", nonPublic in byName)
+        }
+        assertTrue(
+            "No mythos/cyber restricted models should appear in live feed",
+            parsed.models.none {
+                val lower = it.name.lowercase()
+                "mythos" in lower || "cyber" in lower || it.id == "gpt-ada" || it.id == "muse-wonder-full"
+            }
+        )
+        assertTrue("Public Muse Wonder should be present after live feed merge", "muse wonder" in byName)
+    }
+
+    @Test
+    fun filtersOutRestrictedAndNonPublicModelsAutomatically() {
+        assertTrue(
+            LiveDataFetcher.isRestrictedAccessDescription(
+                "Claude Mythos 5.2 is offered by Anthropic to organizations verified through its verification programs."
+            )
+        )
+        assertTrue(
+            LiveDataFetcher.isRestrictedAccessDescription(
+                "GPT-6.2 Cyber is a reasoning model from OpenAI for authorized security research. Access is limited."
+            )
+        )
+        assertFalse(
+            LiveDataFetcher.isRestrictedAccessDescription(
+                "Claude Opus 5.6 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work."
+            )
+        )
+
+        assertFalse(
+            LiveDataFetcher.shouldAutoAddOpenRouterModel(
+                remoteId = "openai/gpt-6.2-cyber",
+                displayName = "OpenAI: GPT-6.2 Cyber",
+                description = "Reasoning model for authorized security research. Access is limited to approved organizations."
+            )
+        )
+        assertFalse(
+            LiveDataFetcher.shouldAutoAddOpenRouterModel(
+                remoteId = "anthropic/claude-mythos-5.2",
+                displayName = "Anthropic: Claude Mythos 5.2",
+                description = "Offered to organizations verified through its Cyber Verification Program."
+            )
+        )
+        assertTrue(
+            LiveDataFetcher.shouldAutoAddOpenRouterModel(
+                remoteId = "anthropic/claude-opus-5.7",
+                displayName = "Anthropic: Claude Opus 5.7",
+                description = "General-purpose flagship model available through the API."
+            )
+        )
+
+        val rowsJson = """
+            [
+              {
+                "rank": 13,
+                "model": "GPT-Ada",
+                "effort": "max",
+                "configuration_id": "gpt-ada@max",
+                "provider": "OpenAI",
+                "open_weights": false,
+                "index": 75.0,
+                "price_input_usd_per_mtok": null,
+                "price_output_usd_per_mtok": null
+              },
+              {
+                "rank": 50,
+                "model": "Public Preview Open",
+                "effort": "default",
+                "configuration_id": "public-preview-open",
+                "provider": "DeepSeek",
+                "open_weights": true,
+                "index": 64.0,
+                "price_input_usd_per_mtok": null,
+                "price_output_usd_per_mtok": null
+              }
+            ]
+        """.trimIndent()
+        val res = LiveDataFetcher.mergeBenchLeaderPayload(
+            ModelDataset.models,
+            Json.parseToJsonElement(rowsJson).jsonArray,
+            asOf = "2026-12-26"
+        )
+        val names = res.models.map { it.name }.toSet()
+        assertFalse("Proprietary unpriced GPT-Ada must not be auto-added", "GPT-Ada" in names)
+        assertTrue("Open-weights model must still be auto-added", "Public Preview Open" in names)
     }
 
     @Test
