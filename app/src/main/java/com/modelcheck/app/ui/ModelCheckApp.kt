@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.modelcheck.app.ui.components.AddCustomModelDialog
 import com.modelcheck.app.ui.components.BenchmarkFilterSheet
 import com.modelcheck.app.ui.components.UpdateAvailableBanner
 import com.modelcheck.app.ui.components.UpdateReleaseDialog
@@ -59,6 +60,7 @@ fun ModelCheckApp(
     var activeTab by rememberSaveable { mutableStateOf(MainTab.LEADERBOARD) }
     var compareMode by rememberSaveable { mutableIntStateOf(0) } // 0 = 1v1, 1 = Multi (2-5)
     var showUpdateDialog by remember { mutableStateOf(false) }
+    var showAddModelDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.snackbarMessage) {
@@ -143,7 +145,9 @@ fun ModelCheckApp(
                                 viewModel.setMultiCompareModels(ids)
                                 compareMode = 1
                                 activeTab = MainTab.COMPARE
-                            }
+                            },
+                            onOpenAddModel = { showAddModelDialog = true },
+                            onDeleteCustomModel = viewModel::deleteCustomModel
                         )
 
                         MainTab.COMPARE -> CompareScreen(
@@ -227,6 +231,13 @@ fun ModelCheckApp(
                     viewModel.launchDuelWithModel(modelId)
                     activeTab = MainTab.COMPARE
                 }
+            )
+        }
+        if (showAddModelDialog) {
+            AddCustomModelDialog(
+                onDismiss = { showAddModelDialog = false },
+                onLookup = viewModel::lookupRemoteModel,
+                onSave = viewModel::addCustomModel
             )
         }
     }

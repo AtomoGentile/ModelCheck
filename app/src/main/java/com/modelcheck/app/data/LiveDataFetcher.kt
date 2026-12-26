@@ -16,8 +16,10 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -468,6 +470,209 @@ class LiveDataFetcher(
             val root = json.parseToJsonElement(body).jsonObject
             return root["data"]?.jsonArray?.toList() ?: emptyList()
         }
+    }
+
+    /**
+     * Automatically looks up a model by name, BenchLeader ID (e.g. `qwen3-8-27b`), or OpenRouter ID
+     * (e.g. `google/gemma-4-26b-a4b`) using keyless BenchLeader MCP + OpenRouter public catalog.
+     */
+    suspend fun lookupModelByNameOrId(query: String): AiModel? = withContext(Dispatchers.IO) {
+        val rawQuery = query.trim()
+        if (rawQuery.isBlank()) return@withContext null
+        val slugCandidate = rawQuery.substringAfter("/").lowercase(Locale.US)
+            .replace(".", "-")
+            .replace(Regex("[^a-z0-9-]+"), "-")
+            .trim('-')
+
+        // 1. Query BenchLeader MCP `get_model` (keyless, returns full benchmarks + efforts + pricing)
+        val blProfile = runCatching { fetchBenchLeaderModelProfile(slugCandidate) }.getOrNull()
+            ?: runCatching {
+                val searchRes = fetchBenchLeaderModelProfile(rawQuery.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "-").trim('-'))
+                searchRes
+            }.getOrNull()
+
+        // 2. Query OpenRouter public catalog to enrich pricing/context/params or provide fallback if not on BenchLeader
+        var orMatch: JsonObject? = null
+        runCatching {
+            val req = Request.Builder()
+                .url(OPENROUTER_MODELS_URL)
+                .header("Accept", "application/json")
+                .header("User-Agent", USER_AGENT)
+                .get()
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (resp.isSuccessful) {
+                    val root = json.parseToJsonElement(resp.body?.string().orEmpty()).jsonObject
+                    val data = root["data"]?.jsonArray ?: JsonArray(emptyList())
+                    val qLower = rawQuery.lowercase(Locale.US)
+                    val qNorm = normalizeKey(rawQuery)
+                    orMatch = data.map { it.jsonObject }.firstOrNull { obj ->
+                        val id = obj["id"]?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US).orEmpty()
+                        val nm = obj["name"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                        !id.startsWith("~") && ":" !in id && (
+                            id == qLower ||
+                                id.substringAfter("/") == qLower ||
+                                id.substringAfter("/").replace(".", "-") == slugCandidate ||
+                                normalizeKey(cleanOpenRouterDisplayName(nm, id)) == qNorm
+                            )
+                    }
+                }
+            }
+        }
+
+        if (blProfile == null && orMatch == null) return@withContext null
+
+        val blCfg = blProfile?.get("configuration")?.jsonObject
+        val orId = orMatch?.get("id")?.jsonPrimitive?.contentOrNull?.lowercase(Locale.US)
+        val displayName = blProfile?.get("model")?.jsonPrimitive?.contentOrNull
+            ?: blCfg?.get("model")?.jsonPrimitive?.contentOrNull
+            ?: orMatch?.let { cleanOpenRouterDisplayName(it["name"]?.jsonPrimitive?.contentOrNull ?: rawQuery, orId ?: rawQuery) }
+            ?: rawQuery
+        val creator = canonicalLabName(
+            blProfile?.get("developer")?.jsonPrimitive?.contentOrNull
+                ?: blCfg?.get("developer")?.jsonPrimitive?.contentOrNull
+                ?: orId?.substringBefore("/")
+                ?: "Custom"
+        )
+        val modelId = "custom-${blProfile?.get("model_id")?.jsonPrimitive?.contentOrNull ?: slugCandidate.ifBlank { "model" }}"
+        val openWeights = blCfg?.get("open_weights")?.jsonPrimitive?.booleanOrNull
+            ?: orMatch?.get("is_open_weight")?.jsonPrimitive?.booleanOrNull
+            ?: false
+
+        val benchIdMap = mapOf(
+            "aa_intelligence_index_v5" to "aa_intel",
+            "vals_index" to "vals_index",
+            "vals_science_index" to "vals_science",
+            "lmarena_text" to "lmarena",
+            "livebench2_global" to "livebench",
+            "scale_swe_bench_pro_v2_hard" to "swe_pro",
+            "aa_terminalbench_41" to "terminal_bench",
+            "aa_hle_diamond" to "hle_diamond",
+            "aa_terminalbench_science" to "terminal_bench_science",
+            "livebench_language" to "livebench_language"
+        )
+        val scores = mutableMapOf<String, Double>()
+        blCfg?.get("index")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 }?.let {
+            scores["benchleader"] = it
+        }
+        blProfile?.get("results")?.jsonArray?.forEach { el ->
+            val obj = el.jsonObject
+            val mcBid = benchIdMap[obj["benchmark_id"]?.jsonPrimitive?.contentOrNull] ?: return@forEach
+            val v = obj["value"]?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 } ?: return@forEach
+            val prev = scores[mcBid]
+            if (prev == null || v > prev) scores[mcBid] = v
+        }
+
+        val priceObj = blCfg?.get("price")?.jsonObject
+        val blIn = priceObj?.get("input_usd_per_1m_tokens")?.jsonPrimitive?.doubleOrNull
+            ?: priceObj?.get("input_usd_per_mtok")?.jsonPrimitive?.doubleOrNull
+        val blOut = priceObj?.get("output_usd_per_1m_tokens")?.jsonPrimitive?.doubleOrNull
+            ?: priceObj?.get("output_usd_per_mtok")?.jsonPrimitive?.doubleOrNull
+        val orPricing = orMatch?.get("pricing")?.jsonObject
+        val orIn = orPricing?.get("prompt")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()?.times(1_000_000.0)
+        val orOut = orPricing?.get("completion")?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()?.times(1_000_000.0)
+        val pIn = (blIn ?: orIn ?: 0.0).coerceAtLeast(0.0)
+        val pOut = (blOut ?: orOut ?: 0.0).coerceAtLeast(0.0)
+        val tps = blCfg?.get("output_tokens_per_second")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 } ?: 0.0
+        val ttft = blCfg?.get("time_to_first_token_seconds")?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 } ?: 0.0
+        val ctx = maxOf(
+            blCfg?.get("context_window_tokens")?.jsonPrimitive?.intOrNull ?: 0,
+            orMatch?.get("context_length")?.jsonPrimitive?.intOrNull ?: 0
+        ).takeIf { it > 0 } ?: 128_000
+
+        val effortsMap = linkedMapOf<String, Double>()
+        listOfNotNull(blCfg).plus(blProfile?.get("other_configurations")?.jsonArray?.map { it.jsonObject }.orEmpty())
+            .forEach { c ->
+                val eff = c["effort"]?.jsonPrimitive?.contentOrNull?.let(::canonicalEffortLevel) ?: return@forEach
+                val idx = c["index"]?.jsonPrimitive?.doubleOrNull?.takeIf { it > 0.0 } ?: return@forEach
+                val prev = effortsMap[eff]
+                if (prev == null || idx > prev) effortsMap[eff] = idx
+            }
+        val peakBl = effortsMap.values.maxOrNull()
+        val reasoningLevels = effortsMap.entries
+            .sortedBy { (lvl, _) -> EFFORT_ORDER.indexOf(lvl).takeIf { it >= 0 } ?: EFFORT_ORDER.size }
+            .map { (lvl, idx) ->
+                ReasoningEffortProfile(
+                    level = lvl,
+                    labelIt = effortLabelIt(lvl),
+                    isBest = idx == peakBl,
+                    benchLeaderIndex = idx
+                )
+            }
+
+        val hfId = orMatch?.get("hugging_face_id")?.jsonPrimitive?.contentOrNull.orEmpty()
+        val totalParamsB = extractParamsB("$hfId $displayName")
+
+        AiModel(
+            id = modelId,
+            name = displayName,
+            creator = creator,
+            family = creator,
+            releaseDate = blCfg?.get("release_date")?.jsonPrimitive?.contentOrNull ?: "Custom",
+            openWeights = openWeights,
+            reasoningCapable = reasoningLevels.isNotEmpty(),
+            multimodal = true,
+            contextWindowTokens = ctx,
+            maxOutputTokens = 32_000,
+            inputPricePer1M = pIn,
+            outputPricePer1M = pOut,
+            outputTokensPerSec = tps,
+            ttftSeconds = ttft,
+            scores = scores,
+            providers = listOf(
+                ProviderEndpoint(
+                    providerName = if (orId != null) "OpenRouter" else "$creator API",
+                    inputPricePer1M = pIn,
+                    outputPricePer1M = pOut,
+                    outputTokensPerSec = tps,
+                    ttftSeconds = ttft,
+                    isOfficial = orId == null,
+                    badge = "Importato"
+                )
+            ),
+            bestForTag = scores["benchleader"]?.let { "BenchLeader ${String.format(Locale.US, "%.1f", it)}" } ?: "Aggiunto manualmente",
+            taglineIt = "Aggiunto tramite ricerca automatica (${if (blProfile != null) "BenchLeader" else "OpenRouter"}).",
+            strengthsIt = listOfNotNull(
+                scores["benchleader"]?.let { "BenchLeader Index: ${String.format(Locale.US, "%.1f", it)}" },
+                scores["aa_intel"]?.let { "AA v5.1: ${String.format(Locale.US, "%.1f", it)}" }
+            ).ifEmpty { listOf("Importato dall'utente") },
+            caveatsIt = if (scores.size < 2) listOf("Copertura benchmark parziale: puoi integrare i punteggi manualmente.") else emptyList(),
+            openRouterId = orId,
+            aaSlug = blProfile?.get("model_id")?.jsonPrimitive?.contentOrNull ?: slugCandidate,
+            accentHex = accentForLab(creator),
+            tier = if (openWeights) "Open" else "Frontier",
+            reasoningLevels = reasoningLevels,
+            statusNoteIt = "Modello utente · ${scores.size} benchmark",
+            isAutoDiscovered = true,
+            totalParamsB = totalParamsB
+        )
+    }
+
+    private fun fetchBenchLeaderModelProfile(modelId: String): JsonObject? {
+        val bodyStr = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_model","arguments":{"model":"$modelId","results_limit":40}}}"""
+        val mediaType = "application/json; charset=utf-8".toMediaType()
+        val reqBody = bodyStr.toRequestBody(mediaType)
+        val req = Request.Builder()
+            .url("https://www.benchleader.com/mcp")
+            .header("Accept", "application/json, text/event-stream")
+            .header("User-Agent", USER_AGENT)
+            .post(reqBody)
+            .build()
+        client.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) return null
+            val raw = json.parseToJsonElement(resp.body?.string().orEmpty()).jsonObject
+            val text = raw["result"]?.jsonObject?.get("content")?.jsonArray?.firstOrNull()
+                ?.jsonObject?.get("text")?.jsonPrimitive?.contentOrNull ?: return null
+            val profile = json.parseToJsonElement(text).jsonObject
+            return if (profile["model"] != null) profile else null
+        }
+    }
+
+    private fun extractParamsB(source: String): Double? {
+        val m = Regex("(?:^|[^A-Za-z0-9])(\\d+(?:\\.\\d+)?)\\s*([TB])(?:[^A-Za-z0-9]|$)", RegexOption.IGNORE_CASE).find(source)
+            ?: return null
+        val v = m.groupValues[1].toDoubleOrNull() ?: return null
+        return if (m.groupValues[2].equals("T", ignoreCase = true)) v * 1000.0 else v
     }
 
     companion object {

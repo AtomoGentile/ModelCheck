@@ -19,15 +19,19 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CompareArrows
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -59,6 +63,8 @@ fun OpenWeightsScreen(
     onSelectBucket: (OpenWeightSizeBucket) -> Unit,
     onModelClick: (String) -> Unit,
     onCompareGroup: (List<String>) -> Unit,
+    onOpenAddModel: () -> Unit,
+    onDeleteCustomModel: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val activeDomain = state.scoringConfig.activeDomain
@@ -111,31 +117,39 @@ fun OpenWeightsScreen(
                         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
                     )
                     Text(
-                        text = "Classifica e confronto tra modelli a pesi aperti per taglia",
+                        text = "${allOpenRanked.size} modelli a pesi aperti per taglia",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    FilledTonalIconButton(onClick = onOpenAddModel) {
+                        Icon(Icons.Rounded.Add, contentDescription = "Aggiungi modello")
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
-                        Icon(
-                            Icons.Rounded.Memory,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "${allOpenRanked.size} open",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                Icons.Rounded.Memory,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "${allOpenRanked.size} open",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
                     }
                 }
             }
@@ -290,7 +304,10 @@ fun OpenWeightsScreen(
                     ranked = rm,
                     activeMode = activeMode,
                     maxScore = maxScore,
-                    onClick = { onModelClick(rm.entryKey) }
+                    onClick = { onModelClick(rm.entryKey) },
+                    onDeleteCustom = if (rm.model.id.startsWith("custom-")) {
+                        { onDeleteCustomModel(rm.model.id) }
+                    } else null
                 )
             }
         }
@@ -302,7 +319,8 @@ private fun OpenWeightRankCard(
     ranked: RankedModel,
     activeMode: RankingViewMode,
     maxScore: Double,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onDeleteCustom: (() -> Unit)? = null
 ) {
     val model = ranked.model
     val score = ranked.scoreFor(activeMode)
@@ -367,6 +385,16 @@ private fun OpenWeightRankCard(
                         }
                     }
                 }
+                if (onDeleteCustom != null) {
+                    IconButton(onClick = onDeleteCustom, modifier = Modifier.size(30.dp)) {
+                        Icon(
+                            Icons.Rounded.DeleteOutline,
+                            contentDescription = "Rimuovi modello personalizzato",
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = scoreLabel,
@@ -390,10 +418,6 @@ private fun OpenWeightRankCard(
                     .clip(RoundedCornerShape(4.dp)),
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
             )
-            if (model.reasoningLevels.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(7.dp))
-                com.modelcheck.app.ui.components.EffortLevelsStrip(levels = model.reasoningLevels)
-            }
             Spacer(modifier = Modifier.height(8.dp))
 
             Row(

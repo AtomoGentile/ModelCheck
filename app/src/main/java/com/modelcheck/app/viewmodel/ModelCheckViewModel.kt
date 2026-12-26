@@ -487,6 +487,28 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
         _openWeightBucket.value = bucket
     }
 
+    suspend fun lookupRemoteModel(query: String): AiModel? {
+        return liveDataFetcher.lookupModelByNameOrId(query)
+    }
+
+    fun addCustomModel(model: AiModel) {
+        viewModelScope.launch {
+            settingsStore.saveCustomModel(model)
+            _models.update { current ->
+                current.filterNot { it.id.equals(model.id, ignoreCase = true) } + model
+            }
+            _snackbarMessage.value = "Aggiunto ${model.name} (${model.scores.size} benchmark)."
+        }
+    }
+
+    fun deleteCustomModel(modelId: String) {
+        viewModelScope.launch {
+            settingsStore.deleteCustomModel(modelId)
+            _models.update { current -> current.filterNot { it.id.equals(modelId, ignoreCase = true) } }
+            _snackbarMessage.value = "Modello personalizzato rimosso."
+        }
+    }
+
     fun launchDuelWithModel(modelId: String) {
         _duelAiOverride.value = null
         if (_modelAId.value != modelId) {

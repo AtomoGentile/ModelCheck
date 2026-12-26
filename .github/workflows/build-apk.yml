@@ -79,12 +79,13 @@ jobs:
 
           App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) firmata con chiave persistente e aggiornamenti automatici in-app.
 
-          ### Novità in questa Beta (v1.3.0-beta.8)
-          - **Livelli di effort visibili su tutti i modelli**: aggiunta la striscia scorrevole `EffortLevelsStrip` sulle schede della **Classifica** (anche in vista compatta) e della tab **Open**, con tutti i profili misurati (`low`, `med`, `high`, `think`, `xhigh`, `max`) e relativi punteggi, evidenziando il livello migliore.
-          - **Supporto livello `thinking`**: `scripts/sync_live_feed.py` ora sincronizza anche il profilo `thinking` (es. `Gemma 4 31B`: `none 48.3` e `thinking 49.4`), per **107 configurazioni effort** reali su **26 modelli multi-effort**.
-          - **Riga `Effort` nel Confronto Multi-Modello**: la matrice comparativa ora mostra il livello migliore e il numero di livelli misurati per ogni modello.
-          - **Pulizia repository**: rimosso `scripts/__pycache__/*.pyc` e aggiunto `__pycache__/` / `*.pyc` a `.gitignore`.
-          - **Aggiornamento diretto in-place** da `v1.3.0-beta.7` tramite l'updater in-app (stessa firma persistente).
+          ### Novità in questa Beta (v1.3.0-beta.9)
+          - **Molti più modelli Open Weights (`10 → 34`)**: la pipeline live include ora automaticamente **34 modelli a pesi aperti** (**57 modelli totali**, **147 configurazioni effort**) coprendo tutte le fasce di taglia (`≤ 40B`, `41–150B`, `151–500B`, `> 500B`), inclusi `Qwen3.8 27B`, `Gemma 4 31B`, `Muse Glimmer 1.5`, `Qwen4 35B A3B`, `Mistral 5 Nano/Flash`, `MiniMax M3 / M3.1 Flash`, `MiMo-V2.6 Pro/Flash`, `GLM 5.2 / 5.3 / 5.3 Flash`, `Hy4`, `Inkling / 2 Small`, `Kimi K3.1 Pro`, `Ergo 1.0`, `Nemotron 3 Ultra` e altri.
+          - **Aggiunta modelli da app (`Auto` + `Manuale`)**: nuovo pulsante **`+`** nella tab **Open** per aggiungere qualsiasi modello in modo persistente (DataStore):
+            - **Ricerca automatica**: inserisci nome o slug BenchLeader/OpenRouter e importa automaticamente benchmark, effort, prezzi, contesto e taglia parametri.
+            - **Inserimento manuale**: compila nome, creatore, taglia, prezzi, contesto, velocità e benchmark opzionali; modelli personalizzati eliminabili direttamente dalla scheda.
+          - **Classifica più pulita**: rimossa la striscia dei singoli effort dalle schede compatte di **Classifica** e **Open** (resta il punteggio complessivo pulito + badge del livello migliore); i dettagli per ogni singolo effort restano nella scheda modello (`ModelDetailSheet`) e tramite il selettore **`Livelli`** nella barra.
+          - **Aggiornamento diretto in-place** da `v1.3.0-beta.8` tramite l'updater in-app (stessa firma persistente).
           EOF
 
           gh release create "$TAG" "$APK_FILE" \

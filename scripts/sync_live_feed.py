@@ -73,6 +73,10 @@ TRACKED_CREATORS = {
     "Amazon",
     "StepFun",
     "NVIDIA",
+    "Xiaomi",
+    "Tencent",
+    "Thinking Machines",
+    "Ant Group",
 }
 
 # Always include current-generation core ModelCheck models
@@ -594,7 +598,16 @@ def build_live_feed() -> dict[str, Any]:
         if mid and creator in TRACKED_CREATORS and rank <= 120 and not is_row_obviously_non_public(row):
             add_selected(mid)
 
-    selected_ids = selected_ids[:100]
+    # P5: Broad public open-weights coverage across all size classes (up to rank 180)
+    open_weight_ids: set[str] = set()
+    for row in lb_rows:
+        mid = (row.get("model_id") or "").strip().lower()
+        rank = row.get("rank") or 999
+        if mid and row.get("open_weights") and rank <= 180 and not is_row_obviously_non_public(row):
+            open_weight_ids.add(mid)
+            add_selected(mid)
+
+    selected_ids = selected_ids[:140]
     print(f"[info] Enriching {len(selected_ids)} models ({len(recent_matched_ids)} recent OpenRouter matches) via BenchLeader MCP + 10 official benchmarks...")
 
     # 3. Fetch top-25 boards for each of the 10 official ModelCheck benchmarks (catches peak scores across all efforts!)
@@ -666,8 +679,8 @@ def build_live_feed() -> dict[str, Any]:
         creator = canonical_lab_name(prof.get("developer") or cfg.get("developer"))
         rank = prof.get("rank") or cfg.get("rank") or 999
         release_iso = cfg.get("release_date")
-        # Keep models in MUST_INCLUDE, recent OpenRouter launches, top 45, or released within last 90 days
-        if mid not in MUST_INCLUDE_MODEL_IDS and mid not in recent_matched_ids and rank > 45:
+        # Keep models in MUST_INCLUDE, recent OpenRouter launches, top 45, open-weights (P5), or released within last 90 days
+        if mid not in MUST_INCLUDE_MODEL_IDS and mid not in recent_matched_ids and mid not in open_weight_ids and rank > 45:
             if release_iso:
                 try:
                     if dt.date.fromisoformat(release_iso[:10]) < cutoff_90d:
@@ -1134,6 +1147,7 @@ def prune_obsolete_and_duplicate_models(models: list[dict[str, Any]], today: dt.
                 best_ver_by_lineage[lin] = ver
 
     cutoff_150d = today - dt.timedelta(days=150)
+    cutoff_240d = today - dt.timedelta(days=240)
     cutoff_21d = today - dt.timedelta(days=21)
     kept: list[dict[str, Any]] = []
 
@@ -1161,8 +1175,9 @@ def prune_obsolete_and_duplicate_models(models: list[dict[str, Any]], today: dt.
             if ver < best_ver_by_lineage.get(lin, ver):
                 continue
 
-        # Age cutoff: drop models older than 150 days unless still the active evergreen tier
-        if rel_date is not None and rel_date < cutoff_150d and mid not in EVERGREEN_CURRENT_TIER_IDS:
+        # Age cutoff: 150 days for closed models, 240 days for open-weights (local models stay relevant longer)
+        age_cutoff = cutoff_240d if m.get("openWeights") else cutoff_150d
+        if rel_date is not None and rel_date < age_cutoff and mid not in EVERGREEN_CURRENT_TIER_IDS:
             continue
 
         # Minimum benchmark evidence: require at least 1 active OVERALL benchmark (or >= 2 total scores)
@@ -1171,7 +1186,7 @@ def prune_obsolete_and_duplicate_models(models: list[dict[str, Any]], today: dt.
         overall_hits = sum(1 for k in OVERALL_BENCHMARK_KEYS if k in scores)
         is_brand_new = rel_date is not None and rel_date >= cutoff_21d
         if overall_hits == 0 and mid not in EVERGREEN_CURRENT_TIER_IDS:
-            if not (is_brand_new and len(scores) >= 1):
+            if not (is_brand_new and len(scores) >= 1) and not (m.get("openWeights") and len(scores) >= 2):
                 continue
         if len(scores) < 2 and mid not in EVERGREEN_CURRENT_TIER_IDS and not is_brand_new:
             continue

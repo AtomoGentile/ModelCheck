@@ -461,11 +461,6 @@ fun RankedModelCard(
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 strokeCap = StrokeCap.Round
             )
-
-            if (!item.isExpandedEffort && model.reasoningLevels.size >= 2) {
-                Spacer(modifier = Modifier.height(7.dp))
-                EffortLevelsStrip(levels = model.reasoningLevels)
-            }
         }
     }
 }

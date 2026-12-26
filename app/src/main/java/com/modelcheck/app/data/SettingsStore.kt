@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.modelcheck.app.model.AiModel
 import com.modelcheck.app.model.AiProviderType
 import com.modelcheck.app.model.NotificationAlert
 import com.modelcheck.app.model.NotificationSettings
@@ -52,6 +53,9 @@ class SettingsStore(private val context: Context) {
         // GitHub Releases auto-update preferences
         val AUTO_CHECK_UPDATES = booleanPreferencesKey("auto_check_updates")
         val INCLUDE_BETA_UPDATES = booleanPreferencesKey("include_beta_updates")
+
+        // User-added custom models (manual or auto-looked-up)
+        val CUSTOM_MODELS_JSON = stringPreferencesKey("custom_models_json")
     }
 
     private fun readSettings(prefs: Preferences): UserSettings {
@@ -150,6 +154,32 @@ class SettingsStore(private val context: Context) {
             prefs[Keys.NOTIF_HISTORY_JSON] = json.encodeToString(merged)
             val seen = (prefs[Keys.NOTIF_SEEN_IDS] ?: emptySet()) + newAlerts.map { it.id }
             prefs[Keys.NOTIF_SEEN_IDS] = seen
+        }
+    }
+
+    val customModels: Flow<List<AiModel>> = context.dataStore.data.map { prefs ->
+        val raw = prefs[Keys.CUSTOM_MODELS_JSON].orEmpty()
+        if (raw.isBlank()) emptyList()
+        else runCatching { json.decodeFromString<List<AiModel>>(raw) }.getOrDefault(emptyList())
+    }
+
+    suspend fun saveCustomModel(model: AiModel) {
+        context.dataStore.edit { prefs ->
+            val existing = prefs[Keys.CUSTOM_MODELS_JSON]?.takeIf { it.isNotBlank() }?.let {
+                runCatching { json.decodeFromString<List<AiModel>>(it) }.getOrDefault(emptyList())
+            } ?: emptyList()
+            val updated = listOf(model) + existing.filterNot { it.id.equals(model.id, ignoreCase = true) }
+            prefs[Keys.CUSTOM_MODELS_JSON] = json.encodeToString(updated)
+        }
+    }
+
+    suspend fun deleteCustomModel(modelId: String) {
+        context.dataStore.edit { prefs ->
+            val existing = prefs[Keys.CUSTOM_MODELS_JSON]?.takeIf { it.isNotBlank() }?.let {
+                runCatching { json.decodeFromString<List<AiModel>>(it) }.getOrDefault(emptyList())
+            } ?: emptyList()
+            val updated = existing.filterNot { it.id.equals(modelId, ignoreCase = true) }
+            prefs[Keys.CUSTOM_MODELS_JSON] = json.encodeToString(updated)
         }
     }
 
