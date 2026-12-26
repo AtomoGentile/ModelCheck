@@ -358,6 +358,13 @@ private fun OpenWeightRankCard(
                                 fg = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                         }
+                        ranked.effortProfile?.let { eff ->
+                            MiniBadge(
+                                text = eff.level,
+                                bg = com.modelcheck.app.ui.components.effortBadgeBg(eff.level),
+                                fg = com.modelcheck.app.ui.components.effortBadgeFg(eff.level)
+                            )
+                        }
                     }
                 }
                 Column(horizontalAlignment = Alignment.End) {
@@ -383,6 +390,10 @@ private fun OpenWeightRankCard(
                     .clip(RoundedCornerShape(4.dp)),
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
             )
+            if (model.reasoningLevels.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(7.dp))
+                com.modelcheck.app.ui.components.EffortLevelsStrip(levels = model.reasoningLevels)
+            }
             Spacer(modifier = Modifier.height(8.dp))
 
             Row(

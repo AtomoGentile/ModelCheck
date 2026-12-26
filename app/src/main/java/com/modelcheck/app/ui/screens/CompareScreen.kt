@@ -1202,6 +1202,15 @@ private fun MultiModelCompareContent(
                                 "${rm.coveredBenchmarks}/${rm.totalSelectedBenchmarks}" to false
                             }
                         )
+                        MatrixRow(
+                            label = "Effort",
+                            cells = selected.map { rm ->
+                                val best = rm.effortProfile?.level ?: "default"
+                                val count = rm.model.reasoningLevels.size
+                                val label = if (count >= 2) "$best ($count liv.)" else best
+                                label to false
+                            }
+                        )
 
                         activeBenchmarks.forEach { src ->
                             val vals = selected.map { it.model.scores[src.id] }

@@ -393,6 +393,7 @@ def canonical_effort(raw: str | None) -> str | None:
         "medium": "medium",
         "med": "medium",
         "high": "high",
+        "thinking": "thinking",
         "xhigh": "xhigh",
         "extra-high": "xhigh",
         "max": "max",

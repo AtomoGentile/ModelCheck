@@ -10,6 +10,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -459,13 +461,64 @@ fun RankedModelCard(
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 strokeCap = StrokeCap.Round
             )
+
+            if (!item.isExpandedEffort && model.reasoningLevels.size >= 2) {
+                Spacer(modifier = Modifier.height(7.dp))
+                EffortLevelsStrip(levels = model.reasoningLevels)
+            }
+        }
+    }
+}
+
+@Composable
+fun EffortLevelsStrip(
+    levels: List<com.modelcheck.app.model.ReasoningEffortProfile>,
+    modifier: Modifier = Modifier
+) {
+    if (levels.isEmpty()) return
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "Effort:",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        levels.forEach { lvl ->
+            val shortTxt = when (lvl.level.lowercase(Locale.US)) {
+                "medium" -> "med"
+                "minimal" -> "min"
+                "thinking" -> "think"
+                else -> lvl.level.lowercase(Locale.US)
+            }
+            val scoreTxt = lvl.aaIndexV51?.let { String.format(Locale.US, "%.0f", it) }
+                ?: lvl.benchLeaderIndex?.let { String.format(Locale.US, "%.0f", it) }
+            val label = if (scoreTxt != null) "$shortTxt $scoreTxt" else shortTxt
+            Surface(
+                shape = RoundedCornerShape(6.dp),
+                color = if (lvl.isBest) effortBadgeBg(lvl.level) else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f)
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = if (lvl.isBest) FontWeight.Bold else FontWeight.Normal
+                    ),
+                    color = if (lvl.isBest) effortBadgeFg(lvl.level) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                )
+            }
         }
     }
 }
 
 @Composable
 fun effortBadgeBg(level: String): Color = when (level.lowercase(Locale.US)) {
-    "max", "xhigh" -> MaterialTheme.colorScheme.primaryContainer
+    "max", "xhigh", "thinking" -> MaterialTheme.colorScheme.primaryContainer
     "high" -> MaterialTheme.colorScheme.secondaryContainer
     "medium" -> MaterialTheme.colorScheme.surfaceContainerHighest
     else -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f)

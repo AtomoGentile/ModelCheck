@@ -79,12 +79,12 @@ jobs:
 
           App Android nativa (**Kotlin + Jetpack Compose + Material 3 / Material You**) firmata con chiave persistente e aggiornamenti automatici in-app.
 
-          ### Novità in questa Beta (v1.3.0-beta.7)
-          - **Confronto Multi-Modello (`2–5` modelli)**: la tab **Confronto** ora offre lo switcher **`1v1` | `Multi (2–5)`** con chip rimovibili, menu `+ Aggiungi`, preset rapidi (*Top 4 Frontier*, *Top 4 Flash*, *Open ≤ 40B*, *Open > 500B*), **Radar Prestazioni Pure** sovrapposto sui 6 domini e matrice comparativa a scorrimento orizzontale con il vincitore evidenziato in ogni riga.
-          - **Nuova sezione `Open` (Open Weights per taglia)**: classifica e confronto dedicati ai modelli a pesi aperti raggruppati automaticamente per fascia parametri (**`≤ 40B`**, **`41–150B`**, **`151–500B`**, **`> 500B`**) con badge architettura (`30B`, `35B · A3B`, `422B · A24B`, `1.1T · A55B`, `2.8T`), filtri per dominio e metrica (`Prestazioni`, `Qualità/Prezzo`, `Velocità`) e pulsante **`Confronta`** per aprire subito il Multi-Compare della fascia.
-          - **Taglie parametri 100% automatiche**: `scripts/sync_live_feed.py` estrae automaticamente `totalParamsB` e `activeParamsB` da OpenRouter (`hugging_face_id` e descrizione) e dall'API pubblica di HuggingFace (`safetensors.total`).
-          - **Fix vantaggio modelli con pochi benchmark**: rafforzato lo shrinkage conservativo in `ScoringEngine` (`CONSERVATIVE_PRIOR_BASELINE = 40.0`, `trustFactor = coverageRatio²`, fallback `0/4` a `0.25/0.75`) così i modelli `1/4` e `2/4` non superano più modelli valutati `4/4`.
-          - **Aggiornamento diretto in-place** da `v1.3.0-beta.6` tramite l'updater in-app (stessa firma persistente).
+          ### Novità in questa Beta (v1.3.0-beta.8)
+          - **Livelli di effort visibili su tutti i modelli**: aggiunta la striscia scorrevole `EffortLevelsStrip` sulle schede della **Classifica** (anche in vista compatta) e della tab **Open**, con tutti i profili misurati (`low`, `med`, `high`, `think`, `xhigh`, `max`) e relativi punteggi, evidenziando il livello migliore.
+          - **Supporto livello `thinking`**: `scripts/sync_live_feed.py` ora sincronizza anche il profilo `thinking` (es. `Gemma 4 31B`: `none 48.3` e `thinking 49.4`), per **107 configurazioni effort** reali su **26 modelli multi-effort**.
+          - **Riga `Effort` nel Confronto Multi-Modello**: la matrice comparativa ora mostra il livello migliore e il numero di livelli misurati per ogni modello.
+          - **Pulizia repository**: rimosso `scripts/__pycache__/*.pyc` e aggiunto `__pycache__/` / `*.pyc` a `.gitignore`.
+          - **Aggiornamento diretto in-place** da `v1.3.0-beta.7` tramite l'updater in-app (stessa firma persistente).
           EOF
 
           gh release create "$TAG" "$APK_FILE" \
