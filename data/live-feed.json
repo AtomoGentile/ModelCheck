@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-29",
-  "generated_at": "2026-12-29T07:14:37Z",
+  "generated_at": "2026-12-29T20:00:34Z",
   "livebench_release": "20261216",
   "attribution": "BenchLeader Index & category scores: CC BY 4.0 (https://www.benchleader.com); LiveBench 2.0 (https://livebench.ai); OpenRouter (https://openrouter.ai).",
   "model_count": 58,
@@ -19,7 +19,7 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 4.0,
       "outputPricePer1M": 20.0,
-      "outputTokensPerSec": 117.5,
+      "outputTokensPerSec": 117.6,
       "ttftSeconds": 3.11,
       "scores": {
         "benchleader": 87.6,
@@ -39,7 +39,7 @@
           "providerName": "Anthropic API",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 117.5,
+          "outputTokensPerSec": 117.6,
           "ttftSeconds": 3.11,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -48,7 +48,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 117.5,
+          "outputTokensPerSec": 117.6,
           "ttftSeconds": 3.11,
           "isOfficial": false,
           "badge": "Live"
@@ -129,7 +129,7 @@
       "inputPricePer1M": 8.0,
       "outputPricePer1M": 40.0,
       "outputTokensPerSec": 107.9,
-      "ttftSeconds": 3.91,
+      "ttftSeconds": 3.87,
       "scores": {
         "benchleader": 84.5,
         "hle_diamond": 80.2,
@@ -149,7 +149,7 @@
           "inputPricePer1M": 8.0,
           "outputPricePer1M": 40.0,
           "outputTokensPerSec": 107.9,
-          "ttftSeconds": 3.91,
+          "ttftSeconds": 3.87,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -158,7 +158,7 @@
           "inputPricePer1M": 8.0,
           "outputPricePer1M": 40.0,
           "outputTokensPerSec": 107.9,
-          "ttftSeconds": 3.91,
+          "ttftSeconds": 3.87,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -237,7 +237,7 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 2.0,
       "outputPricePer1M": 10.0,
-      "outputTokensPerSec": 160.5,
+      "outputTokensPerSec": 160.4,
       "ttftSeconds": 2.4,
       "scores": {
         "benchleader": 84.5,
@@ -257,7 +257,7 @@
           "providerName": "Anthropic API",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 10.0,
-          "outputTokensPerSec": 160.5,
+          "outputTokensPerSec": 160.4,
           "ttftSeconds": 2.4,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -266,7 +266,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 10.0,
-          "outputTokensPerSec": 160.5,
+          "outputTokensPerSec": 160.4,
           "ttftSeconds": 2.4,
           "isOfficial": false,
           "badge": "Live"
@@ -346,7 +346,7 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 8.0,
       "outputPricePer1M": 40.0,
-      "outputTokensPerSec": 52.0,
+      "outputTokensPerSec": 51.5,
       "ttftSeconds": 2.02,
       "scores": {
         "benchleader": 81.1,
@@ -366,7 +366,7 @@
           "providerName": "OpenAI API",
           "inputPricePer1M": 8.0,
           "outputPricePer1M": 40.0,
-          "outputTokensPerSec": 52.0,
+          "outputTokensPerSec": 51.5,
           "ttftSeconds": 2.02,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -375,7 +375,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 8.0,
           "outputPricePer1M": 40.0,
-          "outputTokensPerSec": 52.0,
+          "outputTokensPerSec": 51.5,
           "ttftSeconds": 2.02,
           "isOfficial": false,
           "badge": "Live"
@@ -455,7 +455,7 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 3.0,
       "outputPricePer1M": 15.0,
-      "outputTokensPerSec": 121.7,
+      "outputTokensPerSec": 117.9,
       "ttftSeconds": 3.61,
       "scores": {
         "benchleader": 80.6,
@@ -475,7 +475,7 @@
           "providerName": "Google API",
           "inputPricePer1M": 3.0,
           "outputPricePer1M": 15.0,
-          "outputTokensPerSec": 121.7,
+          "outputTokensPerSec": 117.9,
           "ttftSeconds": 3.61,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -484,7 +484,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 3.0,
           "outputPricePer1M": 15.0,
-          "outputTokensPerSec": 121.7,
+          "outputTokensPerSec": 117.9,
           "ttftSeconds": 3.61,
           "isOfficial": false,
           "badge": "Live"
@@ -554,7 +554,7 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 4.0,
       "outputPricePer1M": 20.0,
-      "outputTokensPerSec": 75.4,
+      "outputTokensPerSec": 75.8,
       "ttftSeconds": 6.28,
       "scores": {
         "benchleader": 77.4,
@@ -573,7 +573,7 @@
           "providerName": "Google API",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 75.4,
+          "outputTokensPerSec": 75.8,
           "ttftSeconds": 6.28,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -582,7 +582,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 75.4,
+          "outputTokensPerSec": 75.8,
           "ttftSeconds": 6.28,
           "isOfficial": false,
           "badge": "Live"
@@ -615,7 +615,7 @@
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 75.8,
+          "benchLeaderIndex": 75.7,
           "aaIndexV51": 53.47
         },
         {
@@ -646,8 +646,8 @@
       "maxOutputTokens": 65536,
       "inputPricePer1M": 1.5,
       "outputPricePer1M": 7.5,
-      "outputTokensPerSec": 218.3,
-      "ttftSeconds": 2.11,
+      "outputTokensPerSec": 217.0,
+      "ttftSeconds": 2.03,
       "scores": {
         "benchleader": 75.2,
         "lmarena": 1496.2,
@@ -665,8 +665,8 @@
           "providerName": "Google API",
           "inputPricePer1M": 1.5,
           "outputPricePer1M": 7.5,
-          "outputTokensPerSec": 218.3,
-          "ttftSeconds": 2.11,
+          "outputTokensPerSec": 217.0,
+          "ttftSeconds": 2.03,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -674,8 +674,8 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.5,
           "outputPricePer1M": 7.5,
-          "outputTokensPerSec": 218.3,
-          "ttftSeconds": 2.11,
+          "outputTokensPerSec": 217.0,
+          "ttftSeconds": 2.03,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -750,8 +750,8 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 1.5,
       "outputPricePer1M": 7.5,
-      "outputTokensPerSec": 191.0,
-      "ttftSeconds": 2.01,
+      "outputTokensPerSec": 191.3,
+      "ttftSeconds": 2.2,
       "scores": {
         "benchleader": 75.0,
         "hle_diamond": 58.8,
@@ -769,8 +769,8 @@
           "providerName": "Google API",
           "inputPricePer1M": 1.5,
           "outputPricePer1M": 7.5,
-          "outputTokensPerSec": 191.0,
-          "ttftSeconds": 2.01,
+          "outputTokensPerSec": 191.3,
+          "ttftSeconds": 2.2,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -778,8 +778,8 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.5,
           "outputPricePer1M": 7.5,
-          "outputTokensPerSec": 191.0,
-          "ttftSeconds": 2.01,
+          "outputTokensPerSec": 191.3,
+          "ttftSeconds": 2.2,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -850,8 +850,8 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 2.0,
       "outputPricePer1M": 10.0,
-      "outputTokensPerSec": 78.7,
-      "ttftSeconds": 1.22,
+      "outputTokensPerSec": 78.6,
+      "ttftSeconds": 1.18,
       "scores": {
         "benchleader": 74.3,
         "hle_diamond": 64.0,
@@ -870,8 +870,8 @@
           "providerName": "OpenAI API",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 10.0,
-          "outputTokensPerSec": 78.7,
-          "ttftSeconds": 1.22,
+          "outputTokensPerSec": 78.6,
+          "ttftSeconds": 1.18,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -879,8 +879,8 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 10.0,
-          "outputTokensPerSec": 78.7,
-          "ttftSeconds": 1.22,
+          "outputTokensPerSec": 78.6,
+          "ttftSeconds": 1.18,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -959,8 +959,8 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 4.0,
       "outputPricePer1M": 20.0,
-      "outputTokensPerSec": 84.9,
-      "ttftSeconds": 4.3,
+      "outputTokensPerSec": 84.3,
+      "ttftSeconds": 4.29,
       "scores": {
         "benchleader": 71.2,
         "lmarena": 1523.3,
@@ -975,8 +975,8 @@
           "providerName": "Google API",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 84.9,
-          "ttftSeconds": 4.3,
+          "outputTokensPerSec": 84.3,
+          "ttftSeconds": 4.29,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -984,8 +984,8 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 84.9,
-          "ttftSeconds": 4.3,
+          "outputTokensPerSec": 84.3,
+          "ttftSeconds": 4.29,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -1036,8 +1036,8 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 1.0,
       "outputPricePer1M": 5.0,
-      "outputTokensPerSec": 74.8,
-      "ttftSeconds": 1.25,
+      "outputTokensPerSec": 74.9,
+      "ttftSeconds": 1.35,
       "scores": {
         "benchleader": 69.5,
         "lmarena": 1474.2,
@@ -1055,8 +1055,8 @@
           "providerName": "OpenAI API",
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 5.0,
-          "outputTokensPerSec": 74.8,
-          "ttftSeconds": 1.25,
+          "outputTokensPerSec": 74.9,
+          "ttftSeconds": 1.35,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -1064,8 +1064,8 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 5.0,
-          "outputTokensPerSec": 74.8,
-          "ttftSeconds": 1.25,
+          "outputTokensPerSec": 74.9,
+          "ttftSeconds": 1.35,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -1231,7 +1231,7 @@
       "inputPricePer1M": 2.0,
       "outputPricePer1M": 10.0,
       "outputTokensPerSec": 35.0,
-      "ttftSeconds": 0.85,
+      "ttftSeconds": 0.76,
       "scores": {
         "benchleader": 66.9,
         "lmarena": 1481.1,
@@ -1251,7 +1251,7 @@
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 10.0,
           "outputTokensPerSec": 35.0,
-          "ttftSeconds": 0.85,
+          "ttftSeconds": 0.76,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -1260,7 +1260,7 @@
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 10.0,
           "outputTokensPerSec": 35.0,
-          "ttftSeconds": 0.85,
+          "ttftSeconds": 0.76,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -1307,7 +1307,7 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 4.0,
       "outputPricePer1M": 20.0,
-      "outputTokensPerSec": 256.0,
+      "outputTokensPerSec": 257.4,
       "ttftSeconds": 1.66,
       "scores": {
         "benchleader": 66.8,
@@ -1327,7 +1327,7 @@
           "providerName": "Meta API",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 256.0,
+          "outputTokensPerSec": 257.4,
           "ttftSeconds": 1.66,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -1336,7 +1336,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 256.0,
+          "outputTokensPerSec": 257.4,
           "ttftSeconds": 1.66,
           "isOfficial": false,
           "badge": "Live"
@@ -1391,7 +1391,7 @@
       "maxOutputTokens": 524288,
       "inputPricePer1M": 0.8,
       "outputPricePer1M": 3.1,
-      "outputTokensPerSec": 74.9,
+      "outputTokensPerSec": 75.1,
       "ttftSeconds": 0.92,
       "scores": {
         "benchleader": 66.4,
@@ -1410,7 +1410,7 @@
           "providerName": "MiniMax API",
           "inputPricePer1M": 0.8,
           "outputPricePer1M": 3.1,
-          "outputTokensPerSec": 74.9,
+          "outputTokensPerSec": 75.1,
           "ttftSeconds": 0.92,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -1419,7 +1419,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.8,
           "outputPricePer1M": 3.1,
-          "outputTokensPerSec": 74.9,
+          "outputTokensPerSec": 75.1,
           "ttftSeconds": 0.92,
           "isOfficial": false,
           "badge": "Live"
@@ -1535,105 +1535,6 @@
       "activeParamsB": null
     },
     {
-      "id": "kimi-k3-2-flash",
-      "name": "Kimi K3.2 Flash",
-      "creator": "Moonshot AI",
-      "family": "Moonshot AI",
-      "releaseDate": "22 Dic 2026",
-      "openWeights": false,
-      "reasoningCapable": true,
-      "multimodal": true,
-      "contextWindowTokens": 1048576,
-      "maxOutputTokens": 943718,
-      "inputPricePer1M": 0.3,
-      "outputPricePer1M": 1.2,
-      "outputTokensPerSec": 141.4,
-      "ttftSeconds": 1.62,
-      "scores": {
-        "benchleader": 64.9,
-        "lmarena": 1459.8,
-        "hle_diamond": 39.3,
-        "terminal_bench": 58.59,
-        "terminal_bench_science": 38.57,
-        "aa_intel": 43.65
-      },
-      "providers": [
-        {
-          "providerName": "Moonshot AI API",
-          "inputPricePer1M": 0.3,
-          "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 141.4,
-          "ttftSeconds": 1.62,
-          "isOfficial": true,
-          "badge": "Ufficiale"
-        },
-        {
-          "providerName": "OpenRouter",
-          "inputPricePer1M": 0.3,
-          "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 141.4,
-          "ttftSeconds": 1.62,
-          "isOfficial": false,
-          "badge": "Live"
-        }
-      ],
-      "bestForTag": "AA v5.1: 43.6 · BL: 64.9",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-29.",
-      "strengthsIt": [
-        "BenchLeader Index v1.9: 64.9 (aggiornato al 2026-12-29)",
-        "AA Intelligence Index v5.1: 43.6",
-        "LMArena Text Elo: 1460"
-      ],
-      "caveatsIt": [],
-      "openRouterId": "moonshotai/kimi-k3.2-flash",
-      "aaSlug": "kimi-k3-2-flash",
-      "accentHex": 4287323382,
-      "tier": "Flash",
-      "reasoningLevels": [
-        {
-          "level": "low",
-          "labelIt": "Basso",
-          "isDefault": false,
-          "isBest": false,
-          "aaIndexV51": 27.87
-        },
-        {
-          "level": "medium",
-          "labelIt": "Medio",
-          "isDefault": false,
-          "isBest": false,
-          "aaIndexV51": 33.11
-        },
-        {
-          "level": "high",
-          "labelIt": "Alto",
-          "isDefault": false,
-          "isBest": false,
-          "aaIndexV51": 39.47
-        },
-        {
-          "level": "xhigh",
-          "labelIt": "Extra-Alto",
-          "isDefault": false,
-          "isBest": false,
-          "aaIndexV51": 40.68
-        },
-        {
-          "level": "max",
-          "labelIt": "Max",
-          "isDefault": true,
-          "isBest": true,
-          "benchLeaderIndex": 64.9,
-          "aaIndexV51": 43.65
-        }
-      ],
-      "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-29)",
-      "isAutoDiscovered": false,
-      "isCheckpoint": false,
-      "totalParamsB": null,
-      "activeParamsB": null
-    },
-    {
       "id": "deepseek-v4-1-flash-1214",
       "name": "DeepSeek V4.1 Flash 1214",
       "creator": "DeepSeek",
@@ -1646,7 +1547,7 @@
       "maxOutputTokens": 393216,
       "inputPricePer1M": 0.3,
       "outputPricePer1M": 1.2,
-      "outputTokensPerSec": 216.1,
+      "outputTokensPerSec": 214.8,
       "ttftSeconds": 0.5,
       "scores": {
         "benchleader": 64.8,
@@ -1664,7 +1565,7 @@
           "providerName": "DeepSeek API",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 216.1,
+          "outputTokensPerSec": 214.8,
           "ttftSeconds": 0.5,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -1673,7 +1574,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 216.1,
+          "outputTokensPerSec": 214.8,
           "ttftSeconds": 0.5,
           "isOfficial": false,
           "badge": "Live"
@@ -1714,7 +1615,7 @@
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 59.0,
+          "benchLeaderIndex": 58.9,
           "aaIndexV51": 37.43
         },
         {
@@ -1805,6 +1706,105 @@
       "activeParamsB": null
     },
     {
+      "id": "kimi-k3-2-flash",
+      "name": "Kimi K3.2 Flash",
+      "creator": "Moonshot AI",
+      "family": "Moonshot AI",
+      "releaseDate": "22 Dic 2026",
+      "openWeights": false,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 1.2,
+      "outputTokensPerSec": 139.0,
+      "ttftSeconds": 1.62,
+      "scores": {
+        "benchleader": 64.0,
+        "lmarena": 1459.8,
+        "hle_diamond": 39.3,
+        "terminal_bench": 58.59,
+        "terminal_bench_science": 38.57,
+        "aa_intel": 43.65
+      },
+      "providers": [
+        {
+          "providerName": "Moonshot AI API",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 139.0,
+          "ttftSeconds": 1.62,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 139.0,
+          "ttftSeconds": 1.62,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 43.6 · BL: 64.0",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-29.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 64.0 (aggiornato al 2026-12-29)",
+        "AA Intelligence Index v5.1: 43.6",
+        "LMArena Text Elo: 1460"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "moonshotai/kimi-k3.2-flash",
+      "aaSlug": "kimi-k3-2-flash",
+      "accentHex": 4287323382,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "aaIndexV51": 27.87
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "aaIndexV51": 33.11
+        },
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": false,
+          "isBest": false,
+          "aaIndexV51": 39.47
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
+          "isBest": false,
+          "aaIndexV51": 40.68
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 64.0,
+          "aaIndexV51": 43.65
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-29)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false,
+      "totalParamsB": null,
+      "activeParamsB": null
+    },
+    {
       "id": "grok-4-7",
       "name": "Grok 4.7",
       "creator": "xAI",
@@ -1817,8 +1817,8 @@
       "maxOutputTokens": 450000,
       "inputPricePer1M": 2.0,
       "outputPricePer1M": 6.0,
-      "outputTokensPerSec": 68.8,
-      "ttftSeconds": 1.08,
+      "outputTokensPerSec": 68.9,
+      "ttftSeconds": 1.04,
       "scores": {
         "benchleader": 63.5,
         "hle_diamond": 23.6,
@@ -1836,8 +1836,8 @@
           "providerName": "xAI API",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 6.0,
-          "outputTokensPerSec": 68.8,
-          "ttftSeconds": 1.08,
+          "outputTokensPerSec": 68.9,
+          "ttftSeconds": 1.04,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -1845,8 +1845,8 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 6.0,
-          "outputTokensPerSec": 68.8,
-          "ttftSeconds": 1.08,
+          "outputTokensPerSec": 68.9,
+          "ttftSeconds": 1.04,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -1907,7 +1907,7 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 1.0,
       "outputPricePer1M": 2.7,
-      "outputTokensPerSec": 164.3,
+      "outputTokensPerSec": 164.1,
       "ttftSeconds": 0.42,
       "scores": {
         "benchleader": 63.2,
@@ -1921,7 +1921,7 @@
           "providerName": "StepFun API",
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 2.7,
-          "outputTokensPerSec": 164.3,
+          "outputTokensPerSec": 164.1,
           "ttftSeconds": 0.42,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -1930,7 +1930,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 2.7,
-          "outputTokensPerSec": 164.3,
+          "outputTokensPerSec": 164.1,
           "ttftSeconds": 0.42,
           "isOfficial": false,
           "badge": "Live"
@@ -1967,7 +1967,7 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 1.4,
       "outputPricePer1M": 4.4,
-      "outputTokensPerSec": 109.1,
+      "outputTokensPerSec": 108.7,
       "ttftSeconds": 0.49,
       "scores": {
         "benchleader": 63.0,
@@ -1984,7 +1984,7 @@
           "providerName": "Z.AI API",
           "inputPricePer1M": 1.4,
           "outputPricePer1M": 4.4,
-          "outputTokensPerSec": 109.1,
+          "outputTokensPerSec": 108.7,
           "ttftSeconds": 0.49,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -1993,7 +1993,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.4,
           "outputPricePer1M": 4.4,
-          "outputTokensPerSec": 109.1,
+          "outputTokensPerSec": 108.7,
           "ttftSeconds": 0.49,
           "isOfficial": false,
           "badge": "Live"
@@ -2156,7 +2156,7 @@
       "maxOutputTokens": 65536,
       "inputPricePer1M": 0.834,
       "outputPricePer1M": 2.501,
-      "outputTokensPerSec": 92.9,
+      "outputTokensPerSec": 92.7,
       "ttftSeconds": 3.18,
       "scores": {
         "benchleader": 62.6,
@@ -2170,7 +2170,7 @@
           "providerName": "Tencent API",
           "inputPricePer1M": 0.834,
           "outputPricePer1M": 2.501,
-          "outputTokensPerSec": 92.9,
+          "outputTokensPerSec": 92.7,
           "ttftSeconds": 3.18,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -2179,7 +2179,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.834,
           "outputPricePer1M": 2.501,
-          "outputTokensPerSec": 92.9,
+          "outputTokensPerSec": 92.7,
           "ttftSeconds": 3.18,
           "isOfficial": false,
           "badge": "Live"
@@ -2225,8 +2225,8 @@
       "maxOutputTokens": 262144,
       "inputPricePer1M": 0.21,
       "outputPricePer1M": 0.6,
-      "outputTokensPerSec": 163.1,
-      "ttftSeconds": 0.74,
+      "outputTokensPerSec": 164.9,
+      "ttftSeconds": 0.71,
       "scores": {
         "benchleader": 62.5,
         "hle_diamond": 32.7,
@@ -2244,8 +2244,8 @@
           "providerName": "Mistral AI API",
           "inputPricePer1M": 0.21,
           "outputPricePer1M": 0.6,
-          "outputTokensPerSec": 163.1,
-          "ttftSeconds": 0.74,
+          "outputTokensPerSec": 164.9,
+          "ttftSeconds": 0.71,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -2253,8 +2253,8 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.21,
           "outputPricePer1M": 0.6,
-          "outputTokensPerSec": 163.1,
-          "ttftSeconds": 0.74,
+          "outputTokensPerSec": 164.9,
+          "ttftSeconds": 0.71,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -2300,7 +2300,7 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 0.07,
       "outputPricePer1M": 0.35,
-      "outputTokensPerSec": 285.7,
+      "outputTokensPerSec": 285.8,
       "ttftSeconds": 1.68,
       "scores": {
         "benchleader": 62.1,
@@ -2318,7 +2318,7 @@
           "providerName": "Meta API",
           "inputPricePer1M": 0.07,
           "outputPricePer1M": 0.35,
-          "outputTokensPerSec": 285.7,
+          "outputTokensPerSec": 285.8,
           "ttftSeconds": 1.68,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -2327,7 +2327,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.07,
           "outputPricePer1M": 0.35,
-          "outputTokensPerSec": 285.7,
+          "outputTokensPerSec": 285.8,
           "ttftSeconds": 1.68,
           "isOfficial": false,
           "badge": "Live"
@@ -2387,10 +2387,10 @@
       "reasoningCapable": true,
       "multimodal": true,
       "contextWindowTokens": 1048576,
-      "maxOutputTokens": 943718,
+      "maxOutputTokens": 40960,
       "inputPricePer1M": 0.3,
       "outputPricePer1M": 1.0,
-      "outputTokensPerSec": 127.8,
+      "outputTokensPerSec": 126.9,
       "ttftSeconds": 0.36,
       "scores": {
         "benchleader": 62.1,
@@ -2408,7 +2408,7 @@
           "providerName": "Thinking Machines API",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.0,
-          "outputTokensPerSec": 127.8,
+          "outputTokensPerSec": 126.9,
           "ttftSeconds": 0.36,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -2417,7 +2417,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.0,
-          "outputTokensPerSec": 127.8,
+          "outputTokensPerSec": 126.9,
           "ttftSeconds": 0.36,
           "isOfficial": false,
           "badge": "Live"
@@ -2660,7 +2660,7 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.15,
       "outputPricePer1M": 0.47,
-      "outputTokensPerSec": 88.5,
+      "outputTokensPerSec": 88.4,
       "ttftSeconds": 0.0,
       "scores": {
         "benchleader": 60.1,
@@ -2674,7 +2674,7 @@
           "providerName": "Alibaba API",
           "inputPricePer1M": 0.15,
           "outputPricePer1M": 0.47,
-          "outputTokensPerSec": 88.5,
+          "outputTokensPerSec": 88.4,
           "ttftSeconds": 0.0,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -2711,7 +2711,7 @@
       "inputPricePer1M": 1.0,
       "outputPricePer1M": 3.0,
       "outputTokensPerSec": 326.4,
-      "ttftSeconds": 0.4,
+      "ttftSeconds": 0.41,
       "scores": {
         "benchleader": 60.0,
         "hle_diamond": 20.5,
@@ -2729,7 +2729,7 @@
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 3.0,
           "outputTokensPerSec": 326.4,
-          "ttftSeconds": 0.4,
+          "ttftSeconds": 0.41,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -2738,7 +2738,7 @@
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 3.0,
           "outputTokensPerSec": 326.4,
-          "ttftSeconds": 0.4,
+          "ttftSeconds": 0.41,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -2825,7 +2825,7 @@
       "maxOutputTokens": 393216,
       "inputPricePer1M": 1.32,
       "outputPricePer1M": 3.96,
-      "outputTokensPerSec": 76.2,
+      "outputTokensPerSec": 75.9,
       "ttftSeconds": 0.88,
       "scores": {
         "benchleader": 59.1,
@@ -2840,7 +2840,7 @@
           "providerName": "DeepSeek API",
           "inputPricePer1M": 1.32,
           "outputPricePer1M": 3.96,
-          "outputTokensPerSec": 76.2,
+          "outputTokensPerSec": 75.9,
           "ttftSeconds": 0.88,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -2849,7 +2849,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.32,
           "outputPricePer1M": 3.96,
-          "outputTokensPerSec": 76.2,
+          "outputTokensPerSec": 75.9,
           "ttftSeconds": 0.88,
           "isOfficial": false,
           "badge": "Live"
@@ -2907,10 +2907,10 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 0.1,
       "outputPricePer1M": 0.5,
-      "outputTokensPerSec": 138.7,
-      "ttftSeconds": 1.37,
+      "outputTokensPerSec": 139.1,
+      "ttftSeconds": 1.39,
       "scores": {
-        "benchleader": 58.9,
+        "benchleader": 59.0,
         "lmarena": 1440.7,
         "hle_diamond": 22.2,
         "livebench": 61.84,
@@ -2925,8 +2925,8 @@
           "providerName": "OpenAI API",
           "inputPricePer1M": 0.1,
           "outputPricePer1M": 0.5,
-          "outputTokensPerSec": 138.7,
-          "ttftSeconds": 1.37,
+          "outputTokensPerSec": 139.1,
+          "ttftSeconds": 1.39,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -2934,16 +2934,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.1,
           "outputPricePer1M": 0.5,
-          "outputTokensPerSec": 138.7,
-          "ttftSeconds": 1.37,
+          "outputTokensPerSec": 139.1,
+          "ttftSeconds": 1.39,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 58.9",
+      "bestForTag": "BenchLeader 59.0",
       "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-29.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 58.9 (aggiornato al 2026-12-29)",
+        "BenchLeader Index v1.9: 59.0 (aggiornato al 2026-12-29)",
         "LiveBench 2.0: 61.8",
         "LMArena Text Elo: 1441"
       ],
@@ -2998,7 +2998,7 @@
           "labelIt": "Max",
           "isDefault": true,
           "isBest": false,
-          "benchLeaderIndex": 58.9
+          "benchLeaderIndex": 59.0
         }
       ],
       "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-29)",
@@ -3021,7 +3021,7 @@
       "inputPricePer1M": 0.14,
       "outputPricePer1M": 0.28,
       "outputTokensPerSec": 36.4,
-      "ttftSeconds": 1.77,
+      "ttftSeconds": 1.71,
       "scores": {
         "benchleader": 58.8,
         "lmarena": 1450.2,
@@ -3034,7 +3034,7 @@
           "inputPricePer1M": 0.14,
           "outputPricePer1M": 0.28,
           "outputTokensPerSec": 36.4,
-          "ttftSeconds": 1.77,
+          "ttftSeconds": 1.71,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -3043,7 +3043,7 @@
           "inputPricePer1M": 0.14,
           "outputPricePer1M": 0.28,
           "outputTokensPerSec": 36.4,
-          "ttftSeconds": 1.77,
+          "ttftSeconds": 1.71,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -3079,7 +3079,7 @@
       "maxOutputTokens": 235929,
       "inputPricePer1M": 0.5,
       "outputPricePer1M": 3.0,
-      "outputTokensPerSec": 115.0,
+      "outputTokensPerSec": 119.0,
       "ttftSeconds": 0.41,
       "scores": {
         "benchleader": 58.8,
@@ -3094,7 +3094,7 @@
           "providerName": "Alibaba API",
           "inputPricePer1M": 0.5,
           "outputPricePer1M": 3.0,
-          "outputTokensPerSec": 115.0,
+          "outputTokensPerSec": 119.0,
           "ttftSeconds": 0.41,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -3103,7 +3103,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.5,
           "outputPricePer1M": 3.0,
-          "outputTokensPerSec": 115.0,
+          "outputTokensPerSec": 119.0,
           "ttftSeconds": 0.41,
           "isOfficial": false,
           "badge": "Live"
@@ -3169,7 +3169,7 @@
       "maxOutputTokens": 262144,
       "inputPricePer1M": 0.105,
       "outputPricePer1M": 0.3,
-      "outputTokensPerSec": 290.9,
+      "outputTokensPerSec": 291.2,
       "ttftSeconds": 0.54,
       "scores": {
         "benchleader": 58.6,
@@ -3187,7 +3187,7 @@
           "providerName": "Mistral AI API",
           "inputPricePer1M": 0.105,
           "outputPricePer1M": 0.3,
-          "outputTokensPerSec": 290.9,
+          "outputTokensPerSec": 291.2,
           "ttftSeconds": 0.54,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -3196,7 +3196,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.105,
           "outputPricePer1M": 0.3,
-          "outputTokensPerSec": 290.9,
+          "outputTokensPerSec": 291.2,
           "ttftSeconds": 0.54,
           "isOfficial": false,
           "badge": "Live"
@@ -3293,7 +3293,7 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 0.3,
       "outputPricePer1M": 1.2,
-      "outputTokensPerSec": 200.0,
+      "outputTokensPerSec": 195.9,
       "ttftSeconds": 0.38,
       "scores": {
         "benchleader": 58.1,
@@ -3310,7 +3310,7 @@
           "providerName": "Meta API",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 200.0,
+          "outputTokensPerSec": 195.9,
           "ttftSeconds": 0.38,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -3319,7 +3319,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 200.0,
+          "outputTokensPerSec": 195.9,
           "ttftSeconds": 0.38,
           "isOfficial": false,
           "badge": "Live"
@@ -3422,8 +3422,8 @@
       "maxOutputTokens": 524288,
       "inputPricePer1M": 0.15,
       "outputPricePer1M": 0.6,
-      "outputTokensPerSec": 157.8,
-      "ttftSeconds": 0.99,
+      "outputTokensPerSec": 157.4,
+      "ttftSeconds": 0.98,
       "scores": {
         "benchleader": 57.8,
         "hle_diamond": 28.1,
@@ -3440,8 +3440,8 @@
           "providerName": "MiniMax API",
           "inputPricePer1M": 0.15,
           "outputPricePer1M": 0.6,
-          "outputTokensPerSec": 157.8,
-          "ttftSeconds": 0.99,
+          "outputTokensPerSec": 157.4,
+          "ttftSeconds": 0.98,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -3449,8 +3449,8 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.15,
           "outputPricePer1M": 0.6,
-          "outputTokensPerSec": 157.8,
-          "ttftSeconds": 0.99,
+          "outputTokensPerSec": 157.4,
+          "ttftSeconds": 0.98,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -3677,7 +3677,7 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.1,
       "outputPricePer1M": 0.3,
-      "outputTokensPerSec": 147.6,
+      "outputTokensPerSec": 147.9,
       "ttftSeconds": 0.0,
       "scores": {
         "benchleader": 56.5,
@@ -3690,7 +3690,7 @@
           "providerName": "Sapiens AI API",
           "inputPricePer1M": 0.1,
           "outputPricePer1M": 0.3,
-          "outputTokensPerSec": 147.6,
+          "outputTokensPerSec": 147.9,
           "ttftSeconds": 0.0,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -3726,8 +3726,8 @@
       "maxOutputTokens": 235929,
       "inputPricePer1M": 0.95,
       "outputPricePer1M": 4.0,
-      "outputTokensPerSec": 74.5,
-      "ttftSeconds": 0.71,
+      "outputTokensPerSec": 73.5,
+      "ttftSeconds": 0.68,
       "scores": {
         "benchleader": 56.1,
         "hle_diamond": 14.8,
@@ -3739,8 +3739,8 @@
           "providerName": "Moonshot AI API",
           "inputPricePer1M": 0.95,
           "outputPricePer1M": 4.0,
-          "outputTokensPerSec": 74.5,
-          "ttftSeconds": 0.71,
+          "outputTokensPerSec": 73.5,
+          "ttftSeconds": 0.68,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -3748,8 +3748,8 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.95,
           "outputPricePer1M": 4.0,
-          "outputTokensPerSec": 74.5,
-          "ttftSeconds": 0.71,
+          "outputTokensPerSec": 73.5,
+          "ttftSeconds": 0.68,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -3784,7 +3784,7 @@
       "maxOutputTokens": 65536,
       "inputPricePer1M": 0.3,
       "outputPricePer1M": 2.5,
-      "outputTokensPerSec": 139.0,
+      "outputTokensPerSec": 136.0,
       "ttftSeconds": 0.62,
       "scores": {
         "benchleader": 55.1,
@@ -3797,7 +3797,7 @@
           "providerName": "Google API",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 2.5,
-          "outputTokensPerSec": 139.0,
+          "outputTokensPerSec": 136.0,
           "ttftSeconds": 0.62,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -3806,7 +3806,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 2.5,
-          "outputTokensPerSec": 139.0,
+          "outputTokensPerSec": 136.0,
           "ttftSeconds": 0.62,
           "isOfficial": false,
           "badge": "Live"
@@ -3853,7 +3853,7 @@
       "maxOutputTokens": 921600,
       "inputPricePer1M": 0.28,
       "outputPricePer1M": 1.13,
-      "outputTokensPerSec": 196.4,
+      "outputTokensPerSec": 199.2,
       "ttftSeconds": 1.03,
       "scores": {
         "benchleader": 55.0,
@@ -3867,7 +3867,7 @@
           "providerName": "Baidu API",
           "inputPricePer1M": 0.28,
           "outputPricePer1M": 1.13,
-          "outputTokensPerSec": 196.4,
+          "outputTokensPerSec": 199.2,
           "ttftSeconds": 1.03,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -3876,7 +3876,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.28,
           "outputPricePer1M": 1.13,
-          "outputTokensPerSec": 196.4,
+          "outputTokensPerSec": 199.2,
           "ttftSeconds": 1.03,
           "isOfficial": false,
           "badge": "Live"
@@ -3921,7 +3921,7 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.0,
       "outputPricePer1M": 0.0,
-      "outputTokensPerSec": 140.0,
+      "outputTokensPerSec": 139.0,
       "ttftSeconds": 0.0,
       "scores": {
         "benchleader": 54.6,
@@ -3933,7 +3933,7 @@
           "providerName": "MBZUAI API",
           "inputPricePer1M": 0.0,
           "outputPricePer1M": 0.0,
-          "outputTokensPerSec": 140.0,
+          "outputTokensPerSec": 139.0,
           "ttftSeconds": 0.0,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -4037,8 +4037,8 @@
       "maxOutputTokens": 262144,
       "inputPricePer1M": 1.2,
       "outputPricePer1M": 5.0,
-      "outputTokensPerSec": 135.7,
-      "ttftSeconds": 0.43,
+      "outputTokensPerSec": 138.4,
+      "ttftSeconds": 0.41,
       "scores": {
         "benchleader": 54.2,
         "hle_diamond": 10.6,
@@ -4051,8 +4051,8 @@
           "providerName": "Thinking Machines API",
           "inputPricePer1M": 1.2,
           "outputPricePer1M": 5.0,
-          "outputTokensPerSec": 135.7,
-          "ttftSeconds": 0.43,
+          "outputTokensPerSec": 138.4,
+          "ttftSeconds": 0.41,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -4060,8 +4060,8 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.2,
           "outputPricePer1M": 5.0,
-          "outputTokensPerSec": 135.7,
-          "ttftSeconds": 0.43,
+          "outputTokensPerSec": 138.4,
+          "ttftSeconds": 0.41,
           "isOfficial": false,
           "badge": "Live"
         }
@@ -4154,8 +4154,8 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.33,
       "outputPricePer1M": 1.1,
-      "outputTokensPerSec": 139.0,
-      "ttftSeconds": 0.54,
+      "outputTokensPerSec": 308.0,
+      "ttftSeconds": 0.26,
       "scores": {
         "benchleader": 53.9,
         "lmarena": 1432.4,
@@ -4171,8 +4171,8 @@
           "providerName": "Reflection API",
           "inputPricePer1M": 0.33,
           "outputPricePer1M": 1.1,
-          "outputTokensPerSec": 139.0,
-          "ttftSeconds": 0.54,
+          "outputTokensPerSec": 308.0,
+          "ttftSeconds": 0.26,
           "isOfficial": true,
           "badge": "Ufficiale"
         }
@@ -4218,7 +4218,7 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.7,
       "outputPricePer1M": 2.1,
-      "outputTokensPerSec": 111.5,
+      "outputTokensPerSec": 111.0,
       "ttftSeconds": 0.93,
       "scores": {
         "benchleader": 53.4,
@@ -4233,7 +4233,7 @@
           "providerName": "Mistral AI API",
           "inputPricePer1M": 0.7,
           "outputPricePer1M": 2.1,
-          "outputTokensPerSec": 111.5,
+          "outputTokensPerSec": 111.0,
           "ttftSeconds": 0.93,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -4335,7 +4335,7 @@
       "maxOutputTokens": 235929,
       "inputPricePer1M": 0.55,
       "outputPricePer1M": 2.3,
-      "outputTokensPerSec": 171.7,
+      "outputTokensPerSec": 174.6,
       "ttftSeconds": 0.36,
       "scores": {
         "benchleader": 53.0,
@@ -4347,7 +4347,7 @@
           "providerName": "NVIDIA API",
           "inputPricePer1M": 0.55,
           "outputPricePer1M": 2.3,
-          "outputTokensPerSec": 171.7,
+          "outputTokensPerSec": 174.6,
           "ttftSeconds": 0.36,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -4356,7 +4356,7 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.55,
           "outputPricePer1M": 2.3,
-          "outputTokensPerSec": 171.7,
+          "outputTokensPerSec": 174.6,
           "ttftSeconds": 0.36,
           "isOfficial": false,
           "badge": "Live"
@@ -4400,8 +4400,8 @@
       "maxOutputTokens": 65536,
       "inputPricePer1M": 0.06,
       "outputPricePer1M": 0.36,
-      "outputTokensPerSec": 93.9,
-      "ttftSeconds": 0.37,
+      "outputTokensPerSec": 93.6,
+      "ttftSeconds": 0.36,
       "scores": {
         "benchleader": 52.4,
         "hle_diamond": 11.1,
@@ -4417,8 +4417,8 @@
           "providerName": "Alibaba API",
           "inputPricePer1M": 0.06,
           "outputPricePer1M": 0.36,
-          "outputTokensPerSec": 93.9,
-          "ttftSeconds": 0.37,
+          "outputTokensPerSec": 93.6,
+          "ttftSeconds": 0.36,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -4426,8 +4426,8 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.06,
           "outputPricePer1M": 0.36,
-          "outputTokensPerSec": 93.9,
-          "ttftSeconds": 0.37,
+          "outputTokensPerSec": 93.6,
+          "ttftSeconds": 0.36,
           "isOfficial": false,
           "badge": "Live"
         }
