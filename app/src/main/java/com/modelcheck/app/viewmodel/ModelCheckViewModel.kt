@@ -150,6 +150,13 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                     selectedBenchmarkIds = savedBenchmarks
                 )
             }
+            val savedCustomModels = settingsStore.customModels.first()
+            val savedOverrides = settingsStore.openWeightsOverrides.first()
+            if (savedCustomModels.isNotEmpty() || savedOverrides.isNotEmpty()) {
+                _models.update { current ->
+                    applyUserModelAdjustments(current, savedCustomModels, savedOverrides)
+                }
+            }
             val initialSettings = settingsStore.userSettings.first()
             SyncScheduler.applySchedule(application, initialSettings.notifications)
             if (initialSettings.autoCheckUpdates) {
@@ -494,18 +501,75 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
     fun addCustomModel(model: AiModel) {
         viewModelScope.launch {
             settingsStore.saveCustomModel(model)
+            settingsStore.setOpenWeightsOverride(model.id, model.openWeights)
             _models.update { current ->
                 current.filterNot { it.id.equals(model.id, ignoreCase = true) } + model
             }
-            _snackbarMessage.value = "Aggiunto ${model.name} (${model.scores.size} benchmark)."
+            val typeLabel = if (model.openWeights) "Open Weights" else "Proprietario"
+            _snackbarMessage.value = "Aggiunto ${model.name} ($typeLabel · ${model.scores.size} benchmark)."
+        }
+    }
+
+    fun setModelOpenWeights(modelId: String, openWeights: Boolean) {
+        viewModelScope.launch {
+            settingsStore.setOpenWeightsOverride(modelId, openWeights)
+            var updatedModel: AiModel? = null
+            _models.update { current ->
+                current.map { m ->
+                    if (m.id.equals(modelId, ignoreCase = true)) {
+                        val nextTier = when {
+                            openWeights && m.tier.equals("Frontier", ignoreCase = true) -> "Open"
+                            !openWeights && m.tier.equals("Open", ignoreCase = true) -> "Frontier"
+                            else -> m.tier
+                        }
+                        val next = m.copy(openWeights = openWeights, tier = nextTier)
+                        updatedModel = next
+                        next
+                    } else m
+                }
+            }
+            updatedModel?.let { next ->
+                if (next.id.startsWith("custom-", ignoreCase = true)) {
+                    settingsStore.saveCustomModel(next)
+                }
+                val label = if (openWeights) "Open Weights" else "Proprietario (Closed)"
+                _snackbarMessage.value = "${next.name} spostato in $label."
+            }
         }
     }
 
     fun deleteCustomModel(modelId: String) {
         viewModelScope.launch {
             settingsStore.deleteCustomModel(modelId)
+            settingsStore.removeOpenWeightsOverride(modelId)
             _models.update { current -> current.filterNot { it.id.equals(modelId, ignoreCase = true) } }
             _snackbarMessage.value = "Modello personalizzato rimosso."
+        }
+    }
+
+    private fun applyUserModelAdjustments(
+        baseModels: List<AiModel>,
+        customModels: List<AiModel>,
+        openWeightsOverrides: Map<String, Boolean>
+    ): List<AiModel> {
+        val merged = baseModels.toMutableList()
+        for (cm in customModels) {
+            merged.removeAll { it.id.equals(cm.id, ignoreCase = true) }
+            merged.add(cm)
+        }
+        if (openWeightsOverrides.isEmpty()) return merged
+        return merged.map { m ->
+            val override = openWeightsOverrides[m.id.lowercase(Locale.US)]
+            if (override == null || override == m.openWeights) {
+                m
+            } else {
+                val nextTier = when {
+                    override && m.tier.equals("Frontier", ignoreCase = true) -> "Open"
+                    !override && m.tier.equals("Open", ignoreCase = true) -> "Frontier"
+                    else -> m.tier
+                }
+                m.copy(openWeights = override, tier = nextTier)
+            }
         }
     }
 
@@ -534,7 +598,13 @@ class ModelCheckViewModel(application: Application) : AndroidViewModel(applicati
                 artificialAnalysisApiKey = currentSettings.artificialAnalysisApiKey,
                 customFeedUrl = currentSettings.customFeedUrl
             )
-            _models.value = outcome.updatedModels
+            val savedCustomModels = settingsStore.customModels.first()
+            val savedOverrides = settingsStore.openWeightsOverrides.first()
+            _models.value = applyUserModelAdjustments(
+                baseModels = outcome.updatedModels,
+                customModels = savedCustomModels,
+                openWeightsOverrides = savedOverrides
+            )
             val timeLabel = SimpleDateFormat("HH:mm", Locale.ITALY).format(Date())
             _syncState.value = DataSyncState(
                 isSyncing = false,

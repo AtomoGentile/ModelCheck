@@ -62,6 +62,7 @@ fun AddCustomModelDialog(
     var isSearching by remember { mutableStateOf(false) }
     var lookupError by remember { mutableStateOf<String?>(null) }
     var foundModel by remember { mutableStateOf<AiModel?>(null) }
+    var autoOpenWeights by remember { mutableStateOf(false) }
 
     // Manual form state
     var name by remember { mutableStateOf("") }
@@ -142,6 +143,7 @@ fun AddCustomModelDialog(
                                     lookupError = "Modello non trovato. Prova con lo slug BenchLeader/OpenRouter oppure usa la scheda Manuale."
                                 } else {
                                     foundModel = res
+                                    autoOpenWeights = res.openWeights
                                 }
                             }
                         },
@@ -176,14 +178,14 @@ fun AddCustomModelDialog(
                             shape = RoundedCornerShape(14.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f))
                         ) {
-                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
                                     text = m.name,
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                                 )
                                 val sizeStr = m.sizeBadge?.let { " · $it" }.orEmpty()
                                 Text(
-                                    text = "${m.creator}$sizeStr · ${if (m.openWeights) "Open Weights" else "Proprietario"}",
+                                    text = "${m.creator}$sizeStr · ${if (autoOpenWeights) "Open Weights" else "Proprietario"}",
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 Text(
@@ -196,6 +198,31 @@ fun AddCustomModelDialog(
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "Open Weights (pesi aperti)",
+                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+                                        )
+                                        Text(
+                                            text = if (autoOpenWeights == m.openWeights) {
+                                                "Rilevato automaticamente: ${if (m.openWeights) "Open" else "Closed"}"
+                                            } else {
+                                                "Modificato manualmente: ${if (autoOpenWeights) "Open" else "Closed"}"
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Switch(
+                                        checked = autoOpenWeights,
+                                        onCheckedChange = { autoOpenWeights = it }
+                                    )
+                                }
                             }
                         }
                     }
@@ -261,7 +288,15 @@ fun AddCustomModelDialog(
                 Button(
                     onClick = {
                         val m = foundModel ?: return@Button
-                        onSave(m)
+                        val adjusted = if (m.openWeights == autoOpenWeights) {
+                            m
+                        } else {
+                            m.copy(
+                                openWeights = autoOpenWeights,
+                                tier = if (autoOpenWeights) "Open" else "Frontier"
+                            )
+                        }
+                        onSave(adjusted)
                         onDismiss()
                     },
                     enabled = foundModel != null

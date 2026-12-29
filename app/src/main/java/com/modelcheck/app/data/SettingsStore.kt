@@ -56,6 +56,9 @@ class SettingsStore(private val context: Context) {
 
         // User-added custom models (manual or auto-looked-up)
         val CUSTOM_MODELS_JSON = stringPreferencesKey("custom_models_json")
+
+        // Manual Open Weights / Closed overrides keyed by lowercase model ID
+        val OPEN_WEIGHTS_OVERRIDES_JSON = stringPreferencesKey("open_weights_overrides_json")
     }
 
     private fun readSettings(prefs: Preferences): UserSettings {
@@ -180,6 +183,34 @@ class SettingsStore(private val context: Context) {
             } ?: emptyList()
             val updated = existing.filterNot { it.id.equals(modelId, ignoreCase = true) }
             prefs[Keys.CUSTOM_MODELS_JSON] = json.encodeToString(updated)
+        }
+    }
+
+    val openWeightsOverrides: Flow<Map<String, Boolean>> = context.dataStore.data.map { prefs ->
+        val raw = prefs[Keys.OPEN_WEIGHTS_OVERRIDES_JSON].orEmpty()
+        if (raw.isBlank()) emptyMap()
+        else runCatching { json.decodeFromString<Map<String, Boolean>>(raw) }.getOrDefault(emptyMap())
+    }
+
+    suspend fun setOpenWeightsOverride(modelId: String, openWeights: Boolean) {
+        val key = modelId.lowercase(java.util.Locale.US)
+        context.dataStore.edit { prefs ->
+            val existing = prefs[Keys.OPEN_WEIGHTS_OVERRIDES_JSON]?.takeIf { it.isNotBlank() }?.let {
+                runCatching { json.decodeFromString<Map<String, Boolean>>(it) }.getOrDefault(emptyMap())
+            } ?: emptyMap()
+            prefs[Keys.OPEN_WEIGHTS_OVERRIDES_JSON] = json.encodeToString(existing + (key to openWeights))
+        }
+    }
+
+    suspend fun removeOpenWeightsOverride(modelId: String) {
+        val key = modelId.lowercase(java.util.Locale.US)
+        context.dataStore.edit { prefs ->
+            val existing = prefs[Keys.OPEN_WEIGHTS_OVERRIDES_JSON]?.takeIf { it.isNotBlank() }?.let {
+                runCatching { json.decodeFromString<Map<String, Boolean>>(it) }.getOrDefault(emptyMap())
+            } ?: emptyMap()
+            if (key in existing) {
+                prefs[Keys.OPEN_WEIGHTS_OVERRIDES_JSON] = json.encodeToString(existing - key)
+            }
         }
     }
 

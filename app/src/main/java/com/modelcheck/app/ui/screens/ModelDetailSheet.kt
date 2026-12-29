@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -58,7 +59,8 @@ fun ModelDetailSheet(
     benchmarks: List<BenchmarkSource>,
     activeBenchmarkIds: Set<String>,
     onDismiss: () -> Unit,
-    onLaunchDuel: (String) -> Unit
+    onLaunchDuel: (String) -> Unit,
+    onToggleOpenWeights: (String, Boolean) -> Unit
 ) {
     val model = ranked.model
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -236,6 +238,41 @@ fun ModelDetailSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
+            }
+
+            // Manual Open Weights / Closed switch (persisted across syncs & restarts)
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Open Weights (pesi aperti)",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                        )
+                        Text(
+                            text = if (model.openWeights) {
+                                "Visibile nella scheda Open e nei filtri Open Weights"
+                            } else {
+                                "Classificato come Proprietario (Closed)"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Switch(
+                        checked = model.openWeights,
+                        onCheckedChange = { checked -> onToggleOpenWeights(model.id, checked) }
                     )
                 }
             }

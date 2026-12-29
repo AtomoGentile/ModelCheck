@@ -521,5 +521,40 @@ class AutoDiscoveryTest {
         assertFalse("Qwen3.8 Max" in names)
         assertFalse("Mistral Large 4" in names)
     }
-}
 
+    @Test
+    fun inferOpenWeightsUsesExplicitFlagsHuggingFaceAndFamilyHeuristics() {
+        // Explicit flags
+        assertTrue(LiveDataFetcher.inferOpenWeights(explicitFlag = true))
+        assertFalse(LiveDataFetcher.inferOpenWeights(explicitFlag = false, displayName = "Custom Proprietary"))
+
+        // Hugging Face repo ID implies open weights even if explicit flag is missing or false
+        assertTrue(
+            LiveDataFetcher.inferOpenWeights(
+                explicitFlag = null,
+                huggingFaceId = "google/gemma-4-26b-a4b",
+                displayName = "Gemma 4 26B A4B"
+            )
+        )
+        assertTrue(
+            LiveDataFetcher.inferOpenWeights(
+                explicitFlag = false,
+                huggingFaceId = "Qwen/Qwen3.8-27B",
+                displayName = "Qwen3.8 27B"
+            )
+        )
+
+        // Family and lab heuristics when explicit flag is null
+        assertTrue(LiveDataFetcher.inferOpenWeights(displayName = "Gemma 4 31B", openRouterId = "google/gemma-4-31b"))
+        assertTrue(LiveDataFetcher.inferOpenWeights(displayName = "Qwen4 35B A3B", openRouterId = "qwen/qwen4-35b-a3b"))
+        assertTrue(LiveDataFetcher.inferOpenWeights(displayName = "DeepSeek V4.1 Flash", openRouterId = "deepseek/deepseek-v4.1-flash"))
+        assertTrue(LiveDataFetcher.inferOpenWeights(displayName = "GLM-5.4", openRouterId = "z-ai/glm-5.4"))
+        assertTrue(LiveDataFetcher.inferOpenWeights(displayName = "GPT-OSS 120B", openRouterId = "openai/gpt-oss-120b"))
+        assertTrue(LiveDataFetcher.inferOpenWeights(displayName = "MiniMax M4", openRouterId = "minimax/minimax-m4"))
+
+        // Closed proprietary models stay false (e.g. Gemini must NOT match Gemma)
+        assertFalse(LiveDataFetcher.inferOpenWeights(displayName = "Gemini 4 Neon", openRouterId = "google/gemini-4-neon"))
+        assertFalse(LiveDataFetcher.inferOpenWeights(displayName = "Claude Opus 5.6", openRouterId = "anthropic/claude-opus-5.6"))
+        assertFalse(LiveDataFetcher.inferOpenWeights(displayName = "GPT-6.3 Astra", openRouterId = "openai/gpt-6.3-astra"))
+    }
+}

@@ -230,7 +230,8 @@ fun ModelCheckApp(
                     viewModel.openModelDetail(null)
                     viewModel.launchDuelWithModel(modelId)
                     activeTab = MainTab.COMPARE
-                }
+                },
+                onToggleOpenWeights = viewModel::setModelOpenWeights
             )
         }
         if (showAddModelDialog) {

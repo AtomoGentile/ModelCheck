@@ -341,6 +341,8 @@ class LiveDataFetcher(
                             blendedPricePer1M = blended
                         )
 
+                        val isOpenWeightFlag = obj["is_open_weight"]?.jsonPrimitive?.booleanOrNull
+                        val hfId = obj["hugging_face_id"]?.jsonPrimitive?.contentOrNull
                         val built = buildDiscoveredOpenRouterModel(
                             remoteId = id,
                             rawDisplayName = rawDisplayName,
@@ -349,7 +351,9 @@ class LiveDataFetcher(
                             outputPricePer1M = pOut?.coerceAtLeast(0.0) ?: 0.0,
                             contextWindowTokens = ctx.coerceAtLeast(8_192),
                             maxOutputTokens = maxOut.coerceAtLeast(4_096),
-                            modality = modality
+                            modality = modality,
+                            isOpenWeight = isOpenWeightFlag,
+                            huggingFaceId = hfId
                         )
                         if (built.id !in existingIds) {
                             existingIds += built.id
@@ -535,9 +539,17 @@ class LiveDataFetcher(
                 ?: "Custom"
         )
         val modelId = "custom-${blProfile?.get("model_id")?.jsonPrimitive?.contentOrNull ?: slugCandidate.ifBlank { "model" }}"
-        val openWeights = blCfg?.get("open_weights")?.jsonPrimitive?.booleanOrNull
+        val hfId = orMatch?.get("hugging_face_id")?.jsonPrimitive?.contentOrNull.orEmpty()
+        val explicitOpenWeights = blCfg?.get("open_weights")?.jsonPrimitive?.booleanOrNull
+            ?: blProfile?.get("open_weights")?.jsonPrimitive?.booleanOrNull
             ?: orMatch?.get("is_open_weight")?.jsonPrimitive?.booleanOrNull
-            ?: false
+        val openWeights = inferOpenWeights(
+            explicitFlag = explicitOpenWeights,
+            huggingFaceId = hfId,
+            modelId = modelId,
+            displayName = displayName,
+            openRouterId = orId
+        )
 
         val benchIdMap = mapOf(
             "aa_intelligence_index_v5" to "aa_intel",
@@ -600,7 +612,6 @@ class LiveDataFetcher(
                 )
             }
 
-        val hfId = orMatch?.get("hugging_face_id")?.jsonPrimitive?.contentOrNull.orEmpty()
         val totalParamsB = extractParamsB("$hfId $displayName")
 
         AiModel(
@@ -717,6 +728,41 @@ class LiveDataFetcher(
         fun isRestrictedAccessDescription(description: String): Boolean {
             if (description.isBlank()) return false
             return RESTRICTED_ACCESS_REGEX.containsMatchIn(description)
+        }
+
+        private val OPEN_WEIGHT_LAB_SLUGS = setOf(
+            "deepseek", "meta-llama", "qwen", "z-ai", "mistralai", "moonshotai",
+            "allenai", "nousresearch", "nvidia", "tiiuae", "ibm-granite", "stepfun"
+        )
+        private val OPEN_WEIGHT_FAMILY_REGEX = Regex(
+            "(?:^|[^a-z0-9])(" +
+                "gemma|qwen|qwq|llama|deepseek|mistral|mixtral|codestral|devstral|magistral|pixtral|" +
+                "glm|chatglm|kimi|phi[-_ ]?[34]|nemotron|olmo|internlm|command[-_ ]?[ra]|gpt[-_ ]?oss|" +
+                "minimax[-_ ]?m\\d|granite|falcon|hunyuan|yi[-_ ]?\\d" +
+                ")(?:$|[^a-z0-9])",
+            RegexOption.IGNORE_CASE
+        )
+
+        /**
+         * Determines whether a model has open weights by combining explicit API flags,
+         * Hugging Face repository presence, known open-weights labs, and family names.
+         */
+        fun inferOpenWeights(
+            explicitFlag: Boolean? = null,
+            huggingFaceId: String? = null,
+            modelId: String = "",
+            displayName: String = "",
+            openRouterId: String? = null
+        ): Boolean {
+            if (explicitFlag == true) return true
+            if (!huggingFaceId.isNullOrBlank()) return true
+            if (explicitFlag == false) return false
+
+            val labSlug = openRouterId?.substringBefore("/", "")?.lowercase(Locale.US).orEmpty()
+            if (labSlug in OPEN_WEIGHT_LAB_SLUGS) return true
+
+            val combined = "$modelId $displayName ${openRouterId.orEmpty()}"
+            return OPEN_WEIGHT_FAMILY_REGEX.containsMatchIn(combined)
         }
         private val LEADING_CREATOR_PREFIXES = listOf(
             "openai ", "anthropic ", "google ", "deepseek ", "meta ", "mistral ai ",
@@ -1324,7 +1370,9 @@ class LiveDataFetcher(
             outputPricePer1M: Double,
             contextWindowTokens: Int,
             maxOutputTokens: Int,
-            modality: String
+            modality: String,
+            isOpenWeight: Boolean? = null,
+            huggingFaceId: String? = null
         ): AiModel {
             val labSlug = remoteId.substringBefore("/", "other")
             val creator = canonicalLabName(labSlug)
@@ -1340,7 +1388,13 @@ class LiveDataFetcher(
             val multimodal = modality.contains("image", ignoreCase = true) ||
                 modality.contains("video", ignoreCase = true) ||
                 modality.contains("multimodal", ignoreCase = true)
-            val openWeights = labSlug in setOf("deepseek", "meta-llama", "qwen", "z-ai", "mistralai", "moonshotai")
+            val openWeights = inferOpenWeights(
+                explicitFlag = isOpenWeight,
+                huggingFaceId = huggingFaceId,
+                modelId = safeId,
+                displayName = cleanName,
+                openRouterId = remoteId.lowercase(Locale.US)
+            )
 
             return AiModel(
                 id = safeId,
