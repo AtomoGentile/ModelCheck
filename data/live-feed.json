@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-31",
-  "generated_at": "2026-12-31T19:54:24Z",
+  "as_of": "2027-01-01",
+  "generated_at": "2027-01-01T07:00:18Z",
   "livebench_release": "20261216",
   "attribution": "BenchLeader Index & category scores: CC BY 4.0 (https://www.benchleader.com); LiveBench 2.0 (https://livebench.ai); OpenRouter (https://openrouter.ai).",
   "model_count": 58,
@@ -19,10 +19,10 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 4.0,
       "outputPricePer1M": 20.0,
-      "outputTokensPerSec": 117.7,
+      "outputTokensPerSec": 116.5,
       "ttftSeconds": 3.06,
       "scores": {
-        "benchleader": 87.6,
+        "benchleader": 87.0,
         "hle_diamond": 75.9,
         "terminal_bench": 73.74,
         "aa_intel": 65.23,
@@ -39,7 +39,7 @@
           "providerName": "Anthropic API",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 117.7,
+          "outputTokensPerSec": 116.5,
           "ttftSeconds": 3.06,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -48,16 +48,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 117.7,
+          "outputTokensPerSec": 116.5,
           "ttftSeconds": 3.06,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 65.2 · BL: 87.6",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 65.2 · BL: 87.0",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 87.6 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 87.0 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 65.2",
         "Vals Index: 70.03%",
         "LiveBench 2.0: 88.6"
@@ -73,7 +73,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 86.3,
+          "benchLeaderIndex": 85.7,
           "aaIndexV51": 58.71
         },
         {
@@ -81,7 +81,7 @@
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 80.3,
+          "benchLeaderIndex": 79.9,
           "aaIndexV51": 58.91
         },
         {
@@ -89,7 +89,7 @@
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 87.1,
+          "benchLeaderIndex": 86.7,
           "aaIndexV51": 61.2
         },
         {
@@ -97,7 +97,7 @@
           "labelIt": "Extra-Alto",
           "isDefault": true,
           "isBest": false,
-          "benchLeaderIndex": 87.6,
+          "benchLeaderIndex": 87.0,
           "aaIndexV51": 62.06
         },
         {
@@ -105,11 +105,11 @@
           "labelIt": "Max",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 85.6,
+          "benchLeaderIndex": 85.4,
           "aaIndexV51": 65.23
         }
       ],
-      "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 11 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -128,10 +128,10 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 8.0,
       "outputPricePer1M": 40.0,
-      "outputTokensPerSec": 108.2,
+      "outputTokensPerSec": 108.6,
       "ttftSeconds": 4.05,
       "scores": {
-        "benchleader": 84.6,
+        "benchleader": 84.2,
         "hle_diamond": 80.2,
         "livebench": 85.76,
         "terminal_bench": 62.12,
@@ -148,7 +148,7 @@
           "providerName": "Anthropic API",
           "inputPricePer1M": 8.0,
           "outputPricePer1M": 40.0,
-          "outputTokensPerSec": 108.2,
+          "outputTokensPerSec": 108.6,
           "ttftSeconds": 4.05,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -157,16 +157,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 8.0,
           "outputPricePer1M": 40.0,
-          "outputTokensPerSec": 108.2,
+          "outputTokensPerSec": 108.6,
           "ttftSeconds": 4.05,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 61.9 · BL: 84.6",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 61.9 · BL: 84.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 84.6 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 84.2 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 61.9",
         "Vals Index: 70.35%",
         "LiveBench 2.0: 85.8"
@@ -182,7 +182,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 76.8,
+          "benchLeaderIndex": 76.4,
           "aaIndexV51": 50.64
         },
         {
@@ -190,7 +190,7 @@
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 79.3,
+          "benchLeaderIndex": 78.9,
           "aaIndexV51": 53.64
         },
         {
@@ -198,14 +198,14 @@
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 79.5
+          "benchLeaderIndex": 79.3
         },
         {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": true,
           "isBest": false,
-          "benchLeaderIndex": 84.6,
+          "benchLeaderIndex": 84.2,
           "aaIndexV51": 59.04
         },
         {
@@ -213,11 +213,11 @@
           "labelIt": "Max",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 77.1,
+          "benchLeaderIndex": 77.0,
           "aaIndexV51": 61.89
         }
       ],
-      "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 11 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -236,10 +236,10 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 2.0,
       "outputPricePer1M": 10.0,
-      "outputTokensPerSec": 159.0,
-      "ttftSeconds": 2.4,
+      "outputTokensPerSec": 158.4,
+      "ttftSeconds": 2.43,
       "scores": {
-        "benchleader": 84.6,
+        "benchleader": 84.0,
         "hle_diamond": 65.7,
         "terminal_bench": 62.63,
         "terminal_bench_science": 70.95,
@@ -256,8 +256,8 @@
           "providerName": "Anthropic API",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 10.0,
-          "outputTokensPerSec": 159.0,
-          "ttftSeconds": 2.4,
+          "outputTokensPerSec": 158.4,
+          "ttftSeconds": 2.43,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -265,16 +265,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 10.0,
-          "outputTokensPerSec": 159.0,
-          "ttftSeconds": 2.4,
+          "outputTokensPerSec": 158.4,
+          "ttftSeconds": 2.43,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 59.3 · BL: 84.6",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 59.3 · BL: 84.0",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 84.6 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 84.0 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 59.3",
         "Vals Index: 68.28%",
         "LiveBench 2.0: 83.3"
@@ -290,7 +290,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 76.4,
+          "benchLeaderIndex": 75.9,
           "aaIndexV51": 45.92
         },
         {
@@ -298,7 +298,7 @@
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 73.9,
+          "benchLeaderIndex": 73.6,
           "aaIndexV51": 49.07
         },
         {
@@ -306,7 +306,7 @@
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 83.0,
+          "benchLeaderIndex": 82.5,
           "aaIndexV51": 54.25
         },
         {
@@ -314,7 +314,7 @@
           "labelIt": "Extra-Alto",
           "isDefault": true,
           "isBest": false,
-          "benchLeaderIndex": 84.6,
+          "benchLeaderIndex": 84.0,
           "aaIndexV51": 57.4
         },
         {
@@ -322,11 +322,11 @@
           "labelIt": "Max",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 80.6,
+          "benchLeaderIndex": 80.4,
           "aaIndexV51": 59.31
         }
       ],
-      "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 11 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -345,10 +345,10 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 8.0,
       "outputPricePer1M": 40.0,
-      "outputTokensPerSec": 50.7,
-      "ttftSeconds": 2.33,
+      "outputTokensPerSec": 47.7,
+      "ttftSeconds": 2.63,
       "scores": {
-        "benchleader": 81.1,
+        "benchleader": 80.7,
         "hle_diamond": 74.6,
         "terminal_bench": 66.67,
         "terminal_bench_science": 82.86,
@@ -365,8 +365,8 @@
           "providerName": "OpenAI API",
           "inputPricePer1M": 8.0,
           "outputPricePer1M": 40.0,
-          "outputTokensPerSec": 50.7,
-          "ttftSeconds": 2.33,
+          "outputTokensPerSec": 47.7,
+          "ttftSeconds": 2.63,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -374,16 +374,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 8.0,
           "outputPricePer1M": 40.0,
-          "outputTokensPerSec": 50.7,
-          "ttftSeconds": 2.33,
+          "outputTokensPerSec": 47.7,
+          "ttftSeconds": 2.63,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 61.5 · BL: 81.1",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 61.5 · BL: 80.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 81.1 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 80.7 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 61.5",
         "Vals Index: 71.74%",
         "LiveBench 2.0: 86.3"
@@ -399,7 +399,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 67.8,
+          "benchLeaderIndex": 67.4,
           "aaIndexV51": 38.63
         },
         {
@@ -407,7 +407,7 @@
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 78.0,
+          "benchLeaderIndex": 77.6,
           "aaIndexV51": 53.68
         },
         {
@@ -415,7 +415,7 @@
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 80.3,
+          "benchLeaderIndex": 79.8,
           "aaIndexV51": 57.64
         },
         {
@@ -423,7 +423,7 @@
           "labelIt": "Extra-Alto",
           "isDefault": true,
           "isBest": false,
-          "benchLeaderIndex": 81.1,
+          "benchLeaderIndex": 80.7,
           "aaIndexV51": 58.93
         },
         {
@@ -431,11 +431,11 @@
           "labelIt": "Max",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 80.7,
+          "benchLeaderIndex": 80.6,
           "aaIndexV51": 61.46
         }
       ],
-      "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 11 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -454,10 +454,10 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 3.0,
       "outputPricePer1M": 15.0,
-      "outputTokensPerSec": 115.7,
-      "ttftSeconds": 3.71,
+      "outputTokensPerSec": 115.8,
+      "ttftSeconds": 3.85,
       "scores": {
-        "benchleader": 80.6,
+        "benchleader": 80.1,
         "hle_diamond": 71.3,
         "terminal_bench": 65.15,
         "terminal_bench_science": 71.9,
@@ -474,8 +474,8 @@
           "providerName": "Google API",
           "inputPricePer1M": 3.0,
           "outputPricePer1M": 15.0,
-          "outputTokensPerSec": 115.7,
-          "ttftSeconds": 3.71,
+          "outputTokensPerSec": 115.8,
+          "ttftSeconds": 3.85,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -483,16 +483,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 3.0,
           "outputPricePer1M": 15.0,
-          "outputTokensPerSec": 115.7,
-          "ttftSeconds": 3.71,
+          "outputTokensPerSec": 115.8,
+          "ttftSeconds": 3.85,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 59.4 · BL: 80.6",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 59.4 · BL: 80.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 80.6 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 80.1 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 59.4",
         "Vals Index: 69.76%",
         "LiveBench 2.0: 86.9"
@@ -522,7 +522,7 @@
           "labelIt": "Alto",
           "isDefault": true,
           "isBest": false,
-          "benchLeaderIndex": 80.6,
+          "benchLeaderIndex": 80.1,
           "aaIndexV51": 56.83
         },
         {
@@ -530,11 +530,11 @@
           "labelIt": "Extra-Alto",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 78.5,
+          "benchLeaderIndex": 78.4,
           "aaIndexV51": 59.39
         }
       ],
-      "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 11 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -553,10 +553,10 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 4.0,
       "outputPricePer1M": 20.0,
-      "outputTokensPerSec": 70.1,
-      "ttftSeconds": 6.17,
+      "outputTokensPerSec": 77.1,
+      "ttftSeconds": 6.44,
       "scores": {
-        "benchleader": 77.3,
+        "benchleader": 77.2,
         "lmarena": 1530.8,
         "hle_diamond": 69.1,
         "livebench": 83.64,
@@ -572,8 +572,8 @@
           "providerName": "Google API",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 70.1,
-          "ttftSeconds": 6.17,
+          "outputTokensPerSec": 77.1,
+          "ttftSeconds": 6.44,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -581,16 +581,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 70.1,
-          "ttftSeconds": 6.17,
+          "outputTokensPerSec": 77.1,
+          "ttftSeconds": 6.44,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 55.3 · BL: 77.3",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 55.3 · BL: 77.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 77.3 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 77.2 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 55.3",
         "Vals Index: 69.27%",
         "LiveBench 2.0: 83.6"
@@ -606,7 +606,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 70.3,
+          "benchLeaderIndex": 69.8,
           "aaIndexV51": 50.29
         },
         {
@@ -614,7 +614,7 @@
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 75.7,
+          "benchLeaderIndex": 75.3,
           "aaIndexV51": 53.47
         },
         {
@@ -622,11 +622,11 @@
           "labelIt": "Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 77.3,
+          "benchLeaderIndex": 77.2,
           "aaIndexV51": 55.32
         }
       ],
-      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 10 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -645,10 +645,10 @@
       "maxOutputTokens": 65536,
       "inputPricePer1M": 1.5,
       "outputPricePer1M": 7.5,
-      "outputTokensPerSec": 219.5,
-      "ttftSeconds": 2.2,
+      "outputTokensPerSec": 225.3,
+      "ttftSeconds": 2.18,
       "scores": {
-        "benchleader": 75.2,
+        "benchleader": 75.0,
         "lmarena": 1496.2,
         "hle_diamond": 64.7,
         "livebench": 83.06,
@@ -664,8 +664,8 @@
           "providerName": "Google API",
           "inputPricePer1M": 1.5,
           "outputPricePer1M": 7.5,
-          "outputTokensPerSec": 219.5,
-          "ttftSeconds": 2.2,
+          "outputTokensPerSec": 225.3,
+          "ttftSeconds": 2.18,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -673,16 +673,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.5,
           "outputPricePer1M": 7.5,
-          "outputTokensPerSec": 219.5,
-          "ttftSeconds": 2.2,
+          "outputTokensPerSec": 225.3,
+          "ttftSeconds": 2.18,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 55.3 · BL: 75.2",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 55.3 · BL: 75.0",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 75.2 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 75.0 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 55.3",
         "Vals Index: 63.55%",
         "LiveBench 2.0: 83.1"
@@ -726,11 +726,11 @@
           "labelIt": "Extra-Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 75.2,
+          "benchLeaderIndex": 75.0,
           "aaIndexV51": 55.31
         }
       ],
-      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 10 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -749,10 +749,10 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 1.5,
       "outputPricePer1M": 7.5,
-      "outputTokensPerSec": 191.5,
+      "outputTokensPerSec": 192.7,
       "ttftSeconds": 2.14,
       "scores": {
-        "benchleader": 74.9,
+        "benchleader": 74.5,
         "hle_diamond": 58.8,
         "terminal_bench": 56.06,
         "terminal_bench_science": 55.24,
@@ -768,7 +768,7 @@
           "providerName": "Google API",
           "inputPricePer1M": 1.5,
           "outputPricePer1M": 7.5,
-          "outputTokensPerSec": 191.5,
+          "outputTokensPerSec": 192.7,
           "ttftSeconds": 2.14,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -777,16 +777,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.5,
           "outputPricePer1M": 7.5,
-          "outputTokensPerSec": 191.5,
+          "outputTokensPerSec": 192.7,
           "ttftSeconds": 2.14,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 50.9 · BL: 74.9",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 50.9 · BL: 74.5",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 74.9 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 74.5 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 50.9",
         "Vals Index: 67.30%",
         "LiveBench 2.0: 77.7"
@@ -802,7 +802,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 58.5,
+          "benchLeaderIndex": 58.0,
           "aaIndexV51": 22.03
         },
         {
@@ -810,7 +810,7 @@
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 69.1,
+          "benchLeaderIndex": 68.5,
           "aaIndexV51": 36.39
         },
         {
@@ -818,7 +818,7 @@
           "labelIt": "Alto",
           "isDefault": true,
           "isBest": false,
-          "benchLeaderIndex": 74.9,
+          "benchLeaderIndex": 74.5,
           "aaIndexV51": 47.27
         },
         {
@@ -826,11 +826,11 @@
           "labelIt": "Extra-Alto",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 72.6,
+          "benchLeaderIndex": 72.5,
           "aaIndexV51": 50.89
         }
       ],
-      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 10 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -849,28 +849,28 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 2.0,
       "outputPricePer1M": 10.0,
-      "outputTokensPerSec": 77.1,
-      "ttftSeconds": 1.14,
+      "outputTokensPerSec": 79.1,
+      "ttftSeconds": 1.18,
       "scores": {
-        "benchleader": 74.3,
+        "benchleader": 74.0,
         "hle_diamond": 64.0,
-        "terminal_bench_science": 67.62,
+        "lmarena": 1464.9,
+        "livebench": 82.17,
         "terminal_bench": 60.1,
+        "terminal_bench_science": 67.62,
         "aa_intel": 53.81,
         "vals_index": 65.0,
         "vals_science": 60.62,
-        "livebench": 82.17,
         "livebench_reasoning": 90.6,
-        "livebench_coding": 77.8,
-        "lmarena": 1464.9
+        "livebench_coding": 77.8
       },
       "providers": [
         {
           "providerName": "OpenAI API",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 10.0,
-          "outputTokensPerSec": 77.1,
-          "ttftSeconds": 1.14,
+          "outputTokensPerSec": 79.1,
+          "ttftSeconds": 1.18,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -878,16 +878,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 10.0,
-          "outputTokensPerSec": 77.1,
-          "ttftSeconds": 1.14,
+          "outputTokensPerSec": 79.1,
+          "ttftSeconds": 1.18,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 53.8 · BL: 74.3",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 53.8 · BL: 74.0",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 74.3 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 74.0 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 53.8",
         "Vals Index: 65.00%",
         "LiveBench 2.0: 82.2"
@@ -903,7 +903,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 66.0,
+          "benchLeaderIndex": 65.6,
           "aaIndexV51": 35.91
         },
         {
@@ -911,15 +911,15 @@
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 73.9,
+          "benchLeaderIndex": 73.4,
           "aaIndexV51": 47.89
         },
         {
           "level": "high",
           "labelIt": "Alto",
-          "isDefault": true,
+          "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 74.3,
+          "benchLeaderIndex": 73.9,
           "aaIndexV51": 51.06
         },
         {
@@ -927,19 +927,19 @@
           "labelIt": "Extra-Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 73.4,
+          "benchLeaderIndex": 73.0,
           "aaIndexV51": 51.79
         },
         {
           "level": "max",
           "labelIt": "Max",
-          "isDefault": false,
+          "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 74.1,
+          "benchLeaderIndex": 74.0,
           "aaIndexV51": 53.81
         }
       ],
-      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 11 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -958,8 +958,8 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 4.0,
       "outputPricePer1M": 20.0,
-      "outputTokensPerSec": 66.9,
-      "ttftSeconds": 4.65,
+      "outputTokensPerSec": 71.5,
+      "ttftSeconds": 4.51,
       "scores": {
         "benchleader": 71.1,
         "lmarena": 1523.3,
@@ -974,8 +974,8 @@
           "providerName": "Google API",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 66.9,
-          "ttftSeconds": 4.65,
+          "outputTokensPerSec": 71.5,
+          "ttftSeconds": 4.51,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -983,16 +983,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 66.9,
-          "ttftSeconds": 4.65,
+          "outputTokensPerSec": 71.5,
+          "ttftSeconds": 4.51,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
       "bestForTag": "BenchLeader 71.1",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 71.1 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 71.1 (aggiornato al 2027-01-01)",
         "LMArena Text Elo: 1523"
       ],
       "caveatsIt": [],
@@ -1006,7 +1006,7 @@
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 70.6
+          "benchLeaderIndex": 70.4
         },
         {
           "level": "high",
@@ -1016,7 +1016,7 @@
           "benchLeaderIndex": 71.1
         }
       ],
-      "statusNoteIt": "Feed automatico · 7 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 7 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -1035,10 +1035,10 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 1.0,
       "outputPricePer1M": 5.0,
-      "outputTokensPerSec": 73.0,
-      "ttftSeconds": 1.35,
+      "outputTokensPerSec": 71.2,
+      "ttftSeconds": 1.26,
       "scores": {
-        "benchleader": 69.5,
+        "benchleader": 69.3,
         "lmarena": 1474.2,
         "hle_diamond": 47.3,
         "livebench": 79.6,
@@ -1054,8 +1054,8 @@
           "providerName": "OpenAI API",
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 5.0,
-          "outputTokensPerSec": 73.0,
-          "ttftSeconds": 1.35,
+          "outputTokensPerSec": 71.2,
+          "ttftSeconds": 1.26,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -1063,16 +1063,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 5.0,
-          "outputTokensPerSec": 73.0,
-          "ttftSeconds": 1.35,
+          "outputTokensPerSec": 71.2,
+          "ttftSeconds": 1.26,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 47.1 · BL: 69.5",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 47.1 · BL: 69.3",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 69.5 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 69.3 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 47.1",
         "Vals Index: 59.84%",
         "LiveBench 2.0: 79.6"
@@ -1088,7 +1088,7 @@
           "labelIt": "Nessuno",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 56.7,
+          "benchLeaderIndex": 56.4,
           "aaIndexV51": 28.26
         },
         {
@@ -1096,7 +1096,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 62.2,
+          "benchLeaderIndex": 61.9,
           "aaIndexV51": 25.02
         },
         {
@@ -1104,7 +1104,7 @@
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 66.4,
+          "benchLeaderIndex": 66.2,
           "aaIndexV51": 33.7
         },
         {
@@ -1112,7 +1112,7 @@
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 67.6,
+          "benchLeaderIndex": 67.3,
           "aaIndexV51": 37.93
         },
         {
@@ -1120,7 +1120,7 @@
           "labelIt": "Extra-Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 66.4,
+          "benchLeaderIndex": 66.1,
           "aaIndexV51": 41.07
         },
         {
@@ -1128,11 +1128,11 @@
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 69.5,
+          "benchLeaderIndex": 69.3,
           "aaIndexV51": 47.06
         }
       ],
-      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 10 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -1149,12 +1149,12 @@
       "multimodal": true,
       "contextWindowTokens": 1048576,
       "maxOutputTokens": 65536,
-      "inputPricePer1M": 0.75,
-      "outputPricePer1M": 3.75,
-      "outputTokensPerSec": 115.4,
+      "inputPricePer1M": 1.5,
+      "outputPricePer1M": 7.5,
+      "outputTokensPerSec": 114.1,
       "ttftSeconds": 2.25,
       "scores": {
-        "benchleader": 67.0,
+        "benchleader": 66.9,
         "hle_diamond": 33.1,
         "terminal_bench": 19.7,
         "terminal_bench_science": 10.48,
@@ -1166,27 +1166,27 @@
       "providers": [
         {
           "providerName": "Google API",
-          "inputPricePer1M": 0.75,
-          "outputPricePer1M": 3.75,
-          "outputTokensPerSec": 115.4,
+          "inputPricePer1M": 1.5,
+          "outputPricePer1M": 7.5,
+          "outputTokensPerSec": 114.1,
           "ttftSeconds": 2.25,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
         {
           "providerName": "OpenRouter",
-          "inputPricePer1M": 0.75,
-          "outputPricePer1M": 3.75,
-          "outputTokensPerSec": 115.4,
+          "inputPricePer1M": 1.5,
+          "outputPricePer1M": 7.5,
+          "outputTokensPerSec": 114.1,
           "ttftSeconds": 2.25,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 67.0",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 66.9",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 67.0 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 66.9 (aggiornato al 2027-01-01)",
         "LMArena Text Elo: 1498"
       ],
       "caveatsIt": [],
@@ -1200,7 +1200,7 @@
           "labelIt": "Medio",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 67.0
+          "benchLeaderIndex": 66.9
         },
         {
           "level": "high",
@@ -1210,7 +1210,7 @@
           "benchLeaderIndex": 64.8
         }
       ],
-      "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 8 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -1229,10 +1229,10 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 2.0,
       "outputPricePer1M": 10.0,
-      "outputTokensPerSec": 36.2,
-      "ttftSeconds": 0.76,
+      "outputTokensPerSec": 37.4,
+      "ttftSeconds": 0.64,
       "scores": {
-        "benchleader": 66.8,
+        "benchleader": 66.7,
         "lmarena": 1481.1,
         "hle_diamond": 37.3,
         "livebench": 70.6,
@@ -1249,8 +1249,8 @@
           "providerName": "Moonshot AI API",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 10.0,
-          "outputTokensPerSec": 36.2,
-          "ttftSeconds": 0.76,
+          "outputTokensPerSec": 37.4,
+          "ttftSeconds": 0.64,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -1258,16 +1258,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 10.0,
-          "outputTokensPerSec": 36.2,
-          "ttftSeconds": 0.76,
+          "outputTokensPerSec": 37.4,
+          "ttftSeconds": 0.64,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 43.2 · BL: 66.8",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 43.2 · BL: 66.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 66.8 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 66.7 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 43.2",
         "Vals Index: 61.15%",
         "LiveBench 2.0: 70.6"
@@ -1283,11 +1283,11 @@
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 66.8,
+          "benchLeaderIndex": 66.7,
           "aaIndexV51": 43.16
         }
       ],
-      "statusNoteIt": "Feed automatico · 11 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 11 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 2780.1,
@@ -1306,10 +1306,10 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 4.0,
       "outputPricePer1M": 20.0,
-      "outputTokensPerSec": 252.6,
-      "ttftSeconds": 1.9,
+      "outputTokensPerSec": 242.5,
+      "ttftSeconds": 1.58,
       "scores": {
-        "benchleader": 66.7,
+        "benchleader": 66.6,
         "lmarena": 1513.5,
         "hle_diamond": 39.0,
         "livebench": 67.77,
@@ -1317,8 +1317,8 @@
         "vals_index": 63.27,
         "vals_science": 39.12,
         "swe_pro": 90.2,
-        "terminal_bench": 53.54,
         "livebench_language": 82.93,
+        "terminal_bench": 39.39,
         "terminal_bench_science": 25.24
       },
       "providers": [
@@ -1326,8 +1326,8 @@
           "providerName": "Meta API",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 252.6,
-          "ttftSeconds": 1.9,
+          "outputTokensPerSec": 242.5,
+          "ttftSeconds": 1.58,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -1335,16 +1335,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 4.0,
           "outputPricePer1M": 20.0,
-          "outputTokensPerSec": 252.6,
-          "ttftSeconds": 1.9,
+          "outputTokensPerSec": 242.5,
+          "ttftSeconds": 1.58,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 40.3 · BL: 66.7",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 40.3 · BL: 66.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 66.7 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 66.6 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 40.3",
         "Vals Index: 63.27%",
         "LiveBench 2.0: 67.8"
@@ -1367,11 +1367,11 @@
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 66.7,
+          "benchLeaderIndex": 66.6,
           "aaIndexV51": 40.31
         }
       ],
-      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 9 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -1390,10 +1390,10 @@
       "maxOutputTokens": 524288,
       "inputPricePer1M": 0.8,
       "outputPricePer1M": 3.1,
-      "outputTokensPerSec": 79.4,
-      "ttftSeconds": 0.81,
+      "outputTokensPerSec": 78.5,
+      "ttftSeconds": 0.77,
       "scores": {
-        "benchleader": 66.4,
+        "benchleader": 66.1,
         "hle_diamond": 43.7,
         "livebench": 72.71,
         "terminal_bench": 58.59,
@@ -1409,8 +1409,8 @@
           "providerName": "MiniMax API",
           "inputPricePer1M": 0.8,
           "outputPricePer1M": 3.1,
-          "outputTokensPerSec": 79.4,
-          "ttftSeconds": 0.81,
+          "outputTokensPerSec": 78.5,
+          "ttftSeconds": 0.77,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -1418,16 +1418,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.8,
           "outputPricePer1M": 3.1,
-          "outputTokensPerSec": 79.4,
-          "ttftSeconds": 0.81,
+          "outputTokensPerSec": 78.5,
+          "ttftSeconds": 0.77,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 43.4 · BL: 66.4",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 43.4 · BL: 66.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 66.4 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 66.1 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 43.4",
         "Vals Index: 61.90%",
         "LiveBench 2.0: 72.7"
@@ -1443,7 +1443,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 56.4,
+          "benchLeaderIndex": 55.8,
           "aaIndexV51": 37.83
         },
         {
@@ -1451,11 +1451,11 @@
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 66.4,
+          "benchLeaderIndex": 66.1,
           "aaIndexV51": 43.39
         }
       ],
-      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 10 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -1474,10 +1474,10 @@
       "maxOutputTokens": 131072,
       "inputPricePer1M": 1.5,
       "outputPricePer1M": 4.5,
-      "outputTokensPerSec": 90.6,
-      "ttftSeconds": 1.26,
+      "outputTokensPerSec": 90.4,
+      "ttftSeconds": 1.29,
       "scores": {
-        "benchleader": 66.2,
+        "benchleader": 66.0,
         "hle_diamond": 44.9,
         "livebench": 73.44,
         "terminal_bench": 49.49,
@@ -1492,8 +1492,8 @@
           "providerName": "Alibaba API",
           "inputPricePer1M": 1.5,
           "outputPricePer1M": 4.5,
-          "outputTokensPerSec": 90.6,
-          "ttftSeconds": 1.26,
+          "outputTokensPerSec": 90.4,
+          "ttftSeconds": 1.29,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -1501,16 +1501,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.5,
           "outputPricePer1M": 4.5,
-          "outputTokensPerSec": 90.6,
-          "ttftSeconds": 1.26,
+          "outputTokensPerSec": 90.4,
+          "ttftSeconds": 1.29,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 39.4 · BL: 66.2",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 39.4 · BL: 66.0",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 66.2 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 66.0 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 39.4",
         "Vals Index: 62.50%",
         "LiveBench 2.0: 73.4"
@@ -1526,10 +1526,10 @@
           "labelIt": "Extra-Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 66.2
+          "benchLeaderIndex": 66.0
         }
       ],
-      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 9 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -1548,10 +1548,10 @@
       "maxOutputTokens": 393216,
       "inputPricePer1M": 0.3,
       "outputPricePer1M": 1.2,
-      "outputTokensPerSec": 223.8,
-      "ttftSeconds": 0.5,
+      "outputTokensPerSec": 223.3,
+      "ttftSeconds": 0.47,
       "scores": {
-        "benchleader": 64.7,
+        "benchleader": 64.5,
         "hle_diamond": 33.1,
         "livebench": 73.44,
         "terminal_bench": 55.56,
@@ -1566,8 +1566,8 @@
           "providerName": "DeepSeek API",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 223.8,
-          "ttftSeconds": 0.5,
+          "outputTokensPerSec": 223.3,
+          "ttftSeconds": 0.47,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -1575,16 +1575,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 223.8,
-          "ttftSeconds": 0.5,
+          "outputTokensPerSec": 223.3,
+          "ttftSeconds": 0.47,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 39.6 · BL: 64.7",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 39.6 · BL: 64.5",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 64.7 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 64.5 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 39.6",
         "Vals Index: 61.46%",
         "LiveBench 2.0: 73.4"
@@ -1600,7 +1600,7 @@
           "labelIt": "Nessuno",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 48.1,
+          "benchLeaderIndex": 47.6,
           "aaIndexV51": 25.32
         },
         {
@@ -1608,7 +1608,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 58.3,
+          "benchLeaderIndex": 57.8,
           "aaIndexV51": 35.37
         },
         {
@@ -1616,7 +1616,7 @@
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 58.9,
+          "benchLeaderIndex": 58.4,
           "aaIndexV51": 37.43
         },
         {
@@ -1624,14 +1624,86 @@
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 64.7,
+          "benchLeaderIndex": 64.5,
           "aaIndexV51": 39.57
         }
       ],
-      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 9 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": true,
       "totalParamsB": 763.2,
+      "activeParamsB": null
+    },
+    {
+      "id": "glm-5-3-flash",
+      "name": "GLM-5.3-Flash",
+      "creator": "Z.AI",
+      "family": "Z.AI",
+      "releaseDate": "26 Ago 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 0.15,
+      "outputPricePer1M": 0.5,
+      "outputTokensPerSec": 127.0,
+      "ttftSeconds": 0.49,
+      "scores": {
+        "benchleader": 64.2,
+        "lmarena": 1474.9,
+        "livebench_language": 77.31,
+        "livebench_reasoning": 77.6,
+        "livebench_coding": 63.4,
+        "livebench": 63.64,
+        "hle_diamond": 18.2,
+        "terminal_bench": 32.83
+      },
+      "providers": [
+        {
+          "providerName": "Z.AI API",
+          "inputPricePer1M": 0.15,
+          "outputPricePer1M": 0.5,
+          "outputTokensPerSec": 127.0,
+          "ttftSeconds": 0.49,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.15,
+          "outputPricePer1M": 0.5,
+          "outputTokensPerSec": 127.0,
+          "ttftSeconds": 0.49,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 64.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 64.2 (aggiornato al 2027-01-01)",
+        "LiveBench 2.0: 63.6",
+        "LMArena Text Elo: 1475"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "z-ai/glm-5.3-flash",
+      "aaSlug": "glm-5-3-flash",
+      "accentHex": 4279548070,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": false,
+          "isBest": true,
+          "benchLeaderIndex": 57.3
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 6 benchmark (2027-01-01)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false,
+      "totalParamsB": 321.3,
       "activeParamsB": null
     },
     {
@@ -1647,10 +1719,10 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 0.3,
       "outputPricePer1M": 1.2,
-      "outputTokensPerSec": 149.1,
-      "ttftSeconds": 1.59,
+      "outputTokensPerSec": 151.5,
+      "ttftSeconds": 1.4,
       "scores": {
-        "benchleader": 64.3,
+        "benchleader": 64.2,
         "lmarena": 1459.8,
         "hle_diamond": 39.3,
         "livebench": 74.39,
@@ -1665,8 +1737,8 @@
           "providerName": "Moonshot AI API",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 149.1,
-          "ttftSeconds": 1.59,
+          "outputTokensPerSec": 151.5,
+          "ttftSeconds": 1.4,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -1674,16 +1746,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 149.1,
-          "ttftSeconds": 1.59,
+          "outputTokensPerSec": 151.5,
+          "ttftSeconds": 1.4,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 43.6 · BL: 64.3",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 43.6 · BL: 64.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 64.3 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 64.2 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 43.6",
         "LiveBench 2.0: 74.4",
         "LMArena Text Elo: 1460"
@@ -1727,86 +1799,14 @@
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 64.3,
+          "benchLeaderIndex": 64.2,
           "aaIndexV51": 43.65
         }
       ],
-      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 9 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
-      "activeParamsB": null
-    },
-    {
-      "id": "glm-5-3-flash",
-      "name": "GLM-5.3-Flash",
-      "creator": "Z.AI",
-      "family": "Z.AI",
-      "releaseDate": "26 Ago 2026",
-      "openWeights": true,
-      "reasoningCapable": true,
-      "multimodal": true,
-      "contextWindowTokens": 1048576,
-      "maxOutputTokens": 943718,
-      "inputPricePer1M": 0.15,
-      "outputPricePer1M": 0.5,
-      "outputTokensPerSec": 124.0,
-      "ttftSeconds": 0.56,
-      "scores": {
-        "benchleader": 64.1,
-        "lmarena": 1474.9,
-        "livebench_language": 77.31,
-        "livebench_reasoning": 77.6,
-        "livebench_coding": 63.4,
-        "livebench": 63.64,
-        "hle_diamond": 18.2,
-        "terminal_bench": 32.83
-      },
-      "providers": [
-        {
-          "providerName": "Z.AI API",
-          "inputPricePer1M": 0.15,
-          "outputPricePer1M": 0.5,
-          "outputTokensPerSec": 124.0,
-          "ttftSeconds": 0.56,
-          "isOfficial": true,
-          "badge": "Ufficiale"
-        },
-        {
-          "providerName": "OpenRouter",
-          "inputPricePer1M": 0.15,
-          "outputPricePer1M": 0.5,
-          "outputTokensPerSec": 124.0,
-          "ttftSeconds": 0.56,
-          "isOfficial": false,
-          "badge": "Live"
-        }
-      ],
-      "bestForTag": "BenchLeader 64.1",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
-      "strengthsIt": [
-        "BenchLeader Index v1.9: 64.1 (aggiornato al 2026-12-31)",
-        "LiveBench 2.0: 63.6",
-        "LMArena Text Elo: 1475"
-      ],
-      "caveatsIt": [],
-      "openRouterId": "z-ai/glm-5.3-flash",
-      "aaSlug": "glm-5-3-flash",
-      "accentHex": 4279548070,
-      "tier": "Flash",
-      "reasoningLevels": [
-        {
-          "level": "max",
-          "labelIt": "Max",
-          "isDefault": false,
-          "isBest": true,
-          "benchLeaderIndex": 57.4
-        }
-      ],
-      "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-31)",
-      "isAutoDiscovered": false,
-      "isCheckpoint": false,
-      "totalParamsB": 321.3,
       "activeParamsB": null
     },
     {
@@ -1822,10 +1822,10 @@
       "maxOutputTokens": 450000,
       "inputPricePer1M": 2.0,
       "outputPricePer1M": 6.0,
-      "outputTokensPerSec": 70.1,
-      "ttftSeconds": 1.08,
+      "outputTokensPerSec": 68.4,
+      "ttftSeconds": 1.05,
       "scores": {
-        "benchleader": 63.5,
+        "benchleader": 63.2,
         "hle_diamond": 23.6,
         "terminal_bench": 25.76,
         "terminal_bench_science": 11.43,
@@ -1841,8 +1841,8 @@
           "providerName": "xAI API",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 6.0,
-          "outputTokensPerSec": 70.1,
-          "ttftSeconds": 1.08,
+          "outputTokensPerSec": 68.4,
+          "ttftSeconds": 1.05,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -1850,16 +1850,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 6.0,
-          "outputTokensPerSec": 70.1,
-          "ttftSeconds": 1.08,
+          "outputTokensPerSec": 68.4,
+          "ttftSeconds": 1.05,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 33.7 · BL: 63.5",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 33.7 · BL: 63.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 63.5 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 63.2 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 33.7",
         "LiveBench 2.0: 67.1"
       ],
@@ -1874,7 +1874,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 60.5,
+          "benchLeaderIndex": 60.2,
           "aaIndexV51": 27.88
         },
         {
@@ -1882,7 +1882,7 @@
           "labelIt": "Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 63.5,
+          "benchLeaderIndex": 63.2,
           "aaIndexV51": 33.69
         },
         {
@@ -1893,7 +1893,7 @@
           "benchLeaderIndex": 60.6
         }
       ],
-      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 9 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -1912,10 +1912,10 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 1.0,
       "outputPricePer1M": 2.7,
-      "outputTokensPerSec": 165.0,
-      "ttftSeconds": 0.26,
+      "outputTokensPerSec": 164.3,
+      "ttftSeconds": 0.5,
       "scores": {
-        "benchleader": 63.2,
+        "benchleader": 62.8,
         "hle_diamond": 43.5,
         "terminal_bench": 45.45,
         "terminal_bench_science": 22.86,
@@ -1926,8 +1926,8 @@
           "providerName": "StepFun API",
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 2.7,
-          "outputTokensPerSec": 165.0,
-          "ttftSeconds": 0.26,
+          "outputTokensPerSec": 164.3,
+          "ttftSeconds": 0.5,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -1935,16 +1935,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 2.7,
-          "outputTokensPerSec": 165.0,
-          "ttftSeconds": 0.26,
+          "outputTokensPerSec": 164.3,
+          "ttftSeconds": 0.5,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 36.5 · BL: 63.2",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 36.5 · BL: 62.8",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 63.2 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 62.8 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 36.5"
       ],
       "caveatsIt": [],
@@ -1953,112 +1953,7 @@
       "accentHex": 4284704497,
       "tier": "Frontier",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-31)",
-      "isAutoDiscovered": false,
-      "isCheckpoint": false,
-      "totalParamsB": null,
-      "activeParamsB": null
-    },
-    {
-      "id": "claude-haiku-5-5",
-      "name": "Claude Haiku 5.5",
-      "creator": "Anthropic",
-      "family": "Anthropic",
-      "releaseDate": "7 Ott 2026",
-      "openWeights": false,
-      "reasoningCapable": true,
-      "multimodal": true,
-      "contextWindowTokens": 1000000,
-      "maxOutputTokens": 128000,
-      "inputPricePer1M": 0.1,
-      "outputPricePer1M": 0.5,
-      "outputTokensPerSec": 252.9,
-      "ttftSeconds": 1.21,
-      "scores": {
-        "benchleader": 62.8,
-        "hle_diamond": 29.6,
-        "livebench": 69.39,
-        "terminal_bench": 34.34,
-        "vals_science": 38.98,
-        "swe_pro": 52.94,
-        "livebench_reasoning": 82.4,
-        "livebench_coding": 68.8,
-        "terminal_bench_science": 18.1,
-        "aa_intel": 31.21,
-        "lmarena": 1423.4
-      },
-      "providers": [
-        {
-          "providerName": "Anthropic API",
-          "inputPricePer1M": 0.1,
-          "outputPricePer1M": 0.5,
-          "outputTokensPerSec": 252.9,
-          "ttftSeconds": 1.21,
-          "isOfficial": true,
-          "badge": "Ufficiale"
-        },
-        {
-          "providerName": "OpenRouter",
-          "inputPricePer1M": 0.1,
-          "outputPricePer1M": 0.5,
-          "outputTokensPerSec": 252.9,
-          "ttftSeconds": 1.21,
-          "isOfficial": false,
-          "badge": "Live"
-        }
-      ],
-      "bestForTag": "BenchLeader 62.8",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
-      "strengthsIt": [
-        "BenchLeader Index v1.9: 62.8 (aggiornato al 2026-12-31)",
-        "LiveBench 2.0: 69.4"
-      ],
-      "caveatsIt": [],
-      "openRouterId": "anthropic/claude-haiku-5.5",
-      "aaSlug": "claude-haiku-5-5",
-      "accentHex": 4292441862,
-      "tier": "Flash",
-      "reasoningLevels": [
-        {
-          "level": "low",
-          "labelIt": "Basso",
-          "isDefault": false,
-          "isBest": false,
-          "benchLeaderIndex": 52.3,
-          "aaIndexV51": 17.17
-        },
-        {
-          "level": "medium",
-          "labelIt": "Medio",
-          "isDefault": false,
-          "isBest": false,
-          "benchLeaderIndex": 54.9,
-          "aaIndexV51": 22.1
-        },
-        {
-          "level": "high",
-          "labelIt": "Alto",
-          "isDefault": false,
-          "isBest": false,
-          "benchLeaderIndex": 59.6
-        },
-        {
-          "level": "xhigh",
-          "labelIt": "Extra-Alto",
-          "isDefault": false,
-          "isBest": true,
-          "benchLeaderIndex": 61.7,
-          "aaIndexV51": 31.21
-        },
-        {
-          "level": "max",
-          "labelIt": "Max",
-          "isDefault": true,
-          "isBest": false,
-          "benchLeaderIndex": 62.8
-        }
-      ],
-      "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 5 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -2077,10 +1972,10 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 1.4,
       "outputPricePer1M": 4.4,
-      "outputTokensPerSec": 110.7,
-      "ttftSeconds": 0.44,
+      "outputTokensPerSec": 107.2,
+      "ttftSeconds": 0.42,
       "scores": {
-        "benchleader": 62.8,
+        "benchleader": 62.7,
         "hle_diamond": 36.9,
         "livebench": 69.34,
         "terminal_bench": 46.46,
@@ -2094,8 +1989,8 @@
           "providerName": "Z.AI API",
           "inputPricePer1M": 1.4,
           "outputPricePer1M": 4.4,
-          "outputTokensPerSec": 110.7,
-          "ttftSeconds": 0.44,
+          "outputTokensPerSec": 107.2,
+          "ttftSeconds": 0.42,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -2103,16 +1998,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.4,
           "outputPricePer1M": 4.4,
-          "outputTokensPerSec": 110.7,
-          "ttftSeconds": 0.44,
+          "outputTokensPerSec": 107.2,
+          "ttftSeconds": 0.42,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 37.2 · BL: 62.8",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 37.2 · BL: 62.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 62.8 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 62.7 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 37.2",
         "LiveBench 2.0: 69.3"
       ],
@@ -2127,7 +2022,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 53.4,
+          "benchLeaderIndex": 53.0,
           "aaIndexV51": 26.55
         },
         {
@@ -2135,83 +2030,119 @@
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 62.8,
+          "benchLeaderIndex": 62.7,
           "aaIndexV51": 37.17
         }
       ],
-      "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 8 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 754.0,
       "activeParamsB": null
     },
     {
-      "id": "hy4",
-      "name": "Hy4",
-      "creator": "Tencent",
-      "family": "Tencent",
-      "releaseDate": "4 Nov 2026",
-      "openWeights": true,
+      "id": "claude-haiku-5-5",
+      "name": "Claude Haiku 5.5",
+      "creator": "Anthropic",
+      "family": "Anthropic",
+      "releaseDate": "7 Ott 2026",
+      "openWeights": false,
       "reasoningCapable": true,
       "multimodal": true,
-      "contextWindowTokens": 1048576,
-      "maxOutputTokens": 65536,
-      "inputPricePer1M": 0.834,
-      "outputPricePer1M": 2.501,
-      "outputTokensPerSec": 91.2,
-      "ttftSeconds": 3.1,
+      "contextWindowTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "inputPricePer1M": 0.1,
+      "outputPricePer1M": 0.5,
+      "outputTokensPerSec": 255.2,
+      "ttftSeconds": 1.18,
       "scores": {
-        "benchleader": 62.5,
-        "hle_diamond": 32.7,
-        "terminal_bench": 37.88,
-        "terminal_bench_science": 12.86,
-        "aa_intel": 32.22
+        "benchleader": 62.6,
+        "hle_diamond": 29.6,
+        "livebench": 69.39,
+        "terminal_bench": 34.34,
+        "vals_science": 38.98,
+        "swe_pro": 52.94,
+        "livebench_reasoning": 82.4,
+        "livebench_coding": 68.8,
+        "terminal_bench_science": 18.1,
+        "aa_intel": 31.21,
+        "lmarena": 1423.4
       },
       "providers": [
         {
-          "providerName": "Tencent API",
-          "inputPricePer1M": 0.834,
-          "outputPricePer1M": 2.501,
-          "outputTokensPerSec": 91.2,
-          "ttftSeconds": 3.1,
+          "providerName": "Anthropic API",
+          "inputPricePer1M": 0.1,
+          "outputPricePer1M": 0.5,
+          "outputTokensPerSec": 255.2,
+          "ttftSeconds": 1.18,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
         {
           "providerName": "OpenRouter",
-          "inputPricePer1M": 0.834,
-          "outputPricePer1M": 2.501,
-          "outputTokensPerSec": 91.2,
-          "ttftSeconds": 3.1,
+          "inputPricePer1M": 0.1,
+          "outputPricePer1M": 0.5,
+          "outputTokensPerSec": 255.2,
+          "ttftSeconds": 1.18,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 32.2 · BL: 62.5",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 62.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 62.5 (aggiornato al 2026-12-31)",
-        "AA Intelligence Index v5.1: 32.2"
+        "BenchLeader Index v1.9: 62.6 (aggiornato al 2027-01-01)",
+        "LiveBench 2.0: 69.4"
       ],
       "caveatsIt": [],
-      "openRouterId": "tencent/hy4",
-      "aaSlug": "hy4",
-      "accentHex": 4283385573,
-      "tier": "Open",
+      "openRouterId": "anthropic/claude-haiku-5.5",
+      "aaSlug": "claude-haiku-5-5",
+      "accentHex": 4292441862,
+      "tier": "Flash",
       "reasoningLevels": [
+        {
+          "level": "low",
+          "labelIt": "Basso",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 52.0,
+          "aaIndexV51": 17.17
+        },
+        {
+          "level": "medium",
+          "labelIt": "Medio",
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 54.5,
+          "aaIndexV51": 22.1
+        },
         {
           "level": "high",
           "labelIt": "Alto",
-          "isDefault": true,
+          "isDefault": false,
+          "isBest": false,
+          "benchLeaderIndex": 59.4
+        },
+        {
+          "level": "xhigh",
+          "labelIt": "Extra-Alto",
+          "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 62.5,
-          "aaIndexV51": 32.22
+          "benchLeaderIndex": 61.4,
+          "aaIndexV51": 31.21
+        },
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": false,
+          "benchLeaderIndex": 62.6
         }
       ],
-      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 8 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
-      "totalParamsB": 774.4,
+      "totalParamsB": null,
       "activeParamsB": null
     },
     {
@@ -2227,10 +2158,10 @@
       "maxOutputTokens": 262144,
       "inputPricePer1M": 0.21,
       "outputPricePer1M": 0.6,
-      "outputTokensPerSec": 179.2,
-      "ttftSeconds": 0.68,
+      "outputTokensPerSec": 217.2,
+      "ttftSeconds": 0.66,
       "scores": {
-        "benchleader": 62.4,
+        "benchleader": 62.3,
         "hle_diamond": 32.7,
         "lmarena": 1441.4,
         "livebench": 72.97,
@@ -2246,8 +2177,8 @@
           "providerName": "Mistral AI API",
           "inputPricePer1M": 0.21,
           "outputPricePer1M": 0.6,
-          "outputTokensPerSec": 179.2,
-          "ttftSeconds": 0.68,
+          "outputTokensPerSec": 217.2,
+          "ttftSeconds": 0.66,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -2255,16 +2186,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.21,
           "outputPricePer1M": 0.6,
-          "outputTokensPerSec": 179.2,
-          "ttftSeconds": 0.68,
+          "outputTokensPerSec": 217.2,
+          "ttftSeconds": 0.66,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 36.7 · BL: 62.4",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 36.7 · BL: 62.3",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 62.4 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 62.3 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 36.7",
         "Vals Index: 60.25%",
         "LiveBench 2.0: 73.0"
@@ -2280,14 +2211,83 @@
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 62.4
+          "benchLeaderIndex": 62.3
         }
       ],
-      "statusNoteIt": "Feed automatico · 10 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 10 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 422.0,
       "activeParamsB": 24.0
+    },
+    {
+      "id": "hy4",
+      "name": "Hy4",
+      "creator": "Tencent",
+      "family": "Tencent",
+      "releaseDate": "4 Nov 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 65536,
+      "inputPricePer1M": 0.834,
+      "outputPricePer1M": 2.501,
+      "outputTokensPerSec": 97.5,
+      "ttftSeconds": 3.34,
+      "scores": {
+        "benchleader": 62.1,
+        "hle_diamond": 32.7,
+        "terminal_bench": 37.88,
+        "terminal_bench_science": 12.86,
+        "aa_intel": 32.22
+      },
+      "providers": [
+        {
+          "providerName": "Tencent API",
+          "inputPricePer1M": 0.834,
+          "outputPricePer1M": 2.501,
+          "outputTokensPerSec": 97.5,
+          "ttftSeconds": 3.34,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.834,
+          "outputPricePer1M": 2.501,
+          "outputTokensPerSec": 97.5,
+          "ttftSeconds": 3.34,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "AA v5.1: 32.2 · BL: 62.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 62.1 (aggiornato al 2027-01-01)",
+        "AA Intelligence Index v5.1: 32.2"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "tencent/hy4",
+      "aaSlug": "hy4",
+      "accentHex": 4283385573,
+      "tier": "Open",
+      "reasoningLevels": [
+        {
+          "level": "high",
+          "labelIt": "Alto",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 62.1,
+          "aaIndexV51": 32.22
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 5 benchmark (2027-01-01)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false,
+      "totalParamsB": 774.4,
+      "activeParamsB": null
     },
     {
       "id": "inkling-2-small",
@@ -2302,10 +2302,10 @@
       "maxOutputTokens": 40960,
       "inputPricePer1M": 0.3,
       "outputPricePer1M": 1.0,
-      "outputTokensPerSec": 126.2,
-      "ttftSeconds": 0.35,
+      "outputTokensPerSec": 122.5,
+      "ttftSeconds": 0.44,
       "scores": {
-        "benchleader": 62.0,
+        "benchleader": 61.8,
         "hle_diamond": 28.7,
         "livebench": 65.06,
         "terminal_bench": 14.14,
@@ -2320,8 +2320,8 @@
           "providerName": "Thinking Machines API",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.0,
-          "outputTokensPerSec": 126.2,
-          "ttftSeconds": 0.35,
+          "outputTokensPerSec": 122.5,
+          "ttftSeconds": 0.44,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -2329,16 +2329,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.0,
-          "outputTokensPerSec": 126.2,
-          "ttftSeconds": 0.35,
+          "outputTokensPerSec": 122.5,
+          "ttftSeconds": 0.44,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 62.0",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 61.8",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 62.0 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 61.8 (aggiornato al 2027-01-01)",
         "LiveBench 2.0: 65.1"
       ],
       "caveatsIt": [],
@@ -2352,10 +2352,10 @@
           "labelIt": "Extra-Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 62.0
+          "benchLeaderIndex": 61.8
         }
       ],
-      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 9 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 594.1,
@@ -2374,10 +2374,10 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 0.07,
       "outputPricePer1M": 0.35,
-      "outputTokensPerSec": 285.9,
-      "ttftSeconds": 1.73,
+      "outputTokensPerSec": 281.8,
+      "ttftSeconds": 1.67,
       "scores": {
-        "benchleader": 61.9,
+        "benchleader": 61.7,
         "hle_diamond": 30.0,
         "livebench": 70.4,
         "terminal_bench": 54.04,
@@ -2392,8 +2392,8 @@
           "providerName": "Meta API",
           "inputPricePer1M": 0.07,
           "outputPricePer1M": 0.35,
-          "outputTokensPerSec": 285.9,
-          "ttftSeconds": 1.73,
+          "outputTokensPerSec": 281.8,
+          "ttftSeconds": 1.67,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -2401,16 +2401,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.07,
           "outputPricePer1M": 0.35,
-          "outputTokensPerSec": 285.9,
-          "ttftSeconds": 1.73,
+          "outputTokensPerSec": 281.8,
+          "ttftSeconds": 1.67,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 37.4 · BL: 61.9",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 37.4 · BL: 61.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 61.9 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 61.7 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 37.4",
         "Vals Index: 61.72%",
         "LiveBench 2.0: 70.4"
@@ -2433,7 +2433,7 @@
           "labelIt": "Extra-Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 61.9,
+          "benchLeaderIndex": 61.4,
           "aaIndexV51": 35.7
         },
         {
@@ -2441,11 +2441,11 @@
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 61.9,
+          "benchLeaderIndex": 61.7,
           "aaIndexV51": 37.37
         }
       ],
-      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 9 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -2464,8 +2464,8 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 1.4,
       "outputPricePer1M": 4.4,
-      "outputTokensPerSec": 86.6,
-      "ttftSeconds": 0.38,
+      "outputTokensPerSec": 93.0,
+      "ttftSeconds": 0.37,
       "scores": {
         "benchleader": 61.5,
         "lmarena": 1481.8,
@@ -2479,8 +2479,8 @@
           "providerName": "Z.AI API",
           "inputPricePer1M": 1.4,
           "outputPricePer1M": 4.4,
-          "outputTokensPerSec": 86.6,
-          "ttftSeconds": 0.38,
+          "outputTokensPerSec": 93.0,
+          "ttftSeconds": 0.37,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -2488,16 +2488,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.4,
           "outputPricePer1M": 4.4,
-          "outputTokensPerSec": 86.6,
-          "ttftSeconds": 0.38,
+          "outputTokensPerSec": 93.0,
+          "ttftSeconds": 0.37,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
       "bestForTag": "BenchLeader 61.5",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 61.5 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 61.5 (aggiornato al 2027-01-01)",
         "LMArena Text Elo: 1482"
       ],
       "caveatsIt": [],
@@ -2514,7 +2514,73 @@
           "benchLeaderIndex": 61.5
         }
       ],
-      "statusNoteIt": "Feed automatico · 4 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 4 benchmark (2027-01-01)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false,
+      "totalParamsB": 753.3,
+      "activeParamsB": null
+    },
+    {
+      "id": "glm-5-2",
+      "name": "GLM-5.2",
+      "creator": "Z.AI",
+      "family": "Z.AI",
+      "releaseDate": "16 Giu 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": false,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 943718,
+      "inputPricePer1M": 1.4,
+      "outputPricePer1M": 4.4,
+      "outputTokensPerSec": 97.5,
+      "ttftSeconds": 0.52,
+      "scores": {
+        "benchleader": 60.9,
+        "lmarena": 1475.5,
+        "hle_diamond": 17.7
+      },
+      "providers": [
+        {
+          "providerName": "Z.AI API",
+          "inputPricePer1M": 1.4,
+          "outputPricePer1M": 4.4,
+          "outputTokensPerSec": 97.5,
+          "ttftSeconds": 0.52,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 1.4,
+          "outputPricePer1M": 4.4,
+          "outputTokensPerSec": 97.5,
+          "ttftSeconds": 0.52,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 60.9",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 60.9 (aggiornato al 2027-01-01)",
+        "LMArena Text Elo: 1476"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "z-ai/glm-5.2",
+      "aaSlug": "glm-5-2",
+      "accentHex": 4279548070,
+      "tier": "Open",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 60.9
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 3 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 753.3,
@@ -2533,10 +2599,10 @@
       "maxOutputTokens": 131072,
       "inputPricePer1M": 0.435,
       "outputPricePer1M": 0.87,
-      "outputTokensPerSec": 208.5,
-      "ttftSeconds": 1.63,
+      "outputTokensPerSec": 176.4,
+      "ttftSeconds": 1.43,
       "scores": {
-        "benchleader": 61.1,
+        "benchleader": 60.9,
         "lmarena": 1480.7,
         "hle_diamond": 15.2,
         "livebench_reasoning": 79.6,
@@ -2548,8 +2614,8 @@
           "providerName": "Xiaomi API",
           "inputPricePer1M": 0.435,
           "outputPricePer1M": 0.87,
-          "outputTokensPerSec": 208.5,
-          "ttftSeconds": 1.63,
+          "outputTokensPerSec": 176.4,
+          "ttftSeconds": 1.43,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -2557,16 +2623,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.435,
           "outputPricePer1M": 0.87,
-          "outputTokensPerSec": 208.5,
-          "ttftSeconds": 1.63,
+          "outputTokensPerSec": 176.4,
+          "ttftSeconds": 1.43,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 61.1",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 60.9",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 61.1 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 60.9 (aggiornato al 2027-01-01)",
         "LiveBench 2.0: 66.6",
         "LMArena Text Elo: 1481"
       ],
@@ -2576,76 +2642,10 @@
       "accentHex": 4283385573,
       "tier": "Open",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 6 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 1024.2,
-      "activeParamsB": null
-    },
-    {
-      "id": "glm-5-2",
-      "name": "GLM-5.2",
-      "creator": "Z.AI",
-      "family": "Z.AI",
-      "releaseDate": "16 Giu 2026",
-      "openWeights": true,
-      "reasoningCapable": true,
-      "multimodal": false,
-      "contextWindowTokens": 1048576,
-      "maxOutputTokens": 943718,
-      "inputPricePer1M": 1.4,
-      "outputPricePer1M": 4.4,
-      "outputTokensPerSec": 100.1,
-      "ttftSeconds": 0.45,
-      "scores": {
-        "benchleader": 60.9,
-        "lmarena": 1475.5,
-        "hle_diamond": 17.7
-      },
-      "providers": [
-        {
-          "providerName": "Z.AI API",
-          "inputPricePer1M": 1.4,
-          "outputPricePer1M": 4.4,
-          "outputTokensPerSec": 100.1,
-          "ttftSeconds": 0.45,
-          "isOfficial": true,
-          "badge": "Ufficiale"
-        },
-        {
-          "providerName": "OpenRouter",
-          "inputPricePer1M": 1.4,
-          "outputPricePer1M": 4.4,
-          "outputTokensPerSec": 100.1,
-          "ttftSeconds": 0.45,
-          "isOfficial": false,
-          "badge": "Live"
-        }
-      ],
-      "bestForTag": "BenchLeader 60.9",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
-      "strengthsIt": [
-        "BenchLeader Index v1.9: 60.9 (aggiornato al 2026-12-31)",
-        "LMArena Text Elo: 1476"
-      ],
-      "caveatsIt": [],
-      "openRouterId": "z-ai/glm-5.2",
-      "aaSlug": "glm-5-2",
-      "accentHex": 4279548070,
-      "tier": "Open",
-      "reasoningLevels": [
-        {
-          "level": "max",
-          "labelIt": "Max",
-          "isDefault": true,
-          "isBest": true,
-          "benchLeaderIndex": 60.9
-        }
-      ],
-      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-31)",
-      "isAutoDiscovered": false,
-      "isCheckpoint": false,
-      "totalParamsB": 753.3,
       "activeParamsB": null
     },
     {
@@ -2661,10 +2661,10 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.15,
       "outputPricePer1M": 0.47,
-      "outputTokensPerSec": 87.1,
+      "outputTokensPerSec": 86.7,
       "ttftSeconds": 0.0,
       "scores": {
-        "benchleader": 60.0,
+        "benchleader": 59.8,
         "hle_diamond": 16.3,
         "terminal_bench": 24.24,
         "terminal_bench_science": 7.14,
@@ -2675,16 +2675,16 @@
           "providerName": "Alibaba API",
           "inputPricePer1M": 0.15,
           "outputPricePer1M": 0.47,
-          "outputTokensPerSec": 87.1,
+          "outputTokensPerSec": 86.7,
           "ttftSeconds": 0.0,
           "isOfficial": true,
           "badge": "Ufficiale"
         }
       ],
-      "bestForTag": "BenchLeader 60.0",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 59.8",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 60.0 (aggiornato al 2026-12-31)"
+        "BenchLeader Index v1.9: 59.8 (aggiornato al 2027-01-01)"
       ],
       "caveatsIt": [],
       "openRouterId": null,
@@ -2692,7 +2692,7 @@
       "accentHex": 4286331629,
       "tier": "Flash",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 5 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -2711,10 +2711,10 @@
       "maxOutputTokens": 131072,
       "inputPricePer1M": 1.0,
       "outputPricePer1M": 3.0,
-      "outputTokensPerSec": 328.4,
+      "outputTokensPerSec": 327.6,
       "ttftSeconds": 0.4,
       "scores": {
-        "benchleader": 59.9,
+        "benchleader": 59.7,
         "hle_diamond": 20.5,
         "livebench": 71.82,
         "terminal_bench": 50.0,
@@ -2729,7 +2729,7 @@
           "providerName": "Amazon API",
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 3.0,
-          "outputTokensPerSec": 328.4,
+          "outputTokensPerSec": 327.6,
           "ttftSeconds": 0.4,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -2738,16 +2738,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 3.0,
-          "outputTokensPerSec": 328.4,
+          "outputTokensPerSec": 327.6,
           "ttftSeconds": 0.4,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 59.9",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 59.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 59.9 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 59.7 (aggiornato al 2027-01-01)",
         "Vals Index: 57.48%",
         "LiveBench 2.0: 71.8"
       ],
@@ -2757,7 +2757,7 @@
       "accentHex": 4294286859,
       "tier": "Open",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 9 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 1100.0,
@@ -2776,10 +2776,10 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 1.0,
       "outputPricePer1M": 2.7,
-      "outputTokensPerSec": 177.7,
+      "outputTokensPerSec": 178.2,
       "ttftSeconds": 0.0,
       "scores": {
-        "benchleader": 59.7,
+        "benchleader": 59.6,
         "lmarena": 1448.4,
         "hle_diamond": 24.3,
         "terminal_bench": 33.84
@@ -2789,16 +2789,16 @@
           "providerName": "StepFun API",
           "inputPricePer1M": 1.0,
           "outputPricePer1M": 2.7,
-          "outputTokensPerSec": 177.7,
+          "outputTokensPerSec": 178.2,
           "ttftSeconds": 0.0,
           "isOfficial": true,
           "badge": "Ufficiale"
         }
       ],
-      "bestForTag": "BenchLeader 59.7",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 59.6",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 59.7 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 59.6 (aggiornato al 2027-01-01)",
         "LMArena Text Elo: 1448"
       ],
       "caveatsIt": [],
@@ -2807,7 +2807,7 @@
       "accentHex": 4284704497,
       "tier": "Open",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 4 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 4 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": true,
       "totalParamsB": null,
@@ -2826,10 +2826,10 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 1.32,
       "outputPricePer1M": 3.96,
-      "outputTokensPerSec": 74.6,
-      "ttftSeconds": 0.88,
+      "outputTokensPerSec": 72.3,
+      "ttftSeconds": 0.89,
       "scores": {
-        "benchleader": 59.0,
+        "benchleader": 58.9,
         "hle_diamond": 20.5,
         "terminal_bench": 14.14,
         "livebench_language": 82.07,
@@ -2841,8 +2841,8 @@
           "providerName": "DeepSeek API",
           "inputPricePer1M": 1.32,
           "outputPricePer1M": 3.96,
-          "outputTokensPerSec": 74.6,
-          "ttftSeconds": 0.88,
+          "outputTokensPerSec": 72.3,
+          "ttftSeconds": 0.89,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -2850,16 +2850,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.32,
           "outputPricePer1M": 3.96,
-          "outputTokensPerSec": 74.6,
-          "ttftSeconds": 0.88,
+          "outputTokensPerSec": 72.3,
+          "ttftSeconds": 0.89,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 59.0",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 58.9",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 59.0 (aggiornato al 2026-12-31)"
+        "BenchLeader Index v1.9: 58.9 (aggiornato al 2027-01-01)"
       ],
       "caveatsIt": [],
       "openRouterId": "deepseek/deepseek-v4-pro",
@@ -2872,24 +2872,24 @@
           "labelIt": "Nessuno",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 44.1
+          "benchLeaderIndex": 43.9
         },
         {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 58.7
+          "benchLeaderIndex": 58.5
         },
         {
           "level": "max",
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 59.0
+          "benchLeaderIndex": 58.9
         }
       ],
-      "statusNoteIt": "Feed automatico · 4 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 4 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 1598.8,
@@ -2908,8 +2908,8 @@
       "maxOutputTokens": 128000,
       "inputPricePer1M": 0.1,
       "outputPricePer1M": 0.5,
-      "outputTokensPerSec": 143.0,
-      "ttftSeconds": 1.39,
+      "outputTokensPerSec": 142.7,
+      "ttftSeconds": 1.36,
       "scores": {
         "benchleader": 58.8,
         "lmarena": 1440.7,
@@ -2926,8 +2926,8 @@
           "providerName": "OpenAI API",
           "inputPricePer1M": 0.1,
           "outputPricePer1M": 0.5,
-          "outputTokensPerSec": 143.0,
-          "ttftSeconds": 1.39,
+          "outputTokensPerSec": 142.7,
+          "ttftSeconds": 1.36,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -2935,16 +2935,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.1,
           "outputPricePer1M": 0.5,
-          "outputTokensPerSec": 143.0,
-          "ttftSeconds": 1.39,
+          "outputTokensPerSec": 142.7,
+          "ttftSeconds": 1.36,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
       "bestForTag": "BenchLeader 58.8",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 58.8 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 58.8 (aggiornato al 2027-01-01)",
         "LiveBench 2.0: 61.8",
         "LMArena Text Elo: 1441"
       ],
@@ -2959,7 +2959,7 @@
           "labelIt": "Nessuno",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 42.8,
+          "benchLeaderIndex": 42.5,
           "aaIndexV51": 9.0
         },
         {
@@ -2967,7 +2967,7 @@
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 50.4,
+          "benchLeaderIndex": 50.2,
           "aaIndexV51": 8.92
         },
         {
@@ -2975,7 +2975,7 @@
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 54.7,
+          "benchLeaderIndex": 54.5,
           "aaIndexV51": 16.28
         },
         {
@@ -2983,7 +2983,7 @@
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 55.9,
+          "benchLeaderIndex": 55.6,
           "aaIndexV51": 18.77
         },
         {
@@ -2991,7 +2991,7 @@
           "labelIt": "Extra-Alto",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 57.2,
+          "benchLeaderIndex": 56.9,
           "aaIndexV51": 20.57
         },
         {
@@ -3002,7 +3002,7 @@
           "benchLeaderIndex": 58.8
         }
       ],
-      "statusNoteIt": "Feed automatico · 6 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 6 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -3021,7 +3021,7 @@
       "maxOutputTokens": 235929,
       "inputPricePer1M": 0.5,
       "outputPricePer1M": 3.0,
-      "outputTokensPerSec": 128.0,
+      "outputTokensPerSec": 119.0,
       "ttftSeconds": 0.43,
       "scores": {
         "benchleader": 58.8,
@@ -3036,7 +3036,7 @@
           "providerName": "Alibaba API",
           "inputPricePer1M": 0.5,
           "outputPricePer1M": 3.0,
-          "outputTokensPerSec": 128.0,
+          "outputTokensPerSec": 119.0,
           "ttftSeconds": 0.43,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -3045,16 +3045,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.5,
           "outputPricePer1M": 3.0,
-          "outputTokensPerSec": 128.0,
+          "outputTokensPerSec": 119.0,
           "ttftSeconds": 0.43,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
       "bestForTag": "BenchLeader 58.8",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 58.8 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 58.8 (aggiornato al 2027-01-01)",
         "LMArena Text Elo: 1435"
       ],
       "caveatsIt": [],
@@ -3068,31 +3068,31 @@
           "labelIt": "Nessuno",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 48.5
+          "benchLeaderIndex": 48.4
         },
         {
           "level": "low",
           "labelIt": "Basso",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 53.2
+          "benchLeaderIndex": 53.0
         },
         {
           "level": "medium",
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 54.8
+          "benchLeaderIndex": 54.6
         },
         {
           "level": "xhigh",
           "labelIt": "Extra-Alto",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 56.5
+          "benchLeaderIndex": 56.4
         }
       ],
-      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 3 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 27.0,
@@ -3111,12 +3111,12 @@
       "maxOutputTokens": 262144,
       "inputPricePer1M": 0.105,
       "outputPricePer1M": 0.3,
-      "outputTokensPerSec": 289.9,
-      "ttftSeconds": 0.62,
+      "outputTokensPerSec": 316.3,
+      "ttftSeconds": 0.54,
       "scores": {
-        "benchleader": 58.5,
-        "hle_diamond": 24.6,
+        "benchleader": 58.4,
         "lmarena": 1418.8,
+        "hle_diamond": 24.6,
         "livebench": 67.5,
         "terminal_bench": 33.84,
         "terminal_bench_science": 19.05,
@@ -3129,8 +3129,8 @@
           "providerName": "Mistral AI API",
           "inputPricePer1M": 0.105,
           "outputPricePer1M": 0.3,
-          "outputTokensPerSec": 289.9,
-          "ttftSeconds": 0.62,
+          "outputTokensPerSec": 316.3,
+          "ttftSeconds": 0.54,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -3138,16 +3138,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.105,
           "outputPricePer1M": 0.3,
-          "outputTokensPerSec": 289.9,
-          "ttftSeconds": 0.62,
+          "outputTokensPerSec": 316.3,
+          "ttftSeconds": 0.54,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 58.5",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 58.4",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 58.5 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 58.4 (aggiornato al 2027-01-01)",
         "Vals Index: 58.87%",
         "LiveBench 2.0: 67.5",
         "LMArena Text Elo: 1419"
@@ -3163,10 +3163,10 @@
           "labelIt": "Max",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 58.5
+          "benchLeaderIndex": 58.4
         }
       ],
-      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 9 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 95.0,
@@ -3185,7 +3185,7 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.14,
       "outputPricePer1M": 0.58,
-      "outputTokensPerSec": 111.0,
+      "outputTokensPerSec": 118.9,
       "ttftSeconds": 0.0,
       "scores": {
         "benchleader": 58.2,
@@ -3198,16 +3198,16 @@
           "providerName": "Tencent API",
           "inputPricePer1M": 0.14,
           "outputPricePer1M": 0.58,
-          "outputTokensPerSec": 111.0,
+          "outputTokensPerSec": 118.9,
           "ttftSeconds": 0.0,
           "isOfficial": true,
           "badge": "Ufficiale"
         }
       ],
       "bestForTag": "BenchLeader 58.2",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 58.2 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 58.2 (aggiornato al 2027-01-01)",
         "LMArena Text Elo: 1456"
       ],
       "caveatsIt": [],
@@ -3216,7 +3216,7 @@
       "accentHex": 4283385573,
       "tier": "Open",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 4 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 4 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -3235,10 +3235,10 @@
       "maxOutputTokens": 943718,
       "inputPricePer1M": 0.3,
       "outputPricePer1M": 1.2,
-      "outputTokensPerSec": 201.9,
+      "outputTokensPerSec": 186.6,
       "ttftSeconds": 0.32,
       "scores": {
-        "benchleader": 58.0,
+        "benchleader": 57.9,
         "lmarena": 1449.7,
         "hle_diamond": 24.7,
         "livebench": 64.67,
@@ -3252,7 +3252,7 @@
           "providerName": "Meta API",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 201.9,
+          "outputTokensPerSec": 186.6,
           "ttftSeconds": 0.32,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -3261,16 +3261,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 201.9,
+          "outputTokensPerSec": 186.6,
           "ttftSeconds": 0.32,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 58.0",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 57.9",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 58.0 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 57.9 (aggiornato al 2027-01-01)",
         "LiveBench 2.0: 64.7",
         "LMArena Text Elo: 1450"
       ],
@@ -3285,13 +3285,71 @@
           "labelIt": "Extra-Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 58.0
+          "benchLeaderIndex": 57.9
         }
       ],
-      "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 8 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 30.0,
+      "activeParamsB": null
+    },
+    {
+      "id": "mimo-v2-6-flash",
+      "name": "MiMo-V2.6-Flash",
+      "creator": "Xiaomi",
+      "family": "Xiaomi",
+      "releaseDate": "21 Set 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 131072,
+      "inputPricePer1M": 0.14,
+      "outputPricePer1M": 0.28,
+      "outputTokensPerSec": 72.6,
+      "ttftSeconds": 1.75,
+      "scores": {
+        "benchleader": 57.7,
+        "lmarena": 1450.2,
+        "hle_diamond": 13.7
+      },
+      "providers": [
+        {
+          "providerName": "Xiaomi API",
+          "inputPricePer1M": 0.14,
+          "outputPricePer1M": 0.28,
+          "outputTokensPerSec": 72.6,
+          "ttftSeconds": 1.75,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.14,
+          "outputPricePer1M": 0.28,
+          "outputTokensPerSec": 72.6,
+          "ttftSeconds": 1.75,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 57.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 57.7 (aggiornato al 2027-01-01)",
+        "LMArena Text Elo: 1450"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "xiaomi/mimo-v2.6-flash",
+      "aaSlug": "mimo-v2-6-flash",
+      "accentHex": 4283385573,
+      "tier": "Flash",
+      "reasoningLevels": [],
+      "statusNoteIt": "Feed automatico · 3 benchmark (2027-01-01)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false,
+      "totalParamsB": 310.8,
       "activeParamsB": null
     },
     {
@@ -3307,10 +3365,10 @@
       "maxOutputTokens": 900000,
       "inputPricePer1M": 2.0,
       "outputPricePer1M": 6.0,
-      "outputTokensPerSec": 41.1,
-      "ttftSeconds": 0.95,
+      "outputTokensPerSec": 41.2,
+      "ttftSeconds": 0.87,
       "scores": {
-        "benchleader": 57.9,
+        "benchleader": 57.7,
         "hle_diamond": 20.1,
         "terminal_bench": 11.11
       },
@@ -3319,8 +3377,8 @@
           "providerName": "Alibaba API",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 6.0,
-          "outputTokensPerSec": 41.1,
-          "ttftSeconds": 0.95,
+          "outputTokensPerSec": 41.2,
+          "ttftSeconds": 0.87,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -3328,16 +3386,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 2.0,
           "outputPricePer1M": 6.0,
-          "outputTokensPerSec": 41.1,
-          "ttftSeconds": 0.95,
+          "outputTokensPerSec": 41.2,
+          "ttftSeconds": 0.87,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 57.9",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 57.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 57.9 (aggiornato al 2026-12-31)"
+        "BenchLeader Index v1.9: 57.7 (aggiornato al 2027-01-01)"
       ],
       "caveatsIt": [],
       "openRouterId": "qwen/qwen3.8-2.4t-a95b",
@@ -3345,143 +3403,11 @@
       "accentHex": 4286331629,
       "tier": "Open",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 3 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 2400.0,
       "activeParamsB": 95.0
-    },
-    {
-      "id": "mimo-v2-6-flash",
-      "name": "MiMo-V2.6-Flash",
-      "creator": "Xiaomi",
-      "family": "Xiaomi",
-      "releaseDate": "21 Set 2026",
-      "openWeights": true,
-      "reasoningCapable": true,
-      "multimodal": true,
-      "contextWindowTokens": 1048576,
-      "maxOutputTokens": 131072,
-      "inputPricePer1M": 0.14,
-      "outputPricePer1M": 0.28,
-      "outputTokensPerSec": 62.4,
-      "ttftSeconds": 1.75,
-      "scores": {
-        "benchleader": 57.8,
-        "lmarena": 1450.2,
-        "hle_diamond": 13.7,
-        "terminal_bench": 23.74
-      },
-      "providers": [
-        {
-          "providerName": "Xiaomi API",
-          "inputPricePer1M": 0.14,
-          "outputPricePer1M": 0.28,
-          "outputTokensPerSec": 62.4,
-          "ttftSeconds": 1.75,
-          "isOfficial": true,
-          "badge": "Ufficiale"
-        },
-        {
-          "providerName": "OpenRouter",
-          "inputPricePer1M": 0.14,
-          "outputPricePer1M": 0.28,
-          "outputTokensPerSec": 62.4,
-          "ttftSeconds": 1.75,
-          "isOfficial": false,
-          "badge": "Live"
-        }
-      ],
-      "bestForTag": "BenchLeader 57.8",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
-      "strengthsIt": [
-        "BenchLeader Index v1.9: 57.8 (aggiornato al 2026-12-31)",
-        "LMArena Text Elo: 1450"
-      ],
-      "caveatsIt": [],
-      "openRouterId": "xiaomi/mimo-v2.6-flash",
-      "aaSlug": "mimo-v2-6-flash",
-      "accentHex": 4283385573,
-      "tier": "Flash",
-      "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 4 benchmark (2026-12-31)",
-      "isAutoDiscovered": false,
-      "isCheckpoint": false,
-      "totalParamsB": 310.8,
-      "activeParamsB": null
-    },
-    {
-      "id": "minimax-m3-1-flash",
-      "name": "MiniMax M3.1 Flash",
-      "creator": "MiniMax",
-      "family": "MiniMax",
-      "releaseDate": "19 Ott 2026",
-      "openWeights": true,
-      "reasoningCapable": true,
-      "multimodal": true,
-      "contextWindowTokens": 1048576,
-      "maxOutputTokens": 524288,
-      "inputPricePer1M": 0.15,
-      "outputPricePer1M": 0.6,
-      "outputTokensPerSec": 148.3,
-      "ttftSeconds": 0.98,
-      "scores": {
-        "benchleader": 57.7,
-        "hle_diamond": 28.1,
-        "livebench": 66.09,
-        "terminal_bench": 25.76,
-        "terminal_bench_science": 3.33,
-        "vals_index": 51.88,
-        "swe_pro": 84.31,
-        "livebench_reasoning": 82.9,
-        "livebench_coding": 53.7
-      },
-      "providers": [
-        {
-          "providerName": "MiniMax API",
-          "inputPricePer1M": 0.15,
-          "outputPricePer1M": 0.6,
-          "outputTokensPerSec": 148.3,
-          "ttftSeconds": 0.98,
-          "isOfficial": true,
-          "badge": "Ufficiale"
-        },
-        {
-          "providerName": "OpenRouter",
-          "inputPricePer1M": 0.15,
-          "outputPricePer1M": 0.6,
-          "outputTokensPerSec": 148.3,
-          "ttftSeconds": 0.98,
-          "isOfficial": false,
-          "badge": "Live"
-        }
-      ],
-      "bestForTag": "BenchLeader 57.7",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
-      "strengthsIt": [
-        "BenchLeader Index v1.9: 57.7 (aggiornato al 2026-12-31)",
-        "Vals Index: 51.88%",
-        "LiveBench 2.0: 66.1"
-      ],
-      "caveatsIt": [],
-      "openRouterId": "minimax/minimax-m3.1-flash",
-      "aaSlug": "minimax-m3-1-flash",
-      "accentHex": 4293675161,
-      "tier": "Flash",
-      "reasoningLevels": [
-        {
-          "level": "max",
-          "labelIt": "Max",
-          "isDefault": true,
-          "isBest": true,
-          "benchLeaderIndex": 57.7
-        }
-      ],
-      "statusNoteIt": "Feed automatico · 9 benchmark (2026-12-31)",
-      "isAutoDiscovered": false,
-      "isCheckpoint": false,
-      "totalParamsB": 427.1,
-      "activeParamsB": null
     },
     {
       "id": "gemma-4-31b",
@@ -3496,10 +3422,10 @@
       "maxOutputTokens": 16384,
       "inputPricePer1M": 0.175,
       "outputPricePer1M": 0.4,
-      "outputTokensPerSec": 121.0,
+      "outputTokensPerSec": 122.0,
       "ttftSeconds": 0.41,
       "scores": {
-        "benchleader": 57.4,
+        "benchleader": 57.5,
         "lmarena": 1452.2,
         "hle_diamond": 7.2
       },
@@ -3508,7 +3434,7 @@
           "providerName": "Google API",
           "inputPricePer1M": 0.175,
           "outputPricePer1M": 0.4,
-          "outputTokensPerSec": 121.0,
+          "outputTokensPerSec": 122.0,
           "ttftSeconds": 0.41,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -3517,16 +3443,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.175,
           "outputPricePer1M": 0.4,
-          "outputTokensPerSec": 121.0,
+          "outputTokensPerSec": 122.0,
           "ttftSeconds": 0.41,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 57.4",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 57.5",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 57.4 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 57.5 (aggiornato al 2027-01-01)",
         "LMArena Text Elo: 1452"
       ],
       "caveatsIt": [
@@ -3542,78 +3468,20 @@
           "labelIt": "Nessuno",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 47.6
+          "benchLeaderIndex": 47.7
         },
         {
           "level": "thinking",
           "labelIt": "Thinking",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 49.2
+          "benchLeaderIndex": 49.1
         }
       ],
-      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 2 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 31.0,
-      "activeParamsB": null
-    },
-    {
-      "id": "minimax-m3",
-      "name": "MiniMax M3",
-      "creator": "MiniMax",
-      "family": "MiniMax",
-      "releaseDate": "1 Giu 2026",
-      "openWeights": true,
-      "reasoningCapable": true,
-      "multimodal": true,
-      "contextWindowTokens": 1048576,
-      "maxOutputTokens": 512000,
-      "inputPricePer1M": 0.3,
-      "outputPricePer1M": 1.2,
-      "outputTokensPerSec": 150.1,
-      "ttftSeconds": 0.63,
-      "scores": {
-        "benchleader": 57.4,
-        "lmarena": 1431.9,
-        "hle_diamond": 16.0
-      },
-      "providers": [
-        {
-          "providerName": "MiniMax API",
-          "inputPricePer1M": 0.3,
-          "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 150.1,
-          "ttftSeconds": 0.63,
-          "isOfficial": true,
-          "badge": "Ufficiale"
-        },
-        {
-          "providerName": "OpenRouter",
-          "inputPricePer1M": 0.3,
-          "outputPricePer1M": 1.2,
-          "outputTokensPerSec": 150.1,
-          "ttftSeconds": 0.63,
-          "isOfficial": false,
-          "badge": "Live"
-        }
-      ],
-      "bestForTag": "BenchLeader 57.4",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
-      "strengthsIt": [
-        "BenchLeader Index v1.9: 57.4 (aggiornato al 2026-12-31)",
-        "LMArena Text Elo: 1432"
-      ],
-      "caveatsIt": [],
-      "openRouterId": "minimax/minimax-m3",
-      "aaSlug": "minimax-m3",
-      "accentHex": 4293675161,
-      "tier": "Flash",
-      "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-31)",
-      "isAutoDiscovered": false,
-      "isCheckpoint": false,
-      "totalParamsB": 427.0,
       "activeParamsB": null
     },
     {
@@ -3629,10 +3497,10 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.7,
       "outputPricePer1M": 2.1,
-      "outputTokensPerSec": 91.0,
-      "ttftSeconds": 0.91,
+      "outputTokensPerSec": 98.0,
+      "ttftSeconds": 0.94,
       "scores": {
-        "benchleader": 57.4,
+        "benchleader": 57.5,
         "lmarena": 1424.2,
         "hle_diamond": 17.3,
         "terminal_bench": 24.75,
@@ -3645,16 +3513,16 @@
           "providerName": "Mistral AI API",
           "inputPricePer1M": 0.7,
           "outputPricePer1M": 2.1,
-          "outputTokensPerSec": 91.0,
-          "ttftSeconds": 0.91,
+          "outputTokensPerSec": 98.0,
+          "ttftSeconds": 0.94,
           "isOfficial": true,
           "badge": "Ufficiale"
         }
       ],
-      "bestForTag": "BenchLeader 57.4",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 57.5",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 57.4 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 57.5 (aggiornato al 2027-01-01)",
         "LMArena Text Elo: 1424"
       ],
       "caveatsIt": [
@@ -3670,20 +3538,151 @@
           "labelIt": "Medio",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 50.1
+          "benchLeaderIndex": 49.7
         },
         {
           "level": "high",
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 53.3
+          "benchLeaderIndex": 53.0
         }
       ],
-      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 2 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": true,
       "totalParamsB": null,
+      "activeParamsB": null
+    },
+    {
+      "id": "minimax-m3",
+      "name": "MiniMax M3",
+      "creator": "MiniMax",
+      "family": "MiniMax",
+      "releaseDate": "1 Giu 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 512000,
+      "inputPricePer1M": 0.3,
+      "outputPricePer1M": 1.2,
+      "outputTokensPerSec": 139.6,
+      "ttftSeconds": 0.97,
+      "scores": {
+        "benchleader": 57.4,
+        "lmarena": 1431.9,
+        "hle_diamond": 16.0
+      },
+      "providers": [
+        {
+          "providerName": "MiniMax API",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 139.6,
+          "ttftSeconds": 0.97,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.3,
+          "outputPricePer1M": 1.2,
+          "outputTokensPerSec": 139.6,
+          "ttftSeconds": 0.97,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 57.4",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 57.4 (aggiornato al 2027-01-01)",
+        "LMArena Text Elo: 1432"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "minimax/minimax-m3",
+      "aaSlug": "minimax-m3",
+      "accentHex": 4293675161,
+      "tier": "Flash",
+      "reasoningLevels": [],
+      "statusNoteIt": "Feed automatico · 3 benchmark (2027-01-01)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false,
+      "totalParamsB": 427.0,
+      "activeParamsB": null
+    },
+    {
+      "id": "minimax-m3-1-flash",
+      "name": "MiniMax M3.1 Flash",
+      "creator": "MiniMax",
+      "family": "MiniMax",
+      "releaseDate": "19 Ott 2026",
+      "openWeights": true,
+      "reasoningCapable": true,
+      "multimodal": true,
+      "contextWindowTokens": 1048576,
+      "maxOutputTokens": 524288,
+      "inputPricePer1M": 0.15,
+      "outputPricePer1M": 0.6,
+      "outputTokensPerSec": 131.7,
+      "ttftSeconds": 1.01,
+      "scores": {
+        "benchleader": 57.4,
+        "hle_diamond": 28.1,
+        "livebench": 66.09,
+        "terminal_bench": 25.76,
+        "terminal_bench_science": 3.33,
+        "vals_index": 51.88,
+        "swe_pro": 84.31,
+        "livebench_reasoning": 82.9,
+        "livebench_coding": 53.7
+      },
+      "providers": [
+        {
+          "providerName": "MiniMax API",
+          "inputPricePer1M": 0.15,
+          "outputPricePer1M": 0.6,
+          "outputTokensPerSec": 131.7,
+          "ttftSeconds": 1.01,
+          "isOfficial": true,
+          "badge": "Ufficiale"
+        },
+        {
+          "providerName": "OpenRouter",
+          "inputPricePer1M": 0.15,
+          "outputPricePer1M": 0.6,
+          "outputTokensPerSec": 131.7,
+          "ttftSeconds": 1.01,
+          "isOfficial": false,
+          "badge": "Live"
+        }
+      ],
+      "bestForTag": "BenchLeader 57.4",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
+      "strengthsIt": [
+        "BenchLeader Index v1.9: 57.4 (aggiornato al 2027-01-01)",
+        "Vals Index: 51.88%",
+        "LiveBench 2.0: 66.1"
+      ],
+      "caveatsIt": [],
+      "openRouterId": "minimax/minimax-m3.1-flash",
+      "aaSlug": "minimax-m3-1-flash",
+      "accentHex": 4293675161,
+      "tier": "Flash",
+      "reasoningLevels": [
+        {
+          "level": "max",
+          "labelIt": "Max",
+          "isDefault": true,
+          "isBest": true,
+          "benchLeaderIndex": 57.4
+        }
+      ],
+      "statusNoteIt": "Feed automatico · 9 benchmark (2027-01-01)",
+      "isAutoDiscovered": false,
+      "isCheckpoint": false,
+      "totalParamsB": 427.1,
       "activeParamsB": null
     },
     {
@@ -3702,7 +3701,7 @@
       "outputTokensPerSec": 0.0,
       "ttftSeconds": 0.0,
       "scores": {
-        "benchleader": 57.3,
+        "benchleader": 56.9,
         "hle_diamond": 17.2,
         "terminal_bench": 33.33,
         "terminal_bench_science": 4.29
@@ -3718,10 +3717,10 @@
           "badge": "Ufficiale"
         }
       ],
-      "bestForTag": "BenchLeader 57.3",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 56.9",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 57.3 (aggiornato al 2026-12-31)"
+        "BenchLeader Index v1.9: 56.9 (aggiornato al 2027-01-01)"
       ],
       "caveatsIt": [],
       "openRouterId": null,
@@ -3729,7 +3728,7 @@
       "accentHex": 4283385573,
       "tier": "Flash",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 4 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 4 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": true,
       "totalParamsB": null,
@@ -3748,10 +3747,10 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.1,
       "outputPricePer1M": 0.3,
-      "outputTokensPerSec": 153.8,
+      "outputTokensPerSec": 159.8,
       "ttftSeconds": 0.0,
       "scores": {
-        "benchleader": 56.5,
+        "benchleader": 56.3,
         "hle_diamond": 16.8,
         "terminal_bench": 10.61,
         "terminal_bench_science": 3.81
@@ -3761,16 +3760,16 @@
           "providerName": "Sapiens AI API",
           "inputPricePer1M": 0.1,
           "outputPricePer1M": 0.3,
-          "outputTokensPerSec": 153.8,
+          "outputTokensPerSec": 159.8,
           "ttftSeconds": 0.0,
           "isOfficial": true,
           "badge": "Ufficiale"
         }
       ],
-      "bestForTag": "BenchLeader 56.5",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 56.3",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 56.5 (aggiornato al 2026-12-31)"
+        "BenchLeader Index v1.9: 56.3 (aggiornato al 2027-01-01)"
       ],
       "caveatsIt": [],
       "openRouterId": null,
@@ -3778,7 +3777,7 @@
       "accentHex": 4283385573,
       "tier": "Open",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 4 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 4 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -3797,7 +3796,7 @@
       "maxOutputTokens": 235929,
       "inputPricePer1M": 0.95,
       "outputPricePer1M": 4.0,
-      "outputTokensPerSec": 71.5,
+      "outputTokensPerSec": 68.9,
       "ttftSeconds": 0.55,
       "scores": {
         "benchleader": 56.1,
@@ -3810,7 +3809,7 @@
           "providerName": "Moonshot AI API",
           "inputPricePer1M": 0.95,
           "outputPricePer1M": 4.0,
-          "outputTokensPerSec": 71.5,
+          "outputTokensPerSec": 68.9,
           "ttftSeconds": 0.55,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -3819,16 +3818,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.95,
           "outputPricePer1M": 4.0,
-          "outputTokensPerSec": 71.5,
+          "outputTokensPerSec": 68.9,
           "ttftSeconds": 0.55,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
       "bestForTag": "BenchLeader 56.1",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 56.1 (aggiornato al 2026-12-31)"
+        "BenchLeader Index v1.9: 56.1 (aggiornato al 2027-01-01)"
       ],
       "caveatsIt": [],
       "openRouterId": "moonshotai/kimi-k2.7-code",
@@ -3836,7 +3835,7 @@
       "accentHex": 4287323382,
       "tier": "Open",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 4 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 4 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 1026.9,
@@ -3855,10 +3854,10 @@
       "maxOutputTokens": 65536,
       "inputPricePer1M": 0.3,
       "outputPricePer1M": 2.5,
-      "outputTokensPerSec": 134.0,
+      "outputTokensPerSec": 136.0,
       "ttftSeconds": 0.62,
       "scores": {
-        "benchleader": 55.1,
+        "benchleader": 55.2,
         "lmarena": 1455.4,
         "hle_diamond": 9.9,
         "terminal_bench": 1.01
@@ -3868,7 +3867,7 @@
           "providerName": "Google API",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 2.5,
-          "outputTokensPerSec": 134.0,
+          "outputTokensPerSec": 136.0,
           "ttftSeconds": 0.62,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -3877,16 +3876,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 2.5,
-          "outputTokensPerSec": 134.0,
+          "outputTokensPerSec": 136.0,
           "ttftSeconds": 0.62,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 55.1",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 55.2",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 55.1 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 55.2 (aggiornato al 2027-01-01)",
         "LMArena Text Elo: 1455"
       ],
       "caveatsIt": [
@@ -3902,10 +3901,10 @@
           "labelIt": "Alto",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 52.1
+          "benchLeaderIndex": 52.0
         }
       ],
-      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 2 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -3924,10 +3923,10 @@
       "maxOutputTokens": 921600,
       "inputPricePer1M": 0.28,
       "outputPricePer1M": 1.13,
-      "outputTokensPerSec": 215.9,
-      "ttftSeconds": 0.88,
+      "outputTokensPerSec": 212.5,
+      "ttftSeconds": 0.76,
       "scores": {
-        "benchleader": 55.0,
+        "benchleader": 54.5,
         "hle_diamond": 22.5,
         "terminal_bench": 30.3,
         "terminal_bench_science": 13.33,
@@ -3938,8 +3937,8 @@
           "providerName": "Baidu API",
           "inputPricePer1M": 0.28,
           "outputPricePer1M": 1.13,
-          "outputTokensPerSec": 215.9,
-          "ttftSeconds": 0.88,
+          "outputTokensPerSec": 212.5,
+          "ttftSeconds": 0.76,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -3947,16 +3946,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.28,
           "outputPricePer1M": 1.13,
-          "outputTokensPerSec": 215.9,
-          "ttftSeconds": 0.88,
+          "outputTokensPerSec": 212.5,
+          "ttftSeconds": 0.76,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 28.9 · BL: 55.0",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 28.9 · BL: 54.5",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 55.0 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 54.5 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 28.9"
       ],
       "caveatsIt": [],
@@ -3970,10 +3969,10 @@
           "labelIt": "Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 55.0
+          "benchLeaderIndex": 54.5
         }
       ],
-      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 5 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 299.6,
@@ -3992,10 +3991,10 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.0,
       "outputPricePer1M": 0.0,
-      "outputTokensPerSec": 130.1,
+      "outputTokensPerSec": 145.5,
       "ttftSeconds": 0.0,
       "scores": {
-        "benchleader": 54.6,
+        "benchleader": 54.3,
         "hle_diamond": 10.2,
         "terminal_bench": 1.52
       },
@@ -4004,16 +4003,16 @@
           "providerName": "MBZUAI API",
           "inputPricePer1M": 0.0,
           "outputPricePer1M": 0.0,
-          "outputTokensPerSec": 130.1,
+          "outputTokensPerSec": 145.5,
           "ttftSeconds": 0.0,
           "isOfficial": true,
           "badge": "Ufficiale"
         }
       ],
-      "bestForTag": "BenchLeader 54.6",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 54.3",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 54.6 (aggiornato al 2026-12-31)"
+        "BenchLeader Index v1.9: 54.3 (aggiornato al 2027-01-01)"
       ],
       "caveatsIt": [],
       "openRouterId": null,
@@ -4026,10 +4025,10 @@
           "labelIt": "Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 54.6
+          "benchLeaderIndex": 54.3
         }
       ],
-      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 3 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 375.0,
@@ -4048,10 +4047,10 @@
       "maxOutputTokens": 262144,
       "inputPricePer1M": 1.2,
       "outputPricePer1M": 5.0,
-      "outputTokensPerSec": 131.1,
-      "ttftSeconds": 0.43,
+      "outputTokensPerSec": 122.7,
+      "ttftSeconds": 0.46,
       "scores": {
-        "benchleader": 54.2,
+        "benchleader": 54.1,
         "hle_diamond": 10.6,
         "terminal_bench": 1.52,
         "livebench_language": 73.46,
@@ -4062,8 +4061,8 @@
           "providerName": "Thinking Machines API",
           "inputPricePer1M": 1.2,
           "outputPricePer1M": 5.0,
-          "outputTokensPerSec": 131.1,
-          "ttftSeconds": 0.43,
+          "outputTokensPerSec": 122.7,
+          "ttftSeconds": 0.46,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -4071,16 +4070,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 1.2,
           "outputPricePer1M": 5.0,
-          "outputTokensPerSec": 131.1,
-          "ttftSeconds": 0.43,
+          "outputTokensPerSec": 122.7,
+          "ttftSeconds": 0.46,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 54.2",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 54.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 54.2 (aggiornato al 2026-12-31)"
+        "BenchLeader Index v1.9: 54.1 (aggiornato al 2027-01-01)"
       ],
       "caveatsIt": [],
       "openRouterId": "thinkingmachines/inkling",
@@ -4093,10 +4092,10 @@
           "labelIt": "Extra-Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 54.2
+          "benchLeaderIndex": 54.1
         }
       ],
-      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 5 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 952.4,
@@ -4115,10 +4114,10 @@
       "maxOutputTokens": 235929,
       "inputPricePer1M": 0.3,
       "outputPricePer1M": 0.9,
-      "outputTokensPerSec": 112.0,
+      "outputTokensPerSec": 107.9,
       "ttftSeconds": 0.7,
       "scores": {
-        "benchleader": 54.2,
+        "benchleader": 53.7,
         "hle_diamond": 18.5,
         "terminal_bench": 35.35,
         "terminal_bench_science": 19.52,
@@ -4129,7 +4128,7 @@
           "providerName": "Ant Group API",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 0.9,
-          "outputTokensPerSec": 112.0,
+          "outputTokensPerSec": 107.9,
           "ttftSeconds": 0.7,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -4138,16 +4137,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.3,
           "outputPricePer1M": 0.9,
-          "outputTokensPerSec": 112.0,
+          "outputTokensPerSec": 107.9,
           "ttftSeconds": 0.7,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 29.5 · BL: 54.2",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 29.5 · BL: 53.7",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 54.2 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 53.7 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 29.5"
       ],
       "caveatsIt": [],
@@ -4156,7 +4155,7 @@
       "accentHex": 4283385573,
       "tier": "Flash",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 5 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 5 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 572.6,
@@ -4175,7 +4174,7 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.58,
       "outputPricePer1M": 1.44,
-      "outputTokensPerSec": 152.6,
+      "outputTokensPerSec": 150.0,
       "ttftSeconds": 0.0,
       "scores": {
         "benchleader": 53.5,
@@ -4188,16 +4187,16 @@
           "providerName": "Thinking Machines API",
           "inputPricePer1M": 0.58,
           "outputPricePer1M": 1.44,
-          "outputTokensPerSec": 152.6,
+          "outputTokensPerSec": 150.0,
           "ttftSeconds": 0.0,
           "isOfficial": true,
           "badge": "Ufficiale"
         }
       ],
       "bestForTag": "BenchLeader 53.5",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 53.5 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 53.5 (aggiornato al 2027-01-01)",
         "LMArena Text Elo: 1406"
       ],
       "caveatsIt": [],
@@ -4206,7 +4205,7 @@
       "accentHex": 4283385573,
       "tier": "Open",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 3 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -4225,8 +4224,8 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.33,
       "outputPricePer1M": 1.1,
-      "outputTokensPerSec": 356.5,
-      "ttftSeconds": 0.27,
+      "outputTokensPerSec": 398.0,
+      "ttftSeconds": 0.24,
       "scores": {
         "benchleader": 53.5,
         "lmarena": 1432.4,
@@ -4240,16 +4239,16 @@
           "providerName": "Reflection API",
           "inputPricePer1M": 0.33,
           "outputPricePer1M": 1.1,
-          "outputTokensPerSec": 356.5,
-          "ttftSeconds": 0.27,
+          "outputTokensPerSec": 398.0,
+          "ttftSeconds": 0.24,
           "isOfficial": true,
           "badge": "Ufficiale"
         }
       ],
       "bestForTag": "BenchLeader 53.5",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 53.5 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 53.5 (aggiornato al 2027-01-01)",
         "Vals Index: 41.65%",
         "LMArena Text Elo: 1432"
       ],
@@ -4264,10 +4263,10 @@
           "labelIt": "Max",
           "isDefault": false,
           "isBest": true,
-          "benchLeaderIndex": 51.7
+          "benchLeaderIndex": 51.4
         }
       ],
-      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 3 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -4286,7 +4285,7 @@
       "maxOutputTokens": 32000,
       "inputPricePer1M": 0.075,
       "outputPricePer1M": 0.22,
-      "outputTokensPerSec": 272.7,
+      "outputTokensPerSec": 257.9,
       "ttftSeconds": 0.0,
       "scores": {
         "benchleader": 53.2,
@@ -4297,16 +4296,16 @@
           "providerName": "Ant Group API",
           "inputPricePer1M": 0.075,
           "outputPricePer1M": 0.22,
-          "outputTokensPerSec": 272.7,
+          "outputTokensPerSec": 257.9,
           "ttftSeconds": 0.0,
           "isOfficial": true,
           "badge": "Ufficiale"
         }
       ],
       "bestForTag": "BenchLeader 53.2",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 53.2 (aggiornato al 2026-12-31)"
+        "BenchLeader Index v1.9: 53.2 (aggiornato al 2027-01-01)"
       ],
       "caveatsIt": [
         "Copertura parziale sui singoli benchmark: altri test compariranno automaticamente appena pubblicati"
@@ -4316,7 +4315,7 @@
       "accentHex": 4283385573,
       "tier": "Flash",
       "reasoningLevels": [],
-      "statusNoteIt": "Feed automatico · 2 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 2 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": null,
@@ -4335,10 +4334,10 @@
       "maxOutputTokens": 235929,
       "inputPricePer1M": 0.55,
       "outputPricePer1M": 2.3,
-      "outputTokensPerSec": 169.8,
+      "outputTokensPerSec": 166.8,
       "ttftSeconds": 0.32,
       "scores": {
-        "benchleader": 53.0,
+        "benchleader": 52.8,
         "hle_diamond": 8.5,
         "terminal_bench": 0.51
       },
@@ -4347,7 +4346,7 @@
           "providerName": "NVIDIA API",
           "inputPricePer1M": 0.55,
           "outputPricePer1M": 2.3,
-          "outputTokensPerSec": 169.8,
+          "outputTokensPerSec": 166.8,
           "ttftSeconds": 0.32,
           "isOfficial": true,
           "badge": "Ufficiale"
@@ -4356,16 +4355,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.55,
           "outputPricePer1M": 2.3,
-          "outputTokensPerSec": 169.8,
+          "outputTokensPerSec": 166.8,
           "ttftSeconds": 0.32,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "BenchLeader 53.0",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "BenchLeader 52.8",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 53.0 (aggiornato al 2026-12-31)"
+        "BenchLeader Index v1.9: 52.8 (aggiornato al 2027-01-01)"
       ],
       "caveatsIt": [],
       "openRouterId": "nvidia/nemotron-3-ultra-550b-a55b",
@@ -4378,10 +4377,10 @@
           "labelIt": "Thinking",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 53.0
+          "benchLeaderIndex": 52.8
         }
       ],
-      "statusNoteIt": "Feed automatico · 3 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 3 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 550.0,
@@ -4400,10 +4399,10 @@
       "maxOutputTokens": 65536,
       "inputPricePer1M": 0.06,
       "outputPricePer1M": 0.36,
-      "outputTokensPerSec": 95.5,
-      "ttftSeconds": 0.34,
+      "outputTokensPerSec": 97.5,
+      "ttftSeconds": 0.33,
       "scores": {
-        "benchleader": 52.4,
+        "benchleader": 52.1,
         "hle_diamond": 11.1,
         "terminal_bench": 21.72,
         "terminal_bench_science": 5.24,
@@ -4417,8 +4416,8 @@
           "providerName": "Alibaba API",
           "inputPricePer1M": 0.06,
           "outputPricePer1M": 0.36,
-          "outputTokensPerSec": 95.5,
-          "ttftSeconds": 0.34,
+          "outputTokensPerSec": 97.5,
+          "ttftSeconds": 0.33,
           "isOfficial": true,
           "badge": "Ufficiale"
         },
@@ -4426,16 +4425,16 @@
           "providerName": "OpenRouter",
           "inputPricePer1M": 0.06,
           "outputPricePer1M": 0.36,
-          "outputTokensPerSec": 95.5,
-          "ttftSeconds": 0.34,
+          "outputTokensPerSec": 97.5,
+          "ttftSeconds": 0.33,
           "isOfficial": false,
           "badge": "Live"
         }
       ],
-      "bestForTag": "AA v5.1: 24.0 · BL: 52.4",
-      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2026-12-31.",
+      "bestForTag": "AA v5.1: 24.0 · BL: 52.1",
+      "taglineIt": "Sincronizzato automaticamente da valutatori indipendenti (BenchLeader CC BY 4.0, LiveBench 2.0, OpenRouter) al 2027-01-01.",
       "strengthsIt": [
-        "BenchLeader Index v1.9: 52.4 (aggiornato al 2026-12-31)",
+        "BenchLeader Index v1.9: 52.1 (aggiornato al 2027-01-01)",
         "AA Intelligence Index v5.1: 24.0",
         "LiveBench 2.0: 61.2"
       ],
@@ -4450,7 +4449,7 @@
           "labelIt": "Nessuno",
           "isDefault": false,
           "isBest": false,
-          "benchLeaderIndex": 43.5,
+          "benchLeaderIndex": 43.1,
           "aaIndexV51": 14.02
         },
         {
@@ -4458,11 +4457,11 @@
           "labelIt": "Extra-Alto",
           "isDefault": true,
           "isBest": true,
-          "benchLeaderIndex": 52.4,
+          "benchLeaderIndex": 52.1,
           "aaIndexV51": 23.97
         }
       ],
-      "statusNoteIt": "Feed automatico · 8 benchmark (2026-12-31)",
+      "statusNoteIt": "Feed automatico · 8 benchmark (2027-01-01)",
       "isAutoDiscovered": false,
       "isCheckpoint": false,
       "totalParamsB": 35.0,
